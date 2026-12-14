@@ -71,8 +71,10 @@ async function load(env, origin) {
   for (const r of names ? JSON.parse(names.body).rows : []) {
     add({ id: null, name: '.' + (r[1] || r[0]), kind: KINDS.tld, order: ORDER.tld, path: `/registry/names/?q=${r[0]}` }, r[1] ? ['.' + r[1], '.' + r[0]] : ['.' + r[0]]);
   }
-  for (const e of entries) { const w = e.shown.map((x) => words(x, e.kind !== KINDS.tld)); e.keys = w.map((x) => x.key); e.words = w.map((x) => x.all); }
-  INDEX = { at: Date.now(), entries };
+  // Internet names are matched whole: ".mx" must not find ".xn--mxtq1m".
+  for (const e of entries) { const w = e.shown.map((x) => words(x, e.kind !== KINDS.tld)); e.keys = w.map((x) => x.key); e.words = e.kind === KINDS.tld ? e.keys.map((k) => [k]) : w.map((x) => x.all); }
+  // An index without the catalogue (database not ready) is tried again in a minute, not kept for an hour.
+  INDEX = { at: cat ? Date.now() : Date.now() - 3540e3, entries };
   return entries;
 }
 
