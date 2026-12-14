@@ -1,0 +1,555 @@
+#!/usr/bin/env node
+// OMNIARCH site generator. No dependencies: `node build.mjs` turns /content into /dist.
+import { mkdir, rm, writeFile, cp, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { site, layers, states, divisions, stages } from './content/site.mjs';
+import { documents, simulations, docTypes, categories, protocolStates, plannedProtocols } from './content/documents.mjs';
+import { objects, sources } from './content/objects.mjs';
+import { earth, institutions, records } from './content/earth.mjs';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const OUT = join(ROOT, 'dist');
+const LANGS = ['en', 'es'];
+const BUILT = new Date().toISOString();
+
+// ---------- helpers ----------
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const tr = (x, l) => (x == null ? '' : typeof x === 'string' ? x : x[l] ?? x.en ?? '');
+const L = (en, es) => ({ en, es });
+const href = (l, p) => (l === 'en' ? '' : '/es') + p;
+const num = (s) => esc(s).replace(/10\^(-?\d+)/g, '10<sup>$1</sup>');
+const inline = (s, l) => esc(s)
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => `<a href="${url.startsWith('/') ? href(l, url) : url}">${text}</a>`);
+const date = (iso, l) => new Intl.DateTimeFormat(l === 'es' ? 'es-MX' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + (iso.length === 10 ? 'T00:00:00Z' : '')));
+const classOf = (id) => id.split('-')[1];
+const json = (x) => JSON.stringify(x, null, 2);
+const data = (id, x) => `<script type="application/json" id="${id}">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`;
+
+const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
+const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
+
+const files = new Map();
+const put = (path, body) => files.set(path, body);
+const pages = [];
+
+// ---------- registry: every identifier in one list ----------
+const byId = new Map();
+const registry = [];
+const reg = (e) => { if (byId.has(e.id)) throw new Error('Duplicate identifier ' + e.id); byId.set(e.id, e); registry.push(e); };
+for (const d of documents) reg({ id: d.id, name: d.title, kind: docTypes[classOf(d.id)], layers: d.layers, path: `/documents/${d.id}/`, summary: d.summary });
+for (const s of simulations) reg({ id: s.id, name: s.title, kind: docTypes.SIM, layers: s.layers, path: `/futures/#${s.anchor}`, summary: s.summary });
+for (const r of records) reg({ id: r.id, name: r.name, kind: r.kind, layers: ['OBSERVED'], path: `/registry/#${r.id}`, summary: r.line });
+for (const i of institutions) reg({ id: i.id, name: i.name, kind: L('Organization', 'Organización'), layers: ['OBSERVED'], path: `/earth/#${i.id}`, summary: i.does });
+for (const o of objects) reg({ id: o.id, name: o.name, kind: o.kind, layers: ['OBSERVED'], path: `/atlas/${o.id}/`, summary: o.line });
+registry.sort((a, b) => a.id.localeCompare(b.id));
+const idLink = (id, l) => { const e = byId.get(id); return e ? `<a href="${href(l, e.path)}">${esc(tr(e.name, l))}</a> <span class="id">${id}</span>` : `<span class="id">${id}</span>`; };
+
+const counts = {
+  docs: documents.length,
+  council: documents.filter((d) => d.division === 'council').length,
+  protocols: documents.filter((d) => classOf(d.id) === 'PRO').length,
+  objects: objects.length,
+  orgs: institutions.length,
+  ids: registry.length,
+};
+const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => counts[k]);
+const div = (slug) => divisions.find((d) => d.slug === slug);
+
+// ---------- components ----------
+const emblem = (size = 30) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="32" cy="32" r="30"/><ellipse cx="32" cy="32" rx="30" ry="10.5" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="19.5" ry="6.8" transform="rotate(-24 32 32)"/><path d="M24.5 45V30.5a7.5 7.5 0 0 1 15 0V45" stroke="#04060a" stroke-width="5.5"/><path d="M24.5 45V30.5a7.5 7.5 0 0 1 15 0V45" stroke="#c4ad72" stroke-width="2"/><circle cx="59.4" cy="19.8" r="1.9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="39.9" r="1.5" fill="currentColor" stroke="none"/></svg>`;
+const layerBadges = (ls) => ls.map((k) => `<span class="badge ${k}">${k}</span>`).join('');
+const stateBadge = (k, l) => `<span class="state ${k}">${esc(tr(states[k], l))}</span>`;
+
+function layout({ l, path, title, desc, body, scripts = [], current = '' }) {
+  const full = title ? `${title} — OMNIARCH` : `OMNIARCH — ${tr(site.classification, l)}`;
+  const other = l === 'en' ? 'es' : 'en';
+  const nav = divisions.map((d) => `<li><a href="${href(l, `/${d.slug}/`)}"${current === d.slug ? ' aria-current="page"' : ''}>${esc(tr(d.name, l))}</a></li>`).join('');
+  const foot = divisions.map((d) => `<li><a href="${href(l, `/${d.slug}/`)}">${esc(tr(d.name, l))}</a></li>`).join('');
+  const clean = path.replace(/#.*/, '');
+  pages.push({ l, path: clean });
+  return `<!doctype html>
+<html lang="${l}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(full)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${site.url}${href(l, clean)}">
+<link rel="alternate" hreflang="en" href="${site.url}${clean}">
+<link rel="alternate" hreflang="es" href="${site.url}/es${clean}">
+<link rel="alternate" hreflang="x-default" href="${site.url}${clean}">
+<meta name="theme-color" content="#04060a">
+<meta property="og:site_name" content="OMNIARCH">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(full)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${site.url}${href(l, clean)}">
+<meta property="og:image" content="${site.url}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+${['/site.js', ...scripts].map((s) => `<script src="${s}" defer></script>`).join('\n')}
+</head>
+<body>
+<a class="skip" href="#main">${l === 'es' ? 'Ir al contenido' : 'Skip to content'}</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="${href(l, '/')}" aria-label="OMNIARCH">${emblem()}<span>OMNIARCH</span></a>
+<input class="menu-box" type="checkbox" id="menu" aria-label="${l === 'es' ? 'Abrir menú' : 'Open menu'}">
+<label class="menu-btn" for="menu">${l === 'es' ? 'Menú' : 'Menu'}</label>
+<nav class="nav" aria-label="${l === 'es' ? 'Divisiones' : 'Divisions'}"><ul>${nav}</ul></nav>
+<a class="lang" href="${href(other, clean)}" hreflang="${other}" lang="${other}">${other === 'es' ? 'Español' : 'English'}</a>
+</div></header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="top">
+<div class="stack"><a class="brand" href="${href(l, '/')}">${emblem(34)}<span>OMNIARCH</span></a>
+<p>${esc(tr(site.classification, l))}.<br>${esc(tr(site.motto, l))}</p>
+<p class="small">${esc(tr(site.host, l))}</p></div>
+<ul class="links">${foot}<li><a href="${href(l, '/api/')}">${l === 'es' ? 'Datos abiertos' : 'Open data'}</a></li></ul>
+</div>
+<div class="bottom"><span>OMNIARCH · ${l === 'es' ? 'Fundada el' : 'Founded'} ${date(site.founded, l)}</span><span>${l === 'es' ? 'Versión' : 'Version'} ${site.version} · ${l === 'es' ? 'Publicado' : 'Published'} ${date(BUILT.slice(0, 10), l)}</span></div>
+</div></footer>
+</body>
+</html>
+`;
+}
+
+const page = (l, path, opts) => put(`${href(l, path)}index.html`.replace(/^\//, ''), layout({ l, path, ...opts }));
+
+function head({ l, crumbs = [], title, lead, extra = '' }) {
+  const c = crumbs.map(([t, p]) => (p ? `<a href="${href(l, p)}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<span aria-hidden="true">/</span>');
+  return `<header class="page-head"><div class="wrap">
+<p class="eyebrow">${c}</p>
+<h1 class="title">${esc(title)}</h1>
+${lead ? `<p class="lead wide">${esc(lead)}</p>` : ''}
+${extra ? `<div class="badges">${extra}</div>` : ''}
+</div></header>`;
+}
+
+const divHead = (d, l, ls = []) => head({
+  l, crumbs: [['OMNIARCH', '/'], [l === 'es' ? 'División' : 'Division']], title: tr(d.name, l), lead: tr(d.line, l),
+  extra: `${stateBadge(d.state, l)}${layerBadges(ls)}<span class="muted small">${esc(fill(tr(d.now, l)))}</span>`,
+});
+
+const section = (l, eyebrow, title, inner, { alt = false, id = '', aside = '' } = {}) => `<section class="section${alt ? ' alt' : ''}"${id ? ` id="${id}"` : ''}><div class="wrap">
+<div class="section-head"><div><p class="eyebrow">${esc(eyebrow)}</p>${title ? `<h2>${esc(title)}</h2>` : ''}</div>${aside}</div>
+${inner}
+</div></section>`;
+
+const nextSection = (d, l) => (d.next.length ? section(l, l === 'es' ? 'Hoja de ruta' : 'Roadmap', l === 'es' ? 'Lo que sigue' : 'What comes next', `<ol class="list prose">${d.next.map((n) => `<li>${esc(tr(n, l))}</li>`).join('')}</ol><p class="note" hidden></p>`, { alt: true }) : '');
+
+const docRows = (docs, l, { filter = false } = {}) => `<ul class="rows">${docs.map((d) => `<li${filter ? ` data-row data-s="${esc(`${d.id} ${tr(d.title, 'en')} ${tr(d.title, 'es')} ${tr(d.summary, l)} ${d.categories.map((c) => tr(categories[c], l)).join(' ')}`.toLowerCase())}" data-t="${d.categories.join(' ')}"` : ''}>
+<span class="id">${d.id}</span>
+<span><a class="t" href="${href(l, `/documents/${d.id}/`)}">${esc(tr(d.title, l))}</a><span class="d">${esc(tr(d.summary, l))}</span></span>
+<span class="r">${layerBadges(d.layers)}<span>v${d.version} · ${d.issued}</span></span></li>`).join('')}</ul>`;
+
+function blocks(body, l) {
+  return body.map((b) => {
+    if (b.h) return `<h3>${inline(tr(b.h, l), l)}</h3>`;
+    if (b.p) return `<p>${inline(tr(b.p, l), l)}</p>`;
+    const tag = b.ul ? 'ul' : 'ol';
+    return `<${tag}>${(b.ul || b.ol).map((i) => `<li>${inline(tr(i, l), l)}</li>`).join('')}</${tag}>`;
+  }).join('\n');
+}
+function markdown(d, l) {
+  const body = d.body.map((b) => {
+    if (b.h) return `## ${tr(b.h, l)}`;
+    if (b.p) return tr(b.p, l);
+    return (b.ul || b.ol).map((i, n) => `${b.ul ? '-' : `${n + 1}.`} ${tr(i, l)}`).join('\n');
+  }).join('\n\n').replace(/\]\(\//g, `](${site.url}${href(l, '/')}`);
+  return `# ${tr(d.title, l)}\n\n- ID: ${d.id}\n- ${tr(d.classification, l)} · ${d.layers.join(', ')}\n- ${tr(d.status, l)} · v${d.version} · ${d.issued}\n- ${site.url}/id/${d.id}/\n\n${body}\n`;
+}
+
+const srcCell = (key, l) => { const s = sources[key]; return s ? `<a href="${s.url}" rel="noopener">${esc(s.name)}</a>${s.date ? ` · ${esc(s.date)}` : ''}` : ''; };
+const factsTable = (facts, l) => `<div class="table-wrap"><table class="facts"><thead><tr><th>${l === 'es' ? 'Dato' : 'Fact'}</th><th>${l === 'es' ? 'Valor' : 'Value'}</th><th>${l === 'es' ? 'Fuente' : 'Source'}</th></tr></thead><tbody>
+${facts.map((f) => `<tr><td class="k">${esc(tr(f.k, l))}</td><td class="v">${num(tr(f.v, l))}${f.unc ? ` <small>${esc(f.unc)}</small>` : ''}${f.unit ? ` <small>${num(tr(f.unit, l))}</small>` : ''}${f.pub ? `<span class="sub">${esc(tr(f.pub, l))}</span>` : ''}</td><td class="src">${srcCell(f.src, l)}</td></tr>`).join('\n')}
+</tbody></table></div>`;
+
+function figure(img, l, name) {
+  return `<figure class="figure"><img src="${img.file}" width="${img.width}" height="${img.height}" alt="${esc(name)}" decoding="async">
+<figcaption>${esc(l === 'es' && img.what_es ? img.what_es : img.what)}<span class="src">${l === 'es' ? 'Imagen real' : 'Real image'} · <a href="${img.source_url}" rel="noopener">${esc(img.credit)}</a> · ${esc(img.license)}</span></figcaption></figure>`;
+}
+
+// ---------- pages ----------
+function home(l) {
+  const es = l === 'es';
+  const lv = [
+    [L('Earth and Moon', 'Tierra y Luna'), L('Earth', 'Tierra'), L('Earth', 'Tierra'), L('Sizes and distance to scale. Light takes 1.3 seconds from one to the other.', 'Tamaños y distancia a escala. La luz tarda 1.3 segundos de una a otra.')],
+    [L('Solar System', 'Sistema Solar'), L('Solar System', 'Sistema Solar'), L('System', 'Sistema'), L('Where the planets are today. Orbits to scale. Dots enlarged.', 'Dónde están hoy los planetas. Órbitas a escala. Puntos agrandados.')],
+    [L('Milky Way', 'Vía Láctea'), L('Milky Way', 'Vía Láctea'), L('Galaxy', 'Galaxia'), L('The galaxy that holds the Sun. A drawing: no picture from outside exists.', 'La galaxia que contiene al Sol. Es un dibujo: no existe foto desde fuera.')],
+    [L('Local Group', 'Grupo Local'), L('Local Group', 'Grupo Local'), L('Group', 'Grupo'), L('The nearest large galaxies. Real distances, flattened onto one plane.', 'Las galaxias grandes más cercanas. Distancias reales, aplanadas en un plano.')],
+    [L('Observable Universe', 'Universo observable'), L('Observable Universe', 'Universo observable'), L('Universe', 'Universo'), L('All the light that has had time to arrive. Each observer has a different one.', 'Toda la luz que ha tenido tiempo de llegar. Cada observador tiene uno distinto.')],
+  ];
+  const names = es
+    ? { earth: 'Tierra', moon: 'Luna', sun: 'Sol', mercury: 'Mercurio', venus: 'Venus', mars: 'Marte', jupiter: 'Júpiter', saturn: 'Saturno', uranus: 'Urano', neptune: 'Neptuno', mw: 'Vía Láctea', m31: 'Andrómeda', m33: 'Triángulo', clouds: 'Nubes de Magallanes', centre: 'Centro de la galaxia', edge: 'Límite de lo que se puede ver', observer: 'Observador', au: 'distancias Sol–Tierra', au1: 'distancia Sol–Tierra', ly: 'años luz', ly1: 'año luz', mly: 'millones de años luz', mly1: 'millón de años luz', gly: '' }
+    : { earth: 'Earth', moon: 'Moon', sun: 'Sun', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', mw: 'Milky Way', m31: 'Andromeda', m33: 'Triangulum', clouds: 'Magellanic Clouds', centre: 'Centre of the galaxy', edge: 'Edge of what can be seen', observer: 'Observer', au: 'Sun–Earth distances', au1: 'Sun–Earth distance', ly: 'light-years', ly1: 'light-year', mly: 'million light-years', mly1: 'million light-years', gly: 'billion light-years' };
+  const i18n = { ...names, levels: lv.map(([name, , , note]) => ({ name: tr(name, l), note: tr(note, l) })) };
+  const hero = `<section class="hero" data-scale data-r0="${earth.scale.r0}" data-m31="${earth.scale.m31}" data-m33="${earth.scale.m33}" data-edge="${earth.scale.edge}">
+<canvas role="img" aria-label="${es ? 'Dibujo interactivo: de la Tierra al universo observable, en cinco escalas' : 'Interactive drawing: from Earth to the observable universe, in five scales'}"></canvas>
+<div class="wrap hero-body">
+<div>
+<p class="eyebrow gold">${esc(tr(site.classification, l))}</p>
+<h1>OMNIARCH</h1>
+<p class="motto">${esc(tr(site.motto, l))}</p>
+<p class="motto2">${esc(tr(site.motto2, l))}</p>
+<div class="hero-actions"><a class="btn solid" href="#divisions">${es ? 'Explorar' : 'Explore'}</a><a class="btn" href="${href(l, '/documents/OMN-DEC-000001/')}">${es ? 'Leer la Declaración' : 'Read the Declaration'}</a></div>
+</div>
+<div class="readout" aria-live="polite">
+<p class="eyebrow">${es ? 'Escala' : 'Scale'}</p>
+<p class="level" data-level>${esc(tr(lv[0][0], l))}</p>
+<p data-note>${esc(tr(lv[0][3], l))}</p>
+<div class="scalebar"><i data-bar></i><span data-bar-text></span></div>
+</div>
+</div>
+<div class="rail" role="group" aria-label="${es ? 'Elegir escala' : 'Choose scale'}">${lv.map(([, long, short], i) => `<button type="button" data-go aria-pressed="${i === 0}"><span class="n">0${i + 1}</span><span class="long">${esc(tr(long, l))}</span><span class="short">${esc(tr(short, l))}</span></button>`).join('')}</div>
+${data('scale-i18n', i18n)}
+</section>`;
+
+  const what = `<section class="section"><div class="wrap">
+<div class="cols"><p class="eyebrow">${es ? 'Qué es' : 'What it is'}</p><p class="lead wide">${esc(tr(site.what, l))}</p></div>
+<div class="grid layers" style-free>${Object.entries(layers).map(([k, v]) => `<div class="card plain"><h3><span class="badge ${k}">${k}</span></h3><p>${esc(tr(v, l))}</p></div>`).join('')}</div>
+</div></section>`.replace(' style-free', '');
+
+  const cards = divisions.map((d, i) => `<a class="card" href="${href(l, `/${d.slug}/`)}"><div class="top"><span class="num">${String(i + 1).padStart(2, '0')}</span>${stateBadge(d.state, l)}</div><h3>${esc(tr(d.name, l))}</h3><p>${esc(tr(d.line, l))}</p><p class="foot">${esc(fill(tr(d.now, l)))}</p></a>`).join('')
+    + `<a class="card" href="${href(l, '/api/')}"><div class="top"><span class="num">12</span>${stateBadge('working', l)}</div><h3>${es ? 'Datos abiertos' : 'Open data'}</h3><p>${es ? 'Todo lo publicado, para leer con máquinas. Sin cuenta.' : 'Everything published, readable by machines. No account.'}</p><p class="foot">${es ? 'Descarga completa en un archivo.' : 'Full download in one file.'}</p></a>`;
+
+  const live = `<div class="grid two">
+<div class="card tile plain" data-exo><p class="eyebrow">${es ? 'Planetas confirmados en otras estrellas' : 'Confirmed planets around other stars'}</p><p class="big" data-exo="count">…</p><p class="src">NASA Exoplanet Archive · <span data-exo="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p></div>
+<div class="card tile plain" data-neo><p class="eyebrow">${es ? 'Próximo objeto que pasa cerca de la Tierra' : 'Next object to pass near Earth'}</p><p class="big" data-neo="next-name">…</p><p data-neo="next-line"></p><p class="src">NASA/JPL CNEOS · <span data-neo="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p></div>
+</div>`;
+
+  const road = `<div class="grid">${stages.map((s) => `<div class="card plain stage"><div class="top"><span class="num">${esc(tr(s.name, l))}</span><span class="state ${s.done ? 'working' : 'planned'}">${esc(tr(s.state, l))}</span></div><ul>${s.items.map((i) => `<li>${esc(tr(i, l))}</li>`).join('')}</ul></div>`).join('')}</div>`;
+
+  const body = hero + what
+    + section(l, es ? 'Divisiones' : 'Divisions', es ? 'Once divisiones. Cada una dice qué funciona hoy.' : 'Eleven divisions. Each says what works today.', `<div class="grid">${cards}</div>`, { id: 'divisions', alt: true })
+    + section(l, es ? 'Observatorio · en vivo' : 'Observatory · live', es ? 'Datos reales, ahora.' : 'Real data, now.', live, { aside: `<a class="btn" href="${href(l, '/observatory/')}">${es ? 'Abrir el Observatorio' : 'Open the Observatory'}</a>` })
+    + section(l, es ? 'Documentos' : 'Documents', es ? 'Lo publicado.' : 'What has been published.', docRows(documents, l), { alt: true, aside: `<a class="btn" href="${href(l, '/archives/')}">${es ? 'Abrir los Archivos' : 'Open the Archives'}</a>` })
+    + section(l, es ? 'Hoja de ruta' : 'Roadmap', es ? 'Qué está hecho y qué no.' : 'What is done and what is not.', road);
+  page(l, '/', { title: '', desc: tr(site.what, l), body, scripts: ['/scale.js', '/live.js'] });
+}
+
+function council(l) {
+  const es = l === 'es', d = div('council');
+  const body = divHead(d, l, ['PROPOSED'])
+    + section(l, es ? 'Documentos' : 'Documents', es ? 'Documentos del Consejo' : 'Council documents', docRows(documents.filter((x) => x.division === 'council'), l)
+      + `<p class="note stack">${es ? 'Estos documentos no son ley. No obligan a ningún Estado ni a ninguna persona. Son la regla interna de Omniarch.' : 'These documents are not law. They bind no state and no person. They are Omniarch\'s own rule.'}</p>`.replace('class="note stack"', 'class="note"'))
+    + nextSection(d, l);
+  page(l, '/council/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+}
+
+function observatory(l) {
+  const es = l === 'es', d = div('observatory');
+  const planets = objects.filter((o) => o.planet);
+  const fact = (o, id) => o.facts.find((f) => f.id === id);
+  const maxD = Math.max(...planets.map((o) => Number(tr(fact(o, 'diameter').v, 'en').replace(/,/g, ''))));
+  const src = sources.nssdca;
+  const rows = planets.map((o) => {
+    const dia = Number(tr(fact(o, 'diameter').v, 'en').replace(/,/g, ''));
+    return `<tr><td><a class="strong" href="${href(l, `/atlas/${o.id}/`)}">${esc(tr(o.name, l))}</a><span class="sub mono">${o.id}</span></td>
+<td class="n">${esc(tr(fact(o, 'diameter').v, l))}<svg class="bar" width="${Math.max(1, Math.round(dia / maxD * 100))}%" height="3" aria-hidden="true"><rect width="100%" height="3" fill="#c4ad72"/></svg></td>
+<td class="n">${esc(fact(o, 'mass').raw)}</td><td class="n">${esc(tr(fact(o, 'distance').v, l))}</td><td class="n">${esc(tr(fact(o, 'period').v, l))}</td><td class="n">${esc(tr(fact(o, 'temperature').v, l))}</td><td class="n">${esc(tr(fact(o, 'moons').v, l))}</td></tr>`;
+  }).join('\n');
+  const others = objects.filter((o) => !o.planet && imageOf(o.image));
+  const body = divHead(d, l, ['OBSERVED'])
+    + section(l, es ? 'En vivo · NASA Exoplanet Archive' : 'Live · NASA Exoplanet Archive', es ? 'Planetas en otras estrellas' : 'Planets around other stars', `<div class="cols" data-exo>
+<div class="tile stack"><p class="big" data-exo="count">…</p><p>${es ? 'planetas confirmados fuera del Sistema Solar.' : 'confirmed planets outside the Solar System.'}</p><p class="src"><a href="https://exoplanetarchive.ipac.caltech.edu/" rel="noopener">NASA Exoplanet Archive</a><br><span data-exo="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p></div>
+<div class="table-wrap"><table><thead><tr><th>${es ? 'Cómo se encontraron' : 'How they were found'}</th><th class="n">${es ? 'Planetas' : 'Planets'}</th><th class="n">${es ? 'Parte' : 'Share'}</th></tr></thead><tbody data-exo="methods"><tr><td colspan="3" class="muted">…</td></tr></tbody></table></div>
+</div>`)
+    + section(l, es ? 'En vivo · NASA/JPL' : 'Live · NASA/JPL', es ? 'Lo que pasa cerca de la Tierra' : 'Passing near Earth', `<p class="prose muted">${es ? 'Asteroides y cometas que pasarán a menos de 7.5 millones de km en los próximos 60 días. El “±” es el margen de error de la distancia. El tamaño se estima por el brillo.' : 'Asteroids and comets that will pass closer than 7.5 million km in the next 60 days. “±” is the margin of error of the distance. Size is estimated from brightness.'}</p>
+<div class="table-wrap" data-neo><table><thead><tr><th>${es ? 'Objeto' : 'Object'}</th><th class="n">${es ? 'Momento más cercano' : 'Closest moment'}</th><th class="n">${es ? 'Distancia' : 'Distance'}</th><th class="n">${es ? 'Velocidad' : 'Speed'}</th><th class="n">${es ? 'Tamaño' : 'Size'}</th></tr></thead><tbody data-neo="rows"><tr><td colspan="5" class="muted">…</td></tr></tbody></table></div>
+<p class="src"><a href="https://cneos.jpl.nasa.gov/ca/" rel="noopener">NASA/JPL Center for Near Earth Object Studies</a> · <span data-neo="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p>`.replace('<div class="table-wrap" data-neo>', '<div class="table-wrap" data-neo>').replace('<p class="prose muted">', '<p class="prose muted">'), { alt: true })
+    + section(l, es ? 'Sistema Solar' : 'Solar System', es ? 'Los ocho planetas' : 'The eight planets', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Planeta' : 'Planet'}</th><th class="n">${es ? 'Diámetro' : 'Diameter'}<br>km</th><th class="n">${es ? 'Masa' : 'Mass'}<br>10<sup>24</sup> kg</th><th class="n">${es ? 'Distancia al Sol' : 'Distance from Sun'}<br>${es ? 'millones de km' : 'million km'}</th><th class="n">${es ? 'Una vuelta al Sol' : 'One orbit'}<br>${es ? 'días' : 'days'}</th><th class="n">${es ? 'Temperatura media' : 'Average temperature'}<br>°C</th><th class="n">${es ? 'Lunas' : 'Moons'}</th></tr></thead><tbody>
+${rows}
+</tbody></table></div>
+<p class="src">${es ? 'Fuente' : 'Source'}: <a href="${src.url}" rel="noopener">${esc(src.name)}</a> · ${esc(src.date)}. ${es ? 'Lunas' : 'Moons'}: <a href="${sources.moons.url}" rel="noopener">${esc(sources.moons.name)}</a> · ${esc(sources.moons.date)}</p>`)
+    + (others.length ? section(l, 'Atlas', es ? 'Más allá de los planetas' : 'Beyond the planets', `<div class="thumbs">${others.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + nextSection(d, l);
+  page(l, '/observatory/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/live.js'], current: d.slug });
+}
+
+function atlas(l) {
+  const es = l === 'es', d = div('atlas');
+  const kids = (id) => objects.filter((o) => o.parent === id);
+  const tree = (id) => { const ks = kids(id); return ks.length ? `<ul>${ks.map(node).join('')}</ul>` : ''; };
+  const node = (o) => `<li><div><a href="${href(l, `/atlas/${o.id}/`)}">${esc(tr(o.name, l))}</a><span class="id">${o.id}</span><span class="kind">${esc(tr(o.kind, l))}</span></div>${tree(o.id)}</li>`;
+  const withImg = objects.filter((o) => imageOf(o.image));
+  const body = divHead(d, l, ['OBSERVED'])
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
+    + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
+    + nextSection(d, l);
+  page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+
+  for (const o of objects) {
+    const img = imageOf(o.image);
+    const parent = o.parent && objects.find((x) => x.id === o.parent);
+    const ks = kids(o.id);
+    const meta = `<dl class="meta">
+<dt>${es ? 'Identificador' : 'Identifier'}</dt><dd><span class="id">${o.id}</span></dd>
+<dt>${es ? 'Tipo' : 'Kind'}</dt><dd>${esc(tr(o.kind, l))}</dd>
+${parent ? `<dt>${es ? 'Dentro de' : 'Inside'}</dt><dd><a href="${href(l, `/atlas/${parent.id}/`)}">${esc(tr(parent.name, l))}</a></dd>` : ''}
+${ks.length ? `<dt>${es ? 'Contiene' : 'Holds'}</dt><dd>${ks.map((k) => `<a href="${href(l, `/atlas/${k.id}/`)}">${esc(tr(k.name, l))}</a>`).join(' · ')}</dd>` : ''}
+${o.aliases && o.aliases.length ? `<dt>${es ? 'Otros nombres' : 'Other names'}</dt><dd>${o.aliases.map(esc).join(' · ')}</dd>` : ''}
+<dt>${es ? 'Datos' : 'Data'}</dt><dd><a href="/api/v1/objects/${o.id}.json">JSON</a></dd>
+</dl>`;
+    const pic = img ? figure(img, l, tr(o.name, l)) : `<p class="note">${esc(tr(o.noImage || L('No image yet.', 'Aún sin imagen.'), l))}</p>`;
+    const body2 = head({ l, crumbs: [['Atlas', '/atlas/'], [o.id]], title: tr(o.name, l), lead: tr(o.line, l), extra: layerBadges(['OBSERVED']) })
+      + `<section class="section"><div class="wrap cols even">${pic}${meta}</div></section>`
+      + section(l, es ? 'Datos medidos' : 'Measured facts', es ? 'Cada número con su fuente' : 'Every number with its source', factsTable(o.facts, l) + (o.note ? `<p class="note">${esc(tr(o.note, l))}</p>` : ''), { alt: true });
+    page(l, `/atlas/${o.id}/`, { title: `${tr(o.name, l)} · ${o.id}`, desc: tr(o.line, l), body: body2, current: 'atlas' });
+  }
+}
+
+function simple(slug, l, extra, ls = []) {
+  const d = div(slug);
+  page(l, `/${slug}/`, { title: tr(d.name, l), desc: tr(d.line, l), body: divHead(d, l, ls) + extra + nextSection(d, l), current: slug });
+}
+
+function intelligence(l) {
+  const es = l === 'es';
+  simple('intelligence', l, section(l, es ? 'Hoy' : 'Today', es ? 'Aún no hemos probado ningún modelo.' : 'We have not tested any model yet.', `<div class="prose"><p>${es ? 'Por eso aquí no hay tablas de resultados. No publicamos números que no medimos.' : 'So there are no result tables here. We do not publish numbers we did not measure.'}</p><p>${es ? 'Cuando citemos resultados de otros, dirán de quién son.' : 'When we quote results from others, they will say whose they are.'}</p></div>`), ['PROPOSED']);
+}
+
+function network(l) {
+  const es = l === 'es';
+  simple('network', l, section(l, es ? 'Hoy' : 'Today', es ? 'Un estudio. Ninguna red propia.' : 'One study. No network of our own.', docRows(documents.filter((x) => x.division === 'network'), l)
+    + `<p class="note">${es ? 'omniarch.space es un sitio web en Internet. No es una red independiente.' : 'omniarch.space is a website on the Internet. It is not an independent network.'} <a href="${href(l, '/futures/#signal-delay')}">${es ? 'Calcula el retraso de una señal entre planetas' : 'Calculate the signal delay between planets'}</a>.</p>`), ['OBSERVED', 'PROPOSED']);
+}
+
+function cloud(l) {
+  const es = l === 'es';
+  simple('cloud', l, section(l, es ? 'Hoy' : 'Today', es ? 'Omniarch no tiene computadoras propias.' : 'Omniarch owns no computers.', `<div class="prose"><p>${es ? 'Este sitio corre en la red de Cloudflare, una empresa de la Tierra. Los datos de las fuentes en vivo vienen de NASA.' : 'This site runs on the network of Cloudflare, a company on Earth. The live feeds come from NASA.'}</p><p>${es ? 'Cuando encendamos una máquina propia, aparecerá aquí con prueba. Hasta entonces, este panel está vacío.' : 'When we switch on a machine of our own, it will appear here with proof. Until then this panel is empty.'}</p></div>
+<div class="table-wrap"><table><thead><tr><th>${es ? 'Máquina' : 'Machine'}</th><th>${es ? 'Lugar' : 'Place'}</th><th>${es ? 'Estado' : 'State'}</th></tr></thead><tbody><tr><td colspan="3" class="muted">${es ? 'Ninguna.' : 'None.'}</td></tr></tbody></table></div>`), ['PROPOSED']);
+}
+
+function registryPage(l) {
+  const es = l === 'es', d = div('registry');
+  const classes = [...new Set(registry.map((e) => classOf(e.id)))];
+  const rows = registry.map((e) => `<tr data-row data-s="${esc(`${e.id} ${tr(e.name, 'en')} ${tr(e.name, 'es')} ${tr(e.kind, l)}`.toLowerCase())}" data-t="${classOf(e.id)}"><td><span class="id">${e.id}</span></td><td><a class="strong" href="${href(l, e.path)}">${esc(tr(e.name, l))}</a><span class="sub">${esc(tr(e.summary, l))}</span></td><td>${esc(tr(e.kind, l))}</td><td>${layerBadges(e.layers)}</td></tr>`).join('\n');
+  const recs = records.map((r) => `<article class="card plain" id="${r.id}"><div class="top"><span class="id">${r.id}</span><span class="num">${esc(tr(r.kind, l))}</span></div><h3>${esc(tr(r.name, l))}</h3><p>${inline(tr(r.line, l), l)}</p>${r.facts ? `<p class="foot">${r.facts.map((f) => `${esc(tr(f.k, l))}: ${esc(tr(f.v, l))} (<a href="${sources[f.src].url}" rel="noopener">${esc(sources[f.src].name)}</a>${sources[f.src].date ? `, ${esc(sources[f.src].date)}` : ''})`).join('<br>')}</p>` : ''}</article>`).join('');
+  const body = divHead(d, l, ['OBSERVED', 'PROPOSED'])
+    + section(l, es ? 'Buscar' : 'Search', es ? 'Todos los identificadores' : 'Every identifier', `<div class="filter" data-filter="tr[data-row]" hidden><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o número' : 'Name or number'}"><select aria-label="${es ? 'Clase' : 'Class'}"><option value="">${es ? 'Todas las clases' : 'All classes'}</option>${classes.map((c) => `<option value="${c}">${c} · ${esc(tr(docTypes[c], l))}</option>`).join('')}</select><span class="src"><span data-count>${registry.length}</span> / ${registry.length}</span></div>
+<div class="table-wrap"><table><thead><tr><th>${es ? 'Identificador' : 'Identifier'}</th><th>${es ? 'Nombre' : 'Name'}</th><th>${es ? 'Tipo' : 'Kind'}</th><th>${es ? 'Conocimiento' : 'Knowledge'}</th></tr></thead><tbody>
+${rows}
+</tbody></table></div>
+<p class="note">${es ? 'Estos nombres son internos de Omniarch. No son dominios de Internet.' : 'These names are internal to Omniarch. They are not Internet domains.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Regla de los identificadores' : 'Rule for identifiers'}</a>.</p>`)
+    + section(l, es ? 'Redes, nombres y organizaciones' : 'Networks, names and organizations', es ? 'Internet es una red registrada, no la única posible.' : 'The Internet is one registered network, not the only possible one.', `<div class="grid two">${recs}</div>`, { alt: true })
+    + section(l, es ? 'Reserva de nombres' : 'Name reservations', es ? 'Cerrada.' : 'Closed.', `<p class="prose">${es ? 'Se abrirá cuando existan cuentas, bitácora de cambios y control de abuso. Antes no.' : 'It will open when accounts, a change log and abuse controls exist. Not before.'}</p>`)
+    + nextSection(d, l);
+  page(l, '/registry/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+}
+
+function protocols(l) {
+  const es = l === 'es', d = div('protocols');
+  const pros = documents.filter((x) => classOf(x.id) === 'PRO');
+  const list = `<ul class="rows">${pros.map((p) => `<li><span class="id">${p.id}</span><span><a class="t" href="${href(l, `/documents/${p.id}/`)}">${esc(tr(p.title, l))}</a><span class="d">${esc(tr(p.summary, l))}</span></span><span class="r"><span class="badge PROPOSED">${esc(p.protocolState)}</span><span>v${p.version} · ${p.issued}</span></span></li>`).join('')}</ul>`;
+  const body = divHead(d, l, ['PROPOSED'])
+    + section(l, es ? 'Repositorio' : 'Repository', es ? 'Protocolos publicados' : 'Published protocols', list)
+    + section(l, es ? 'Estados' : 'States', es ? 'La vida de un protocolo' : 'The life of a protocol', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Estado' : 'State'}</th><th>${es ? 'Qué significa' : 'What it means'}</th><th class="n">${es ? 'Protocolos' : 'Protocols'}</th></tr></thead><tbody>${protocolStates.map((s) => `<tr><td><span class="badge${pros.some((p) => p.protocolState === s.key) ? ' PROPOSED' : ''}">${s.key}</span></td><td>${esc(s[l])}</td><td class="n">${pros.filter((p) => p.protocolState === s.key).length}</td></tr>`).join('')}</tbody></table></div>`, { alt: true })
+    + section(l, es ? 'Hoja de ruta' : 'Roadmap', es ? 'Aún no escritos' : 'Not written yet', `<ol class="list prose">${plannedProtocols.map((p) => `<li>${esc(tr(p, l))}</li>`).join('')}</ol>`);
+  page(l, '/protocols/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+}
+
+function archives(l) {
+  const es = l === 'es', d = div('archives');
+  const used = Object.keys(categories).filter((c) => documents.some((x) => x.categories.includes(c)));
+  const body = divHead(d, l, ['OBSERVED', 'PROPOSED', 'SPECULATIVE'])
+    + section(l, es ? 'Buscar' : 'Search', es ? 'Todos los documentos' : 'Every document', `<div class="filter" data-filter="li[data-row]" hidden><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Título, tema o número' : 'Title, subject or number'}"><select aria-label="${es ? 'Categoría' : 'Category'}"><option value="">${es ? 'Todas las categorías' : 'All categories'}</option>${used.map((c) => `<option value="${c}">${esc(tr(categories[c], l))}</option>`).join('')}</select><span class="src"><span data-count>${documents.length}</span> / ${documents.length}</span></div>
+${docRows(documents, l, { filter: true })}`, { aside: `<a class="btn" href="/api/v1/export.json">${es ? 'Descargar todo' : 'Download everything'}</a>` })
+    + section(l, es ? 'Categorías' : 'Categories', es ? 'Cómo se ordena el archivo' : 'How the archive is ordered', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Categoría' : 'Category'}</th><th class="n">${es ? 'Documentos' : 'Documents'}</th></tr></thead><tbody>${Object.entries(categories).map(([k, v]) => `<tr><td>${esc(tr(v, l))}</td><td class="n">${documents.filter((x) => x.categories.includes(k)).length}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">${es ? 'Cada documento se descarga como texto (Markdown) o como datos (JSON). Las imágenes y datos de terceros conservan su licencia.' : 'Each document downloads as text (Markdown) or data (JSON). Images and data from others keep their own licence.'}</p>`, { alt: true })
+    + nextSection(d, l);
+  page(l, '/archives/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+}
+
+function futures(l) {
+  const es = l === 'es', d = div('futures');
+  const [s1, s2] = simulations;
+  const bodies = [['sun', L('Sun', 'Sol')], ['mercury', L('Mercury', 'Mercurio')], ['venus', L('Venus', 'Venus')], ['earth', L('Earth', 'Tierra')], ['mars', L('Mars', 'Marte')], ['jupiter', L('Jupiter', 'Júpiter')], ['saturn', L('Saturn', 'Saturno')], ['uranus', L('Uranus', 'Urano')], ['neptune', L('Neptune', 'Neptuno')]];
+  const opts = (sel) => bodies.map(([k, n]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(tr(n, l))}</option>`).join('');
+  const e = earth.energy;
+  const marks = [
+    [e.humanity.log, L('Humanity today', 'La humanidad hoy'), `${e.humanity.label} W`],
+    ['16', L('Type I: all the power available on one planet', 'Tipo I: toda la potencia disponible en un planeta'), '10^16 W'],
+    [e.sunlight.log, L('Sunlight reaching Earth', 'Luz del Sol que llega a la Tierra'), `${e.sunlight.label} W`],
+    ['26', L('Type II: all the power of one star', 'Tipo II: toda la potencia de una estrella'), '10^26 W'],
+    [e.sun.log, L('Total output of the Sun', 'Potencia total del Sol'), `${e.sun.label} W`],
+    ['36', L('Type III: all the power of one galaxy', 'Tipo III: toda la potencia de una galaxia'), '10^36 W'],
+  ];
+  const sim1 = `<article class="sim" id="${s1.anchor}" data-sim="delay">
+<div class="badges"><span class="id">${s1.id}</span>${layerBadges(s1.layers)}</div>
+<h2>${esc(tr(s1.title, l))}</h2>
+<p class="muted">${es ? 'Nada viaja más rápido que la luz. Esto es lo que tarda un mensaje, de ida.' : 'Nothing travels faster than light. This is how long a message takes, one way.'}</p>
+<div class="controls"><div><label class="k" for="from">${es ? 'Desde' : 'From'}</label><select id="from" name="from">${opts('earth')}</select></div><div><label class="k" for="to">${es ? 'Hasta' : 'To'}</label><select id="to" name="to">${opts('mars')}</select></div></div>
+<div class="out" aria-live="polite"><div><p class="k">${es ? 'Hoy' : 'Today'}</p><p class="big gold" data-out="now">—</p></div><div><p class="k">${es ? 'Mínimo – máximo' : 'Shortest – longest'}</p><p class="big" data-out="range">—</p></div><div><p class="k">${es ? 'Distancia hoy' : 'Distance today'}</p><p class="big" data-out="km">—</p></div></div>
+<ul class="marks"><li>${es ? 'Tierra → Luna' : 'Earth → Moon'}<span>1.3 s</span></li><li>${es ? 'Sol → estrella más cercana (Próxima Centauri)' : 'Sun → nearest star (Proxima Centauri)'}<span>${earth.proximaYears} ${es ? 'años' : 'years'}</span></li><li>${es ? 'De un lado al otro de la Vía Láctea' : 'Across the Milky Way'}<span>${es ? 'unos 100,000 años' : 'about 100,000 years'}</span></li></ul>
+<p class="src">${es ? 'Física conocida. Velocidad de la luz: 299,792.458 km/s (exacta). Posiciones aproximadas: órbitas tratadas como círculos, con datos de' : 'Known physics. Speed of light: 299,792.458 km/s (exact). Positions are approximate: orbits treated as circles, with data from'} <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" rel="noopener">NASA/JPL</a>.</p>
+</article>`;
+  const sim2 = `<article class="sim" id="${s2.anchor}" data-sim="energy">
+<div class="badges"><span class="id">${s2.id}</span>${layerBadges(s2.layers)}</div>
+<h2>${esc(tr(s2.title, l))}</h2>
+<p class="muted">${es ? 'Una forma de comparar civilizaciones: cuánta potencia usan. Es una idea, no una medición.' : 'One way to compare civilizations: how much power they use. It is an idea, not a measurement.'}</p>
+<div class="controls one"><div><label class="k" for="power">${es ? 'Potencia usada' : 'Power used'}</label><input id="power" type="range" min="10" max="37" step="0.01" value="${e.humanity.log}"></div></div>
+<div class="out" aria-live="polite"><div><p class="k">${es ? 'Potencia' : 'Power'}</p><p class="big"><span data-out="mant">—</span> × 10<sup data-out="exp"></sup> W</p></div><div><p class="k">${es ? 'Nivel en la escala' : 'Level on the scale'}</p><p class="big gold" data-out="k">—</p></div><div><p class="k">${es ? 'Tipo alcanzado' : 'Type reached'}</p><p class="big" data-out="type">—</p></div></div>
+<ul class="marks">${marks.map(([v, n, w]) => `<li><button type="button" data-set="${v}">${esc(tr(n, l))}</button><span>${num(w)}</span></li>`).join('')}</ul>
+<p class="src">${es ? 'Escala de Kardashev (1964) con la fórmula de Carl Sagan (1973): nivel = (log10 de la potencia en watts − 6) / 10. Los datos de hoy son reales:' : 'Kardashev scale (1964) with Carl Sagan\'s formula (1973): level = (log10 of power in watts − 6) / 10. Today\'s figures are real:'} ${['kardashev', 'energy', 'earthfact', 'sunfact'].filter((k) => sources[k]).map((k) => `<a href="${sources[k].url}" rel="noopener">${esc(sources[k].name)}</a>`).join(' · ')}.</p>
+</article>`;
+  const body = divHead(d, l, ['OBSERVED', 'SPECULATIVE'])
+    + `<section class="section"><div class="wrap stack-lg">${sim1}${sim2}<p class="note">${es ? 'Regla de esta división: una hipótesis se presenta como hipótesis. Se separa lo que la física ya sabe, lo que la ciencia supone y lo que es ficción.' : 'Rule of this division: a hypothesis is shown as a hypothesis. Known physics, scientific guesswork and fiction are kept apart.'}</p></div></section>`
+    + nextSection(d, l);
+  page(l, '/futures/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/sims.js'], current: d.slug });
+}
+
+function earthPage(l) {
+  const es = l === 'es', d = div('earth');
+  const obj = objects.find((o) => o.slug === 'earth');
+  const img = imageOf('earth');
+  const orgs = institutions.map((i) => `<article class="card plain" id="${i.id}">
+<div class="top"><span class="id">${i.id}</span><span class="num">${esc(tr(i.kind, l))}</span></div>
+<h3>${esc(tr(i.name, l))}${i.short ? ` <span class="muted small mono">${esc(i.short)}</span>` : ''}</h3>
+<p>${esc(tr(i.does, l))}</p>
+<dl class="meta">${i.facts.map((f) => `<dt>${esc(tr(f.k, l))}</dt><dd>${esc(tr(f.v, l))}</dd>`).join('')}
+<dt>${es ? 'Hecho' : 'Fact'}</dt><dd>${esc(tr(i.fact, l))}</dd>
+<dt>${es ? 'Opinión de Omniarch' : 'Omniarch\'s view'}</dt><dd class="muted">${esc(tr(i.view, l))}</dd></dl>
+<p class="src">${es ? 'Fuente' : 'Source'}: ${i.sources.map((s) => `<a href="${s.url}" rel="noopener">${esc(s.name)}</a>`).join(' · ')} · ${es ? 'revisado' : 'checked'} ${i.checked}</p>
+</article>`).join('');
+  const body = divHead(d, l, ['OBSERVED'])
+    + section(l, es ? 'El planeta' : 'The planet', es ? 'La Tierra en números' : 'Earth in numbers', `<div class="cols even">${img ? figure(img, l, tr(obj.name, l)) : ''}<div class="stack">${factsTable(earth.facts, l)}<p class="small"><a href="${href(l, `/atlas/${obj.id}/`)}">${es ? 'Ficha de la Tierra en el Atlas' : 'Earth\'s record in the Atlas'}</a> <span class="id">${obj.id}</span></p></div></div>`)
+    + section(l, es ? 'Instituciones' : 'Institutions', es ? 'Quién fija las reglas en la Tierra' : 'Who sets the rules on Earth', `<p class="note">${es ? 'En cada ficha, los hechos tienen fuente. La opinión es de Omniarch y está marcada como opinión. Reconocer una institución no es obedecerla.' : 'On each record, facts have a source. The view is Omniarch\'s and is marked as a view. To recognise an institution is not to obey it.'}</p><div class="grid two">${orgs}</div>`.replace('<p class="note">', '<p class="note">').replace('</p><div class="grid two">', '</p><br><div class="grid two">'), { alt: true })
+    + nextSection(d, l);
+  page(l, '/earth/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+}
+
+function documentPages(l) {
+  const es = l === 'es';
+  for (const d of documents) {
+    const dv = div(d.division);
+    const aside = `<dl class="meta">
+<dt>${es ? 'Identificador' : 'Identifier'}</dt><dd><span class="id">${d.id}</span></dd>
+<dt>${es ? 'Tipo' : 'Type'}</dt><dd>${esc(tr(d.classification, l))}</dd>
+<dt>${es ? 'Estado' : 'Status'}</dt><dd>${esc(tr(d.status, l))}</dd>
+<dt>${es ? 'Versión' : 'Version'}</dt><dd>${d.version}</dd>
+<dt>${es ? 'Emitido' : 'Issued'}</dt><dd>${date(d.issued, l)}</dd>
+<dt>${es ? 'Autor' : 'Author'}</dt><dd>${esc(d.author)}</dd>
+<dt>${es ? 'Historial' : 'History'}</dt><dd>${d.history.map((h) => `v${h.version} · ${h.date} · ${esc(tr(h.note, l))}`).join('<br>')}</dd>
+${d.related.length ? `<dt>${es ? 'Relacionados' : 'Related'}</dt><dd>${d.related.map((r) => idLink(r, l)).join('<br>')}</dd>` : ''}
+${d.references.length ? `<dt>${es ? 'Referencias' : 'References'}</dt><dd>${d.references.map((r) => `<a href="${r.url}" rel="noopener">${esc(r.name)}</a>`).join('<br>')}</dd>` : ''}
+<dt>${es ? 'Descargar' : 'Download'}</dt><dd><a href="${href(l, `/documents/${d.id}/${d.id}.md`)}">${es ? 'Texto' : 'Text'} (.md)</a> · <a href="/api/v1/documents/${d.id}.json">${es ? 'Datos' : 'Data'} (.json)</a></dd>
+<dt>${es ? 'Dirección fija' : 'Fixed address'}</dt><dd class="mono small">omniarch.space/id/${d.id}</dd>
+</dl>`;
+    const notes = [d.note && tr(d.note, l) ? tr(d.note, l) : '', d.legal ? (es ? 'No es ley. No obliga a ningún Estado ni a ninguna persona.' : 'Not a law. It binds no state and no person.') : ''].filter(Boolean);
+    const body = head({ l, crumbs: [[tr(dv.name, l), `/${dv.slug}/`], [d.id]], title: tr(d.title, l), lead: tr(d.summary, l), extra: `${layerBadges(d.layers)}<span class="badge">${esc(tr(d.status, l))}</span><span class="muted small">v${d.version} · ${date(d.issued, l)}</span>` })
+      + `<section class="section"><div class="wrap cols even"><div class="stack-lg"><div class="prose${d.declaration ? ' declaration' : ''}">${blocks(d.body, l)}</div>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}</div>${aside}</div></section>`;
+    page(l, `/documents/${d.id}/`, { title: `${tr(d.title, l)} · ${d.id}`, desc: tr(d.summary, l), body, current: d.division });
+    put(`${href(l, `/documents/${d.id}/${d.id}.md`)}`.replace(/^\//, ''), markdown(d, l));
+  }
+}
+
+function apiPage(l) {
+  const es = l === 'es';
+  const rows = [
+    ['/api/v1/index.json', L('List of addresses and counts.', 'Lista de direcciones y conteos.')],
+    ['/api/v1/documents.json', L('All documents.', 'Todos los documentos.')],
+    [`/api/v1/documents/${documents[0].id}.json`, L('One document, with full text.', 'Un documento, con texto completo.')],
+    ['/api/v1/objects.json', L('All Atlas objects.', 'Todos los objetos del Atlas.')],
+    [`/api/v1/objects/${objects[0].id}.json`, L('One object, with facts and sources.', 'Un objeto, con datos y fuentes.')],
+    ['/api/v1/institutions.json', L('Earth institutions.', 'Instituciones de la Tierra.')],
+    ['/api/v1/registry.json', L('Every identifier.', 'Todos los identificadores.')],
+    ['/api/v1/export.json', L('Everything in one file.', 'Todo en un archivo.')],
+    ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
+    ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
+  ];
+  const body = head({ l, crumbs: [['OMNIARCH', '/'], [es ? 'Servicio' : 'Service']], title: es ? 'Datos abiertos' : 'Open data', lead: es ? 'Todo lo publicado se puede leer con una máquina. Sin cuenta, sin llave, desde cualquier sitio.' : 'Everything published can be read by a machine. No account, no key, from any site.', extra: `${stateBadge('working', l)}<span class="muted small">${es ? 'Versión 1 · solo lectura' : 'Version 1 · read only'}</span>` })
+    + section(l, es ? 'Direcciones' : 'Addresses', es ? 'Qué se puede pedir' : 'What can be asked', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Dirección' : 'Address'}</th><th>${es ? 'Qué devuelve' : 'What it returns'}</th></tr></thead><tbody>${rows.map(([p, t]) => `<tr><td><a class="mono small" href="${p}">${p}</a></td><td>${esc(tr(t, l))}</td></tr>`).join('')}</tbody></table></div>`)
+    + section(l, es ? 'Ejemplo' : 'Example', es ? 'Una línea' : 'One line', `<pre>curl ${site.url}/api/v1/objects/${objects.find((o) => o.slug === 'earth').id}.json</pre>
+<div class="prose"><p>${es ? 'El formato es JSON. Cada dato trae su unidad y su fuente.' : 'The format is JSON. Each fact carries its unit and its source.'} <a href="${href(l, '/documents/OMN-PRO-000002/')}">${es ? 'Regla completa' : 'Full rule'}</a> <span class="id">OMN-PRO-000002</span></p>
+<p>${es ? 'Cualquier identificador se resuelve en' : 'Any identifier resolves at'} <code>${site.url.replace('https://', '')}/id/…</code></p></div>`, { alt: true });
+  page(l, '/api/', { title: es ? 'Datos abiertos' : 'Open data', desc: es ? 'Datos abiertos de Omniarch.' : 'Omniarch open data.', body });
+}
+
+function notFound(l) {
+  const es = l === 'es';
+  const body = head({ l, crumbs: [['OMNIARCH', '/'], ['404']], title: es ? 'Aquí no hay nada.' : 'Nothing here.', lead: es ? 'Esta dirección no existe en Omniarch.' : 'This address does not exist in Omniarch.', extra: `<a class="btn solid" href="${href(l, '/')}">${es ? 'Ir al inicio' : 'Go to start'}</a><a class="btn" href="${href(l, '/registry/')}">${es ? 'Buscar en el Registro' : 'Search the Registry'}</a>` });
+  const html = layout({ l, path: '/404/', title: '404', desc: '404', body });
+  pages.pop();
+  put(l === 'en' ? '404.html' : 'es/404.html', html);
+}
+
+for (const l of LANGS) {
+  home(l); council(l); observatory(l); atlas(l); intelligence(l); network(l); registryPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+}
+
+// ---------- fixed addresses: /id/<identifier>/ ----------
+for (const e of registry) {
+  put(`id/${e.id}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${e.id} — OMNIARCH</title><meta name="robots" content="noindex"><link rel="canonical" href="${site.url}${e.path}"><meta http-equiv="refresh" content="0; url=${e.path}"></head><body><p><a href="${e.path}">${e.id} · ${esc(tr(e.name, 'en'))}</a></p></body></html>\n`);
+}
+
+// ---------- open data ----------
+const both = (x) => (x == null ? null : typeof x === 'string' ? x : { en: x.en, es: x.es ?? x.en });
+const docJson = (d) => ({
+  id: d.id, class: classOf(d.id), title: both(d.title), summary: both(d.summary), classification: both(d.classification), knowledge: d.layers,
+  status: both(d.status), version: d.version, issued: d.issued, author: d.author, categories: d.categories, history: d.history.map((h) => ({ ...h, note: both(h.note) })),
+  related: d.related, references: d.references, text: { en: markdown(d, 'en'), es: markdown(d, 'es') },
+  url: `${site.url}/documents/${d.id}/`, fixed_address: `${site.url}/id/${d.id}/`,
+});
+const factJson = (f) => ({ label: both(f.k), value: tr(f.v, 'en'), uncertainty: f.unc || null, unit: f.unit ? both(f.unit) : null, as_published: f.pub ? both(f.pub) : null, source: sources[f.src] || null });
+const objJson = (o) => {
+  const img = imageOf(o.image);
+  return {
+    id: o.id, class: 'OBJ', name: both(o.name), kind: both(o.kind), knowledge: ['OBSERVED'], summary: both(o.line), other_names: o.aliases || [],
+    inside: o.parent || null, holds: objects.filter((x) => x.parent === o.id).map((x) => x.id), facts: o.facts.map(factJson),
+    image: img ? { url: site.url + img.file, what: img.what, credit: img.credit, license: img.license, source: img.source_url } : null,
+    url: `${site.url}/atlas/${o.id}/`, fixed_address: `${site.url}/id/${o.id}/`,
+  };
+};
+const instJson = (i) => ({ id: i.id, class: 'REG', name: both(i.name), short: i.short || null, kind: both(i.kind), does: both(i.does), facts: i.facts.map((f) => ({ label: both(f.k), value: both(f.v) })), documented_fact: both(i.fact), omniarch_view: both(i.view), sources: i.sources, checked: i.checked, url: `${site.url}/earth/#${i.id}` });
+const regJson = registry.map((e) => ({ id: e.id, class: classOf(e.id), name: both(e.name), kind: both(e.kind), knowledge: e.layers, summary: both(e.summary), url: site.url + e.path, fixed_address: `${site.url}/id/${e.id}/` }));
+const meta = { institution: 'OMNIARCH', version: site.version, built: BUILT, rule: 'OMN-PRO-000002', note: 'Third-party images and data keep their own licence and credit.' };
+
+put('api/v1/index.json', json({ ...meta, counts: { documents: documents.length, objects: objects.length, institutions: institutions.length, identifiers: registry.length },
+  addresses: { documents: '/api/v1/documents.json', document: '/api/v1/documents/{id}.json', objects: '/api/v1/objects.json', object: '/api/v1/objects/{id}.json', institutions: '/api/v1/institutions.json', registry: '/api/v1/registry.json', everything: '/api/v1/export.json', live_exoplanets: '/api/v1/live/exoplanets', live_near_earth: '/api/v1/live/neo', resolve: '/id/{id}/' } }));
+put('api/v1/documents.json', json({ ...meta, documents: documents.map(docJson) }));
+for (const d of documents) put(`api/v1/documents/${d.id}.json`, json(docJson(d)));
+put('api/v1/objects.json', json({ ...meta, objects: objects.map(objJson) }));
+for (const o of objects) put(`api/v1/objects/${o.id}.json`, json(objJson(o)));
+put('api/v1/institutions.json', json({ ...meta, institutions: institutions.map(instJson) }));
+put('api/v1/registry.json', json({ ...meta, registry: regJson }));
+put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
+
+// ---------- site files ----------
+put('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#04060a"/><g fill="none" stroke="#eceef1" stroke-width="2.4"><circle cx="32" cy="32" r="27"/><ellipse cx="32" cy="32" rx="27" ry="9.5" transform="rotate(-24 32 32)"/><path d="M24 45.5V30.5a8 8 0 0 1 16 0v15" stroke="#04060a" stroke-width="7"/><path d="M24 45.5V30.5a8 8 0 0 1 16 0v15" stroke="#c4ad72" stroke-width="3.4"/></g></svg>\n`);
+put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${site.url}${href(p.l, p.path)}</loc><lastmod>${BUILT.slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+put('_headers', `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=2592000
+/api/*
+  Access-Control-Allow-Origin: *
+`);
+
+await rm(OUT, { recursive: true, force: true });
+await cp(join(ROOT, 'static'), OUT, { recursive: true });
+for (const [path, body] of files) {
+  const full = join(OUT, path);
+  await mkdir(dirname(full), { recursive: true });
+  await writeFile(full, body);
+}
+console.log(`OMNIARCH built: ${pages.length} pages, ${registry.length} identifiers, ${files.size} files → dist/`);

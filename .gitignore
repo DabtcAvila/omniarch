@@ -1,0 +1,7 @@
+dist/
+node_modules/
+.wrangler/
+.dev.vars
+backups/
+content/_facts_verified.json
+.DS_Store

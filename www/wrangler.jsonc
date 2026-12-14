@@ -1,0 +1,8 @@
+{
+  "name": "omniarch-www",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "www.omniarch.space", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}
