@@ -9,7 +9,7 @@ Site, open data and live observatory feeds of **omniarch.space**.
 | Pages | Static HTML in English and Spanish | `dist/` (generated) |
 | Open data | Static JSON at fixed addresses | `dist/api/v1/` |
 | Live feeds | Two relays to NASA sources, cached | `src/worker.js` |
-| `www` redirect | Sends `www.omniarch.space` to `omniarch.space` | `www/` |
+| Redirects | Sends `www.omniarch.space` and plain `http://` to `https://omniarch.space` | `www/` |
 
 Not built yet: accounts, admin panel, name reservations, own network, own machines. The site says so on each page.
 
@@ -19,7 +19,7 @@ Not built yet: accounts, admin panel, name reservations, own network, own machin
 - **Static first.** Pages and data are plain files. Any web server can host them.
 - **Content is data.** Everything lives in `content/*.mjs` as structured records with English and Spanish text. Git keeps the history of every change.
 - **One small service.** Only the two live feeds need code at request time. It uses standard `fetch`, so it can move to another runtime.
-- **No third parties in the browser.** Fonts and images are served from the site. A strict Content-Security-Policy blocks everything else.
+- **Almost nothing from third parties in the browser.** Fonts and images are served from the site. A strict Content-Security-Policy blocks everything else. One exception: Cloudflare's cookie-free visit counter, which the zone adds by itself. Turn it off in the Cloudflare panel (Web Analytics) and remove its two hosts from the policy in `build.mjs` if you do not want it.
 
 Cloudflare Workers hosts it today because the domain is already there and it costs nothing at this size. Moving away means copying `dist/` to another server and running `src/worker.js` (or any equivalent relay) for `/api/v1/live/*`.
 

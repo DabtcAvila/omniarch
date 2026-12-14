@@ -42,14 +42,15 @@
     const size = (s) => (s.measured ? `${nf(s.measured)} m` : `${nf(s.estimate_min)}–${nf(s.estimate_max)} m`);
     load('/api/v1/live/neo').then((d) => {
       set('[data-neo="date"]', `${T.checked}: ${when(d.retrieved)}`);
-      set('[data-neo="count"]', nf(d.count));
       const now = Date.now();
-      const next = d.items.find((i) => i.closest_utc && Date.parse(i.closest_utc) >= now) || d.items[0];
+      const ahead = d.items.filter((i) => i.closest_utc && Date.parse(i.closest_utc) >= now); // the source lists today from 00:00; show only what is still to come
+      const next = ahead[0];
+      set('[data-neo="count"]', nf(ahead.length));
       set('[data-neo="next-name"]', next ? next.name : '—');
       set('[data-neo="next-line"]', next ? `${when(next.closest_utc)} · ${nf(next.distance_km)} km · ${nf(next.distance_moon, 1)} ${T.moon}` : T.none);
       all('[data-neo="rows"]').forEach((tb) => {
         const max = Number(tb.dataset.max || 100);
-        tb.replaceChildren(...d.items.slice(0, max).map((i) => {
+        tb.replaceChildren(...ahead.slice(0, max).map((i) => {
           const tr = el('tr');
           const dist = el('td', 'n', `${nf(i.distance_km)} km`);
           dist.append(el('span', 'sub', `± ${nf(Math.round((i.distance_max_km - i.distance_min_km) / 2))} km · ${nf(i.distance_moon, 1)} ${T.moon}`));
