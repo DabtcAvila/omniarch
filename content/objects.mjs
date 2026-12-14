@@ -145,7 +145,7 @@ export const objects = [
     ],
   },
   {
-    id: 'OMN-OBJ-00000011', slug: 'proxima-centauri', parent: 'OMN-OBJ-00000003', image: 'proxima-centauri', aliases: ['Alpha Centauri C'],
+    id: 'OMN-OBJ-00000011', slug: 'proxima-centauri', parent: 'OMN-OBJ-00000003', image: 'proxima-centauri', aliases: ['Alpha Centauri C'], catalogStar: true,
     name: L('Proxima Centauri', 'Próxima Centauri'), kind: L('Star', 'Estrella'),
     line: L('The nearest known star to the Sun.', 'La estrella conocida más cercana al Sol.'),
     facts: [{ id: 'distance', k: fromSun, v: '4.2465', unc: '± 0.0003', unit: U.ly, pub: L('parallax 768.0665 ± 0.0499 mas', 'paralaje 768.0665 ± 0.0499 mas'), src: 'gaia' }],

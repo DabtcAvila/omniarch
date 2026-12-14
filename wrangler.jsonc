@@ -3,14 +3,30 @@
   "name": "omniarch",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  // Static pages and JSON are served directly. The Worker only runs for the two live feeds.
+  // Plain pages and JSON are served directly as files.
+  // The Worker runs only for the live feeds and the catalogue (pages made from the database).
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/v1/live/*"]
+    "run_worker_first": [
+      "/api/v1/live/*",
+      "/api/v1/worlds/*",
+      "/api/v1/objects/OMN-OBJ-*",
+      "/atlas/OMN-OBJ-*",
+      "/es/atlas/OMN-OBJ-*",
+      "/id/OMN-OBJ-*",
+      "/sitemap-worlds.xml"
+    ]
   },
+  // The catalogue of other worlds.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "omniarch", "database_id": "fa540daf-1764-4a3e-babe-be022af38bcd", "migrations_dir": "migrations" }
+  ],
+  // Every day at 09:17 UTC: ask NASA what changed.
+  "triggers": { "crons": ["17 9 * * *"] },
+  "limits": { "cpu_ms": 60000 },
   "routes": [{ "pattern": "omniarch.space", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,

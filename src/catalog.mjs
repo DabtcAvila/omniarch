@@ -1,0 +1,283 @@
+// Catalogue engine: asks NASA for every confirmed planet outside the Solar System,
+// gives each new one a permanent Omniarch number, and records every change.
+// Rules it enforces: no source → no number published; value out of range → held for review;
+// a number is issued once, in order of discovery, and never reused.
+
+export const SOURCE = {
+  name: 'NASA Exoplanet Archive — Planetary Systems Composite Data',
+  url: 'https://exoplanetarchive.ipac.caltech.edu/',
+  calc: 'https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html',
+};
+const TAP = 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync';
+export const FIRST_NUMBER = 1001; // 1–1000 are kept for objects registered by hand
+// Stars already registered by hand. Their planets point to that record.
+export const CURATED = { 11: { source: 'Proxima Cen', name: 'Proxima Centauri', dist_pc: 1.30197 } };
+const CURATED_BY_SOURCE = Object.fromEntries(Object.entries(CURATED).map(([n, c]) => [c.source, Number(n)]));
+export const PC_LY = 3.2615638;
+
+// key: [source column, lowest believable value, highest believable value]
+const PLANET = {
+  period: ['pl_orbper', 0.01, 1e9], // days
+  radius: ['pl_rade', 0.1, 100], // Earth = 1
+  mass: ['pl_bmasse', 0.001, 30000], // Earth = 1
+  orbit: ['pl_orbsmax', 0.0005, 1e5], // Sun–Earth distance = 1
+  light: ['pl_insol', 0, 1e7], // Earth = 1
+  temp: ['pl_eqt', 1, 10000], // kelvin
+};
+const STAR = {
+  temp: ['st_teff', 300, 2e5], // kelvin
+  size: ['st_rad', 0.005, 2000], // Sun = 1
+  mass: ['st_mass', 0.001, 300], // Sun = 1
+  dist: ['sy_dist', 1, 30000], // parsecs
+};
+const FIXED = ['pl_name', 'hostname', 'pl_letter', 'discoverymethod', 'disc_year', 'disc_pubdate', 'disc_facility', 'disc_refname', 'pl_controv_flag', 'cb_flag', 'ra', 'dec', 'sy_snum', 'hd_name', 'hip_name', 'tic_id', 'gaia_dr3_id', 'pl_bmassprov'];
+const cols = (set) => Object.values(set).flatMap(([c]) => [c, c + 'err1', c + 'err2', ...(c === 'sy_dist' ? [] : [c + 'lim']), c + '_reflink']);
+const COLUMNS = [...FIXED, ...cols(PLANET), ...cols(STAR)].join(',');
+// The download is split so no single answer is too large.
+const CHUNKS = ['disc_year<2015', 'disc_year>=2015 and disc_year<2017', 'disc_year>=2017 and disc_year<2021', 'disc_year>=2021 and disc_year<2024', 'disc_year>=2024 or disc_year is null'];
+
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', eacute: 'é', aacute: 'á', iacute: 'í', oacute: 'ó', uacute: 'ú', yacute: 'ý', ntilde: 'ñ', ccedil: 'ç', auml: 'ä', euml: 'ë', iuml: 'ï', ouml: 'ö', uuml: 'ü', agrave: 'à', egrave: 'è', igrave: 'ì', ograve: 'ò', ugrave: 'ù', acirc: 'â', ecirc: 'ê', icirc: 'î', ocirc: 'ô', ucirc: 'û', atilde: 'ã', otilde: 'õ', aring: 'å', oslash: 'ø', aelig: 'æ', szlig: 'ß', scaron: 'š', zcaron: 'ž', ccaron: 'č', lstrok: 'ł' };
+const decode = (s) => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
+  if (e[0] === '#') return String.fromCodePoint(/x/i.test(e[1]) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+  if (ENT[e]) return ENT[e];
+  const low = ENT[e.toLowerCase()];
+  return low ? low.toUpperCase() : m;
+});
+
+// "<a refstr=X href=URL target=ref>Name</a>" → { name, url }, or { calc: true } for NASA's own calculations.
+function reference(html) {
+  if (!html) return null;
+  if (/CALCULATED_VALUE/i.test(html)) return { calc: true };
+  const m = /href=["']?([^\s"'>]+)[^>]*>(.*?)<\/a>/i.exec(html);
+  if (!m) return null;
+  const url = m[1].startsWith('/') ? 'https://exoplanetarchive.ipac.caltech.edu' + m[1] : m[1];
+  return /^https?:\/\//.test(url) ? { name: decode(m[2]).replace(/<[^>]+>/g, '').trim(), url } : null;
+}
+
+function reader(raw, name, held) {
+  const refs = [];
+  const refIndex = (r) => {
+    let i = refs.findIndex((x) => x.url === r.url);
+    if (i < 0) i = refs.push(r) - 1;
+    return i;
+  };
+  const value = (key, [col, lo, hi]) => {
+    const v = raw[col];
+    if (v == null) return null;
+    const r = reference(raw[col + '_reflink']);
+    if (!r) { held.push([name, key, 'no source', String(v)]); return null; }
+    if (!(v > lo && v < hi)) { held.push([name, key, 'out of range', String(v)]); return null; }
+    const out = { v };
+    if (raw[col + 'err1'] != null) out.p = raw[col + 'err1'];
+    if (raw[col + 'err2'] != null) out.m = Math.abs(raw[col + 'err2']);
+    if (raw[col + 'lim']) out.lim = raw[col + 'lim']; // 1: at most; -1: at least
+    if (r.calc) out.calc = 1; else out.r = refIndex(r);
+    return out;
+  };
+  return { refs, refIndex, value };
+}
+
+function planetOf(raw, held) {
+  const name = (raw.pl_name || '').trim(), host = (raw.hostname || '').trim();
+  if (!name || !host) { held.push([name || '(no name)', 'record', 'no name or no star', '']); return null; }
+  const year = raw.disc_year, thisYear = new Date().getUTCFullYear();
+  if (!(year >= 1988 && year <= thisYear)) { held.push([name, 'record', 'discovery year out of range', String(year)]); return null; }
+  const { refs, refIndex, value } = reader(raw, name, held);
+  const v = {};
+  for (const [key, def] of Object.entries(PLANET)) { const x = value(key, def); if (x) v[key] = x; }
+  const disc = reference(raw.disc_refname);
+  const rec = {
+    name, host, letter: raw.pl_letter || null, method: raw.discoverymethod || null, year,
+    pubdate: /^\d{4}-\d{2}$/.test(raw.disc_pubdate || '') ? raw.disc_pubdate : `${year}-00`,
+    facility: raw.disc_facility || null,
+    v, refs,
+  };
+  if (disc && !disc.calc) rec.disc = refIndex(disc);
+  if (v.mass && !v.mass.calc) rec.massKind = /sin/i.test(raw.pl_bmassprov || '') ? 'least' : 'mass';
+  if (raw.pl_controv_flag) rec.disputed = 1;
+  if (raw.cb_flag) rec.twoStars = 1;
+  return { rec, ra: raw.ra ?? null, dec: raw.dec ?? null };
+}
+
+function starOf(raw, held) {
+  const name = raw.hostname.trim();
+  const { refs, value } = reader(raw, name, held);
+  const v = {};
+  for (const [key, def] of Object.entries(STAR)) { const x = value(key, def); if (x) v[key] = x; }
+  const rec = { name, v, refs };
+  if (raw.sy_snum > 1) rec.stars = raw.sy_snum;
+  const ids = [raw.hd_name, raw.hip_name, raw.tic_id, raw.gaia_dr3_id].filter(Boolean).map((s) => s.trim());
+  if (ids.length) rec.ids = ids;
+  return { rec, ra: raw.ra ?? null, dec: raw.dec ?? null, letter: raw.pl_letter || 'z' };
+}
+
+async function fingerprint(rec) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rec)));
+  return [...new Uint8Array(buf).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function ask(query, fetcher) {
+  const res = await fetcher(`${TAP}?format=json&query=${encodeURIComponent(query)}`, { headers: { 'user-agent': 'omniarch-catalogue/1.0' } });
+  if (!res.ok) throw new Error(`source answered ${res.status}`);
+  const text = await res.text();
+  if (text.trimStart()[0] !== '[') throw new Error('source answered with an error: ' + text.slice(0, 200).replace(/\s+/g, ' '));
+  return JSON.parse(text);
+}
+
+// What changed between two versions of a record.
+function diff(a, b) {
+  const out = [];
+  for (const f of ['name', 'host', 'method', 'year', 'pubdate', 'facility', 'type', 'stars', 'disputed', 'twoStars', 'massKind']) {
+    if ((a[f] ?? null) !== (b[f] ?? null)) out.push({ f, a: a[f] ?? null, b: b[f] ?? null });
+  }
+  for (const k of new Set([...Object.keys(a.v || {}), ...Object.keys(b.v || {})])) {
+    const x = a.v?.[k], y = b.v?.[k];
+    const src = (rec, val) => (val ? (val.calc ? 'calc' : rec.refs[val.r]?.url) : null);
+    if (JSON.stringify(x ? { ...x, r: src(a, x) } : null) === JSON.stringify(y ? { ...y, r: src(b, y) } : null)) continue;
+    out.push(x?.v === y?.v ? { f: k, note: 'margin or source' } : { f: k, a: x?.v ?? null, b: y?.v ?? null });
+  }
+  return out.length ? out : [{ f: 'source', note: 'references' }];
+}
+
+const columns = (kind, r) => (kind === 'planet'
+  ? { disc_pubdate: r.rec.pubdate, disc_year: r.rec.year, method: r.rec.method, radius: r.rec.v.radius?.v ?? null, radius_calc: r.rec.v.radius?.calc ?? 0, mass: r.rec.v.mass?.v ?? null, mass_calc: r.rec.v.mass?.calc ?? 0, period: r.rec.v.period?.v ?? null, light: r.rec.v.light?.v ?? null, light_calc: r.rec.v.light?.calc ?? 0, temp: r.rec.v.temp?.v ?? null, disputed: r.rec.disputed ?? 0, dist_pc: null }
+  : { disc_pubdate: null, disc_year: null, method: null, radius: null, radius_calc: 0, mass: null, mass_calc: 0, period: null, light: null, light_calc: 0, temp: null, disputed: 0, dist_pc: r.rec.v.dist?.v ?? null });
+
+const near = (a, b) => a.ra != null && b.ra != null && Math.abs(a.ra - b.ra) < 0.02 && Math.abs(a.dec - b.dec) < 0.02;
+const pieces = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+
+const INSERT = `INSERT INTO objects (n, kind, name, host_n, registered, updated, version, status, fp, ra, dec, dist_pc, disc_pubdate, disc_year, method, radius, radius_calc, mass, mass_calc, period, light, light_calc, temp, disputed, data)
+SELECT json_extract(value,'$.n'), json_extract(value,'$.kind'), json_extract(value,'$.name'), json_extract(value,'$.host_n'), json_extract(value,'$.day'), json_extract(value,'$.day'), 1, 'listed', json_extract(value,'$.fp'), json_extract(value,'$.ra'), json_extract(value,'$.dec'), json_extract(value,'$.dist_pc'), json_extract(value,'$.disc_pubdate'), json_extract(value,'$.disc_year'), json_extract(value,'$.method'), json_extract(value,'$.radius'), json_extract(value,'$.radius_calc'), json_extract(value,'$.mass'), json_extract(value,'$.mass_calc'), json_extract(value,'$.period'), json_extract(value,'$.light'), json_extract(value,'$.light_calc'), json_extract(value,'$.temp'), json_extract(value,'$.disputed'), json_extract(value,'$.data') FROM json_each(?1)`;
+const UPDATE = `UPDATE objects SET name = json_extract(j.value,'$.name'), host_n = json_extract(j.value,'$.host_n'), updated = json_extract(j.value,'$.day'), version = json_extract(j.value,'$.version'), status = 'listed', fp = json_extract(j.value,'$.fp'), ra = json_extract(j.value,'$.ra'), dec = json_extract(j.value,'$.dec'), dist_pc = json_extract(j.value,'$.dist_pc'), disc_pubdate = json_extract(j.value,'$.disc_pubdate'), disc_year = json_extract(j.value,'$.disc_year'), method = json_extract(j.value,'$.method'), radius = json_extract(j.value,'$.radius'), radius_calc = json_extract(j.value,'$.radius_calc'), mass = json_extract(j.value,'$.mass'), mass_calc = json_extract(j.value,'$.mass_calc'), period = json_extract(j.value,'$.period'), light = json_extract(j.value,'$.light'), light_calc = json_extract(j.value,'$.light_calc'), temp = json_extract(j.value,'$.temp'), disputed = json_extract(j.value,'$.disputed'), data = json_extract(j.value,'$.data')
+FROM json_each(?1) AS j WHERE objects.n = json_extract(j.value,'$.n')`;
+const HISTORY = `INSERT INTO history (n, version, date, change) SELECT json_extract(value,'$.n'), json_extract(value,'$.version'), json_extract(value,'$.day'), json_extract(value,'$.change') FROM json_each(?1)`;
+const REVIEW = `INSERT OR IGNORE INTO review (date, name, field, reason, value) SELECT ?2, json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), json_extract(value,'$[3]') FROM json_each(?1)`;
+
+export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
+  const day = now.toISOString().slice(0, 10);
+  const busy = await db.prepare("SELECT id FROM runs WHERE finished IS NULL AND started > ?").bind(new Date(now - 15 * 60000).toISOString()).first();
+  if (busy) return { skipped: 'another run is in progress' };
+  const run = await db.prepare('INSERT INTO runs (started) VALUES (?) RETURNING id').bind(now.toISOString()).first();
+  const done = (ok, s) => db.prepare('UPDATE runs SET finished = ?, ok = ?, source_rows = ?, added = ?, changed = ?, unlisted = ?, held = ?, note = ? WHERE id = ?')
+    .bind(new Date().toISOString(), ok ? 1 : 0, s.source_rows ?? null, s.added ?? null, s.changed ?? null, s.unlisted ?? null, s.held ?? null, s.note ?? null, run.id).run();
+  try {
+    // 1. Ask the source.
+    const [{ n: expected }] = await ask('select count(*) as n from pscomppars', fetcher);
+    const held = [], planets = new Map(), stars = new Map();
+    let rows = 0;
+    for (const where of CHUNKS) {
+      for (const raw of await ask(`select ${COLUMNS} from pscomppars where ${where}`, fetcher)) {
+        rows++;
+        const p = planetOf(raw, held);
+        if (!p) continue;
+        planets.set(p.rec.name, p);
+        const quiet = [], s = starOf(raw, quiet), prev = stars.get(s.rec.name);
+        if (!prev || s.letter < prev.letter) { stars.set(s.rec.name, s); s.held = quiet; }
+      }
+    }
+    for (const s of stars.values()) held.push(...s.held);
+    if (rows !== Number(expected)) throw new Error(`source gave ${rows} rows but counts ${expected}`);
+
+    // 2. What we already have.
+    const have = (await db.prepare('SELECT n, kind, name, fp, status, version, host_n, ra, dec, period FROM objects').all()).results;
+    const haveP = new Map(), haveS = new Map();
+    for (const h of have) (h.kind === 'planet' ? haveP : haveS).set(h.name, h);
+    const listed = have.filter((h) => h.kind === 'planet' && h.status === 'listed').length;
+    if (listed && planets.size < listed * 0.9) throw new Error(`source lists ${planets.size} planets, we hold ${listed}: refusing to act on a partial answer`);
+
+    // 3. Decide. New records get the next number, oldest discovery first.
+    let next = have.reduce((max, h) => Math.max(max, h.n), FIRST_NUMBER - 1) + 1;
+    const fresh = [], changed = [], renamed = [];
+    const orphanP = have.filter((h) => h.kind === 'planet' && !planets.has(h.name));
+    const orphanS = have.filter((h) => h.kind === 'star' && !stars.has(h.name));
+    const starNumber = new Map();
+    const entry = async (kind, r, n, host_n, extra) => ({ n, kind, name: r.rec.name, host_n, day, fp: await fingerprint(r.rec), ra: r.ra, dec: r.dec, ...columns(kind, r), data: r.rec, ...extra });
+
+    const ordered = [...planets.values()].sort((a, b) => a.rec.pubdate.localeCompare(b.rec.pubdate) || a.rec.name.localeCompare(b.rec.name));
+    for (const p of ordered) {
+      const hostName = p.rec.host;
+      let hostN = CURATED_BY_SOURCE[hostName] ?? starNumber.get(hostName);
+      if (hostN == null) {
+        const s = stars.get(hostName);
+        let old = haveS.get(hostName);
+        if (!old) { // same star under a new name?
+          const i = orphanS.findIndex((o) => near(o, s));
+          if (i >= 0) { old = orphanS.splice(i, 1)[0]; renamed.push(old.n); }
+        }
+        if (old) {
+          hostN = old.n;
+          const e = await entry('star', s, old.n, null, { version: old.version + 1 });
+          if (e.fp !== old.fp || old.status !== 'listed' || old.name !== s.rec.name) changed.push({ e, old });
+        } else {
+          hostN = next++;
+          fresh.push(await entry('star', s, hostN, null));
+        }
+        starNumber.set(hostName, hostN);
+      }
+      let old = haveP.get(p.rec.name);
+      if (!old) { // same planet under a new name?
+        const i = orphanP.findIndex((o) => near(o, p) && (o.period && p.rec.v.period ? Math.abs(o.period - p.rec.v.period.v) / o.period < 0.02 : o.name.split(' ').pop() === p.rec.name.split(' ').pop()));
+        if (i >= 0) { old = orphanP.splice(i, 1)[0]; renamed.push(old.n); }
+      }
+      if (old) {
+        const e = await entry('planet', p, old.n, hostN, { version: old.version + 1 });
+        if (e.fp !== old.fp || old.status !== 'listed' || old.host_n !== hostN || old.name !== p.rec.name) changed.push({ e, old });
+      } else fresh.push(await entry('planet', p, next++, hostN));
+    }
+    const gone = [...orphanP, ...orphanS].filter((o) => o.status === 'listed');
+
+    // 4. Write. History first needs the old records of what changed.
+    const before = new Map();
+    for (const part of pieces(changed.map((c) => c.old.n), 90)) {
+      const r = await db.prepare(`SELECT n, data FROM objects WHERE n IN (${part.map(() => '?').join(',')})`).bind(...part).all();
+      for (const x of r.results) before.set(x.n, JSON.parse(x.data));
+    }
+    const history = [
+      ...fresh.map((e) => ({ n: e.n, version: 1, day, change: [{ f: 'registered' }] })),
+      ...changed.map(({ e, old }) => {
+        const change = diff(before.get(old.n), e.data);
+        if (old.status !== 'listed') change.unshift({ f: 'status', a: 'unlisted', b: 'listed' });
+        return { n: e.n, version: e.version, day, change };
+      }),
+      ...gone.map((o) => ({ n: o.n, version: o.version + 1, day, change: [{ f: 'status', a: 'listed', b: 'unlisted' }] })),
+    ];
+    for (const part of pieces(fresh, 300)) await db.prepare(INSERT).bind(JSON.stringify(part)).run();
+    for (const part of pieces(changed.map((c) => c.e), 300)) await db.prepare(UPDATE).bind(JSON.stringify(part)).run();
+    for (const part of pieces(gone, 90)) await db.prepare(`UPDATE objects SET status = 'unlisted', version = version + 1, updated = ? WHERE n IN (${part.map(() => '?').join(',')})`).bind(day, ...part.map((o) => o.n)).run();
+    for (const part of pieces(history, 2000)) await db.prepare(HISTORY).bind(JSON.stringify(part)).run();
+    for (const part of pieces(held, 2000)) await db.prepare(REVIEW).bind(JSON.stringify(part), day).run();
+
+    const summary = { source_rows: rows, added: fresh.length, changed: changed.length, unlisted: gone.length, held: held.length, note: renamed.length ? `renamed: ${renamed.join(',')}` : null };
+    await rebuild(db, now);
+    await done(true, summary);
+    return summary;
+  } catch (err) {
+    await done(false, { note: String(err.message || err).slice(0, 500) });
+    throw err;
+  }
+}
+
+// Ready-made answers for the explorer and the counters. One row to read instead of thousands.
+export async function rebuild(db, now = new Date()) {
+  const r = await db.prepare(`SELECT p.n, p.name, p.host_n, s.name AS host, s.dist_pc, p.radius, p.radius_calc, p.mass, p.mass_calc, p.period, p.light, p.light_calc, p.temp, p.disc_pubdate, p.method, p.disputed
+    FROM objects p LEFT JOIN objects s ON s.n = p.host_n WHERE p.kind = 'planet' AND p.status = 'listed' ORDER BY p.n`).all();
+  const methods = [];
+  const round = (v, d) => (v == null ? null : Number(v.toPrecision(d)));
+  const rows = r.results.map((p) => {
+    let m = methods.indexOf(p.method);
+    if (m < 0) m = methods.push(p.method) - 1;
+    const cur = CURATED[p.host_n];
+    const dist = cur ? cur.dist_pc : p.dist_pc;
+    return [p.n, p.name, p.host_n, cur ? cur.name : p.host, dist == null ? null : round(dist * PC_LY, 4), round(p.radius, 4), p.radius_calc, round(p.mass, 4), p.mass_calc, round(p.period, 5), round(p.light, 4), p.light_calc, p.temp == null ? null : Math.round(p.temp - 273.15), p.disc_pubdate, m, p.disputed];
+  });
+  const counts = await db.prepare(`SELECT (SELECT count(*) FROM objects WHERE kind='planet' AND status='listed') AS planets, (SELECT count(*) FROM objects WHERE kind='star' AND status='listed') AS stars,
+    (SELECT count(*) FROM objects WHERE status='unlisted') AS unlisted, (SELECT count(*) FROM review) AS held, (SELECT max(n) FROM objects) AS last_number, (SELECT max(date) FROM history) AS last_change`).first();
+  const stamp = now.toISOString();
+  const index = { source: SOURCE, checked: stamp, fields: ['number', 'name', 'star_number', 'star', 'distance_ly', 'size_earth', 'size_is_estimate', 'mass_earth', 'mass_is_estimate', 'year_days', 'light_earth', 'light_is_estimate', 'temperature_c', 'found', 'method', 'disputed'], methods, rows };
+  const stats = { ...counts, stars: counts.stars + Object.keys(CURATED).length, checked: stamp, source: SOURCE };
+  await db.batch([
+    db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind('index', JSON.stringify(index), stamp),
+    db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind('stats', JSON.stringify(stats), stamp),
+  ]);
+  return stats;
+}

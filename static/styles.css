@@ -286,3 +286,44 @@ code { font-family: var(--mono); font-size: .86em; color: var(--moon); }
   .meta dd { padding-top: .15rem; }
 }
 td .sub.mono { white-space: nowrap; font-size: .7rem; letter-spacing: .04em; }
+
+/* Catalogue of other worlds */
+.figure.compare { background: radial-gradient(80% 90% at 50% 45%, #0c1628, #04060a 75%); }
+.figure.compare svg { width: 100%; height: auto; max-height: 20rem; display: block; margin: 0 auto; }
+.figure.compare text { font: 400 8.5px var(--mono); letter-spacing: .16em; fill: var(--titanium); }
+.note.warn { border-left-color: #d9925f; color: var(--moon); }
+.note + .note, .figure + .note { margin-top: 1rem; }
+.rows.compact li { grid-template-columns: 3.5rem minmax(0, 1fr) auto; padding: .75rem 0; font-size: .92rem; }
+.rows.compact .r { font-size: .72rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.chip { appearance: none; background: none; cursor: pointer; font: 400 .68rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--titanium); border: 1px solid var(--line-2); padding: .65rem .85rem; transition: color .15s, border-color .15s; }
+.chip:hover { color: var(--moon); border-color: var(--moon); }
+.chip[aria-pressed="true"] { color: var(--black); background: var(--gold); border-color: var(--gold); }
+.plot { position: relative; border: 1px solid var(--line); background: radial-gradient(90% 100% at 50% 40%, #0b1424, #04060a 80%); }
+.plot canvas { width: 100%; height: clamp(18rem, 42vw, 30rem); cursor: crosshair; touch-action: manipulation; }
+.plot-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: .8rem 1rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--titanium); min-height: 2.9rem; }
+.plot-info a { font-weight: 500; }
+th button { appearance: none; background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--moon); }
+th[aria-sort="ascending"] button::after { content: " ↑"; color: var(--gold); }
+th[aria-sort="descending"] button::after { content: " ↓"; color: var(--gold); }
+td.est { color: var(--dim); }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; font: 400 .72rem/1 var(--mono); letter-spacing: .08em; color: var(--titanium); }
+.pager div { display: flex; gap: .5rem; }
+.pager button { appearance: none; background: none; cursor: pointer; font: inherit; letter-spacing: .12em; text-transform: uppercase; color: var(--moon); border: 1px solid var(--line-2); padding: .6rem .9rem; }
+.pager button:disabled { color: var(--dim); border-color: var(--line); cursor: default; }
+.pager button:not(:disabled):hover { border-color: var(--gold); color: var(--gold); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.tiles .card { min-height: 0; }
+.tiles .big { font: 400 clamp(2rem, 4vw, 3.2rem)/1 var(--serif); color: var(--moon); }
+@media (max-width: 859px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The planet table on small screens: headings wrap; on a phone, name, distance, size and date. The rest is on each planet's page. */
+@media (max-width: 1023px) { table.worlds th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.worlds th:nth-child(n+4):not(:last-child), table.worlds td:nth-child(n+4):not(:last-child) { display: none; }
+  table.worlds th:first-child, table.worlds td:first-child { width: 99%; }
+  table.worlds th { letter-spacing: .08em; }
+  table.worlds th, table.worlds td { padding-right: .7rem; }
+  table.worlds th:last-child, table.worlds td:last-child { padding-right: 0; }
+  table.worlds td .sub.mono { white-space: normal; }
+}

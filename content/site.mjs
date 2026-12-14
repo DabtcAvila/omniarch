@@ -3,7 +3,7 @@ export const site = {
   name: 'OMNIARCH',
   url: 'https://omniarch.space',
   founded: '2026-12-14',
-  version: '1.0.0',
+  version: '1.1.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -54,9 +54,10 @@ export const divisions = [
   {
     slug: 'atlas', name: { en: 'Atlas', es: 'Atlas' }, state: 'working',
     line: { en: 'Every object has a page and a number.', es: 'Cada objeto tiene página y número.' },
-    now: { en: '{objects} objects.', es: '{objects} objetos.' },
+    now: { en: '{planets} planets and {stars} stars catalogued. {objects} objects registered by hand.', es: '{planets} planetas y {stars} estrellas catalogados. {objects} objetos registrados a mano.' },
     next: [
-      { en: 'More stars, galaxies and black holes.', es: 'Más estrellas, galaxias y agujeros negros.' },
+      { en: 'The stars nearest to the Sun.', es: 'Las estrellas más cercanas al Sol.' },
+      { en: 'More galaxies and black holes.', es: 'Más galaxias y agujeros negros.' },
       { en: 'A map you can move in three dimensions.', es: 'Un mapa que se mueve en tres dimensiones.' },
     ],
   },
@@ -149,9 +150,11 @@ export const stages = [
     ],
   },
   {
-    name: { en: 'Stage 2', es: 'Etapa 2' }, state: { en: 'Next', es: 'Sigue' },
+    name: { en: 'Stage 2', es: 'Etapa 2' }, state: { en: 'In progress', es: 'En curso' }, started: true,
     items: [
-      { en: 'Larger science database', es: 'Base científica más grande' },
+      { en: 'Done: database and catalogue of other worlds', es: 'Hecho: base de datos y catálogo de otros mundos' },
+      { en: 'Nearest stars', es: 'Estrellas vecinas' },
+      { en: 'Earth\'s name system in the Registry', es: 'El sistema de nombres de la Tierra en el Registro' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

@@ -44,6 +44,7 @@ export const plannedProtocols = [
 
 const first = [{ version: '1.0', date: '2026-12-14', note: { en: 'First issue.', es: 'Primera emisión.' } }];
 const draft = [{ version: '0.1', date: '2026-12-14', note: { en: 'First draft.', es: 'Primer borrador.' } }];
+const draft2 = [{ version: '0.2', date: '2026-12-14', note: { en: 'Object numbers 1 to 1,000 kept for hand registration. Catalogue starts at 1,001.', es: 'Números de objeto 1 a 1,000 reservados para registro a mano. El catálogo empieza en 1,001.' } }, ...draft];
 
 export const documents = [
   {
@@ -125,9 +126,9 @@ export const documents = [
     classification: { en: 'Protocol', es: 'Protocolo' },
     layers: ['PROPOSED'],
     status: { en: 'Experimental', es: 'Experimental' }, protocolState: 'Experimental',
-    version: '0.1', issued: '2026-12-14', author: 'Omniarch',
+    version: '0.2', issued: '2026-12-14', author: 'Omniarch',
     categories: ['protocols', 'technology'],
-    history: draft,
+    history: draft2,
     related: ['OMN-PRO-000002'],
     references: [],
     body: [
@@ -138,6 +139,7 @@ export const documents = [
         { en: 'Form: `OMN-CLASS-NUMBER`. Example: `OMN-OBJ-00000014`.', es: 'Forma: `OMN-CLASE-NÚMERO`. Ejemplo: `OMN-OBJ-00000014`.' },
         { en: 'Classes: `DEC` declarations, `DIR` directives, `PRO` protocols, `RES` research, `REG` registry records, `SIM` simulations, `OBJ` objects, `ARC` archives.', es: 'Clases: `DEC` declaraciones, `DIR` directivas, `PRO` protocolos, `RES` investigaciones, `REG` registros, `SIM` simulaciones, `OBJ` objetos, `ARC` archivos.' },
         { en: 'The number counts up from 1 inside each class. Objects use 8 digits. All others use 6.', es: 'El número cuenta desde 1 dentro de cada clase. Los objetos usan 8 dígitos. Los demás, 6.' },
+        { en: 'Object numbers 1 to 1,000 are kept for objects registered by hand. Catalogue objects start at 1,001 and are numbered in order of discovery.', es: 'Los números de objeto 1 a 1,000 se reservan para objetos registrados a mano. Los objetos de catálogo empiezan en 1,001 y se numeran por orden de hallazgo.' },
         { en: 'A number is never changed and never used twice.', es: 'Un número nunca se cambia ni se usa dos veces.' },
         { en: 'A withdrawn record keeps its number and is marked as withdrawn.', es: 'Un registro retirado conserva su número y se marca como retirado.' },
         { en: 'The address `omniarch.space/id/` followed by the identifier always leads to the record.', es: 'La dirección `omniarch.space/id/` seguida del identificador siempre lleva al registro.' },
@@ -156,7 +158,7 @@ export const documents = [
         { en: 'No other body recognises these numbers.', es: 'Ningún otro organismo reconoce estos números.' },
       ] },
       { h: { en: 'Proof of use', es: 'Prueba de uso' } },
-      { p: { en: 'In use on this site since 14 December 2026. See every number in the [Registry](/registry/).', es: 'En uso en este sitio desde el 14 de diciembre de 2026. Todos los números están en el [Registro](/registry/).' } },
+      { p: { en: 'In use on this site since 14 December 2026. See the [Registry](/registry/) and the catalogue of [other worlds](/atlas/worlds/).', es: 'En uso en este sitio desde el 14 de diciembre de 2026. Ver el [Registro](/registry/) y el catálogo de [otros mundos](/atlas/worlds/).' } },
     ],
   },
   {

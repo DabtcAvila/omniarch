@@ -5,3 +5,4 @@ node_modules/
 backups/
 content/_facts_verified.json
 .DS_Store
+.admin-token

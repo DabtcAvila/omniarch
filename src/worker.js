@@ -1,7 +1,11 @@
-// OMNIARCH — live data service.
-// Static pages and the JSON API are plain files. This code only relays two
-// public science feeds, so the browser never talks to third parties.
-// It uses standard fetch/Request/Response and can run on any such runtime.
+// OMNIARCH — the part of the site that runs code.
+// Plain pages and the base JSON are files. This Worker adds three things:
+//   1. two relays to public science feeds (so the browser never talks to third parties),
+//   2. the catalogue of other worlds: pages and data made from the database,
+//   3. the daily update of that catalogue.
+import { SECURITY, objId } from './render.mjs';
+import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
+import { planetPage, starPage, objectJson } from './pages.mjs';
 
 const AU_KM = 149597870.7; // IAU 2012, exact
 const MOON_KM = 384400; // mean Earth–Moon distance
@@ -20,42 +24,150 @@ const HEADERS = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const feed = FEEDS[url.pathname.replace(/\/$/, '')];
-    if (!feed) return env.ASSETS.fetch(request);
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return json({ error: 'method_not_allowed' }, 405);
-    }
+    const path = url.pathname;
+    const feed = FEEDS[path.replace(/\/$/, '')];
+    if (feed) return live(request, url, feed, ctx);
+
+    if (path === '/api/v1/worlds/sync') return runSync(request, env);
+
+    const route = catalogue(path);
+    if (!route) return env.ASSETS.fetch(request);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method_not_allowed' }, 405);
 
     const cache = typeof caches !== 'undefined' && caches.default;
-    const key = new Request(url.origin + url.pathname, { method: 'GET' });
-    const old = new Request(url.origin + url.pathname + '?last-good', { method: 'GET' });
-    if (cache) {
-      const hit = await cache.match(key);
-      if (hit) return hit;
-    }
-
+    const key = new Request(url.origin + path, { method: 'GET' });
+    const hit = cache && (await cache.match(key));
+    if (hit) return hit;
+    let res;
     try {
-      const body = await feed.load();
-      body.retrieved = new Date().toISOString();
-      const res = json(body, 200, `public, max-age=300, s-maxage=${feed.ttl}`);
-      if (cache) {
-        ctx.waitUntil(cache.put(key, res.clone()));
-        ctx.waitUntil(cache.put(old, json(body, 200, 'public, s-maxage=1209600')));
-      }
-      return res;
+      res = await route(env.DB, url);
     } catch (err) {
-      // Source down: serve the last good copy. Its "retrieved" date tells the truth.
-      const last = cache && (await cache.match(old));
-      if (last) {
-        const res = new Response(last.body, last);
-        res.headers.set('cache-control', 'public, max-age=60');
-        res.headers.set('x-omniarch-stale', '1');
-        return res;
-      }
-      return json({ error: 'source_unreachable', detail: String(err.message || err) }, 502, 'no-store');
+      console.error('catalogue', path, err);
+      return json({ error: 'catalogue_unavailable' }, 503, 'no-store');
     }
+    if (!res) return env.ASSETS.fetch(request); // not in the catalogue: the plain site answers (page or 404)
+    if (cache && res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  },
+
+  // Every day: ask the source what changed.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e)));
   },
 };
+
+// ---------- catalogue ----------
+const page = (html) => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, s-maxage=3600', ...SECURITY } });
+const blob = (key, ttl) => async (db) => {
+  const r = await db.prepare('SELECT body FROM blobs WHERE key = ?').bind(key).first();
+  return r ? new Response(r.body, { headers: { ...HEADERS, 'cache-control': `public, max-age=300, s-maxage=${ttl}` } }) : json({ error: 'catalogue_empty' }, 503, 'no-store');
+};
+const get = (db, n) => db.prepare('SELECT * FROM objects WHERE n = ?').bind(n).first();
+const historyOf = async (db, n) => (await db.prepare('SELECT version, date, change FROM history WHERE n = ? ORDER BY id DESC LIMIT 50').bind(n).all()).results;
+const planetsOf = async (db, n) => (await db.prepare("SELECT n, name, method, disc_year, disc_pubdate, radius, radius_calc, status FROM objects WHERE host_n = ? AND kind = 'planet' ORDER BY disc_pubdate, name").bind(n).all()).results;
+const starOf = async (db, o) => (CURATED[o.host_n] ? { n: o.host_n, name: CURATED[o.host_n].name } : get(db, o.host_n));
+
+async function object(db, n, lang, asJson) {
+  const o = await get(db, n);
+  if (!o) return null;
+  const rec = JSON.parse(o.data);
+  const [history, related] = await Promise.all([historyOf(db, n), o.kind === 'planet' ? starOf(db, o) : planetsOf(db, n)]);
+  if (asJson) return json(objectJson(o, rec, related, history), 200, 'public, max-age=300, s-maxage=3600');
+  return page(o.kind === 'planet' ? planetPage(lang, o, rec, related, history) : starPage(lang, o, rec, related, history));
+}
+
+// path → handler, or null when the path is not the catalogue's.
+function catalogue(path) {
+  let m;
+  if ((m = /^(\/es)?\/atlas\/OMN-OBJ-(\d{8})\/?$/.exec(path))) {
+    const n = Number(m[2]);
+    if (n < FIRST_NUMBER) return null;
+    if (!path.endsWith('/')) return async (db, url) => Response.redirect(url.origin + path + '/', 301);
+    return (db) => object(db, n, m[1] ? 'es' : 'en', false);
+  }
+  if ((m = /^\/api\/v1\/objects\/OMN-OBJ-(\d{8})\.json$/.exec(path))) {
+    const n = Number(m[1]);
+    return n < FIRST_NUMBER ? null : (db) => object(db, n, 'en', true);
+  }
+  if ((m = /^\/id\/OMN-OBJ-(\d{8})\/?$/.exec(path))) {
+    const n = Number(m[1]);
+    return n < FIRST_NUMBER ? null : async (db, url) => ((await db.prepare('SELECT n FROM objects WHERE n = ?').bind(n).first()) ? Response.redirect(`${url.origin}/atlas/${objId(n)}/`, 302) : null);
+  }
+  if (path === '/sitemap-worlds.xml') return async (db) => {
+    const r = await db.prepare("SELECT n FROM objects WHERE status = 'listed' ORDER BY n").all();
+    const locs = r.results.map((o) => `<url><loc>https://omniarch.space/atlas/${objId(o.n)}/</loc></url>`).join('\n');
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs}\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600, s-maxage=86400' } });
+  };
+  if (path === '/api/v1/worlds/index.json') return blob('index', 3600);
+  if (path === '/api/v1/worlds/stats') return blob('stats', 600);
+  if (path === '/api/v1/worlds/recent') return async (db) => {
+    const r = await db.prepare("SELECT p.n, p.name, p.host_n, s.name AS star, s.dist_pc, p.disc_pubdate, p.method, p.radius, p.radius_calc FROM objects p LEFT JOIN objects s ON s.n = p.host_n WHERE p.kind = 'planet' AND p.status = 'listed' ORDER BY p.disc_pubdate DESC, p.n DESC LIMIT 12").all();
+    return json({ planets: r.results.map((p) => ({ id: objId(p.n), name: p.name, star: p.star || CURATED[p.host_n]?.name || null, star_id: objId(p.host_n), distance_ly: p.dist_pc ? Number((p.dist_pc * 3.2615638).toPrecision(4)) : null, found: p.disc_pubdate, method: p.method, size_earth: p.radius, size_is_estimate: !!p.radius_calc })) }, 200, 'public, max-age=300, s-maxage=1800');
+  };
+  if (path === '/api/v1/worlds/changes') return async (db) => {
+    const r = await db.prepare("SELECT h.n, o.name, o.kind, h.version, h.date, h.change FROM history h JOIN objects o ON o.n = h.n WHERE h.version > 1 ORDER BY h.id DESC LIMIT 200").all();
+    const runs = await db.prepare('SELECT started, finished, ok, source_rows, added, changed, unlisted, held, note FROM runs ORDER BY id DESC LIMIT 30').all();
+    return json({ changes: r.results.map((h) => ({ id: objId(h.n), name: h.name, kind: h.kind, version: h.version, date: h.date, change: JSON.parse(h.change) })), runs: runs.results }, 200, 'public, max-age=300, s-maxage=1800');
+  };
+  if (path === '/api/v1/worlds/review') return async (db) => {
+    const r = await db.prepare('SELECT date, name, field, reason, value FROM review ORDER BY id DESC LIMIT 1000').all();
+    return json({ note: 'Values that were not published, and why.', held: r.results }, 200, 'public, max-age=300, s-maxage=1800');
+  };
+  if ((m = /^\/api\/v1\/worlds\/star\/(\d{1,8})$/.exec(path))) {
+    const n = Number(m[1]);
+    return async (db) => json({ star: objId(n), planets: (await planetsOf(db, n)).filter((p) => p.status === 'listed').map((p) => ({ id: objId(p.n), name: p.name, found: p.disc_pubdate, method: p.method })) }, 200, 'public, max-age=300, s-maxage=3600');
+  }
+  return null;
+}
+
+// Manual update, for the administrator. Needs the secret token.
+async function runSync(request, env) {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  const given = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!env.ADMIN_TOKEN || given.length !== env.ADMIN_TOKEN.length || !same(given, env.ADMIN_TOKEN)) return json({ error: 'forbidden' }, 403);
+  try {
+    return json(await sync(env.DB));
+  } catch (err) {
+    return json({ error: 'sync_failed', detail: String(err.message || err) }, 500);
+  }
+}
+function same(a, b) { // constant-time comparison
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+// ---------- live feeds ----------
+async function live(request, url, feed, ctx) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method_not_allowed' }, 405);
+  const cache = typeof caches !== 'undefined' && caches.default;
+  const key = new Request(url.origin + url.pathname, { method: 'GET' });
+  const old = new Request(url.origin + url.pathname + '?last-good', { method: 'GET' });
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+  }
+  try {
+    const body = await feed.load();
+    body.retrieved = new Date().toISOString();
+    const res = json(body, 200, `public, max-age=300, s-maxage=${feed.ttl}`);
+    if (cache) {
+      ctx.waitUntil(cache.put(key, res.clone()));
+      ctx.waitUntil(cache.put(old, json(body, 200, 'public, s-maxage=1209600')));
+    }
+    return res;
+  } catch (err) {
+    // Source down: serve the last good copy. Its "retrieved" date tells the truth.
+    const last = cache && (await cache.match(old));
+    if (last) {
+      const res = new Response(last.body, last);
+      res.headers.set('cache-control', 'public, max-age=60');
+      res.headers.set('x-omniarch-stale', '1');
+      return res;
+    }
+    return json({ error: 'source_unreachable', detail: String(err.message || err) }, 502, 'no-store');
+  }
+}
 
 function json(body, status = 200, cacheControl = 'no-store') {
   return new Response(JSON.stringify(body), { status, headers: { ...HEADERS, 'cache-control': cacheControl } });
