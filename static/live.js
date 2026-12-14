@@ -1,4 +1,4 @@
-// Shows the two live feeds: planets around other stars, and objects passing near Earth.
+// Shows the live feeds: planets around other stars, objects passing near Earth, and the spacecraft Earth is talking to.
 (() => {
   'use strict';
   const es = document.documentElement.lang === 'es';
@@ -67,4 +67,22 @@
       all('[data-neo="rows"]').forEach((tb) => { const tr = el('tr'); const td = el('td', 'muted', T.fail); td.colSpan = 5; tr.append(td); tb.replaceChildren(tr); });
     });
   }
+})();
+
+// Space missions: how many spacecraft Earth is talking to now, and which.
+(() => {
+  'use strict';
+  const box = document.querySelector('[data-dsn]');
+  if (!box) return;
+  const es = document.documentElement.lang === 'es';
+  const set = (k, v) => { const e = box.querySelector(`[data-dsn="${k}"]`); if (e) e.textContent = v; };
+  fetch('/api/v1/live/dsn', { headers: { accept: 'application/json' } })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => {
+      set('count', String(d.contacts.length));
+      set('names', d.contacts.map((c) => c.name).join(' · ') || (es ? 'Ahora mismo, ninguna.' : 'None right now.'));
+      const t = d.time ? new Date(d.time).toLocaleTimeString(es ? 'es-MX' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false }) + ' UTC' : '';
+      set('date', `${es ? 'Datos de las' : 'Data from'} ${t}`);
+    })
+    .catch(() => { set('count', '—'); set('names', ''); set('date', es ? 'La fuente no responde ahora. Intenta más tarde.' : 'The source is not answering now. Try later.'); });
 })();

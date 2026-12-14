@@ -1,5 +1,5 @@
 // One search for everything Omniarch holds: catalogue objects (by any of their names), identifiers
-// registered by hand, documents, institutions and Earth's top-level Internet names.
+// registered by hand, documents, institutions, space missions and Earth's top-level Internet names.
 import { objId } from './render.mjs';
 
 // Compared without capitals, accents, spaces or punctuation, word by word.
@@ -30,9 +30,10 @@ const KINDS = {
   galaxy: { en: 'Galaxy', es: 'Galaxia' },
   blackhole: { en: 'Black hole', es: 'Agujero negro' },
   tld: { en: 'Top-level Internet name', es: 'Terminación de Internet' },
+  mission: { en: 'Space mission', es: 'Misión espacial' },
 };
 // Order among equal matches: things registered by hand first, then stars, planets, Internet names.
-const ORDER = { reg: 0, galaxy: 1, blackhole: 1, star: 1, LM: 1, BD: 1, WD: 1, planet: 2, tld: 3 };
+const ORDER = { reg: 0, mission: 1, galaxy: 1, blackhole: 1, star: 1, LM: 1, BD: 1, WD: 1, planet: 2, tld: 3 };
 
 // Rows for the catalogue part, built with the daily update: [number, kind, name, other names, star number].
 // A black hole without a name of its own is named by its galaxy, in both languages: { en, es }.
@@ -53,10 +54,12 @@ export async function searchRows(db, nearRows) {
 let INDEX = null;
 async function load(env, origin) {
   if (INDEX && Date.now() - INDEX.at < 3600e3) return INDEX.entries;
-  const [cat, names, reg] = await Promise.all([
+  const asset = (path) => env.ASSETS.fetch(new Request(origin + path)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [cat, names, reg, missions] = await Promise.all([
     env.DB.prepare("SELECT body FROM blobs WHERE key = 'search'").first(),
     env.DB.prepare("SELECT body FROM blobs WHERE key = 'names'").first(),
-    env.ASSETS.fetch(new Request(origin + '/api/v1/registry.json')).then((r) => (r.ok ? r.json() : null)),
+    asset('/api/v1/registry.json'),
+    asset('/api/v1/missions/source.json'),
   ]);
   const entries = [], byN = new Map(), planets = [];
   const add = (e, shown) => { e.shown = shown.filter((x, i) => x && shown.indexOf(x) === i); entries.push(e); if (e.n) byN.set(e.n, e); return e; };
@@ -74,6 +77,8 @@ async function load(env, origin) {
     const letter = /\s([a-z])$/.exec(e.name), h = byN.get(host);
     if (letter && h) e.shown.push(...h.shown.filter((x) => !x.startsWith('OMN-') && !/^(Gaia|TIC)\b/.test(x)).map((x) => `${x} ${letter[1]}`).filter((x) => !e.shown.includes(x)));
   }
+  // Space missions: by their name, their name at JPL or in NASA's network, or their launch code.
+  for (const m of missions ? missions.missions : []) add({ id: null, name: m.name, kind: KINDS.mission, order: ORDER.mission, path: `/observatory/missions/#${m.key}` }, [m.name, m.horizons_name, m.dsn_name, m.cospar]);
   for (const r of names ? JSON.parse(names.body).rows : []) {
     add({ id: null, name: '.' + (r[1] || r[0]), kind: KINDS.tld, order: ORDER.tld, path: `/registry/names/?q=${r[0]}` }, r[1] ? ['.' + r[1], '.' + r[0]] : ['.' + r[0]]);
   }

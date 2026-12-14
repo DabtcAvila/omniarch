@@ -401,3 +401,19 @@ td.est { color: var(--dim); }
   table.blackholes th:last-child, table.blackholes td:last-child { padding-right: 0; }
   table.blackholes td .sub.mono { white-space: normal; }
 }
+
+/* Space missions: the distance bar grows on a scale of tens; the linked row is marked */
+table.missions td.d { min-width: 9rem; white-space: nowrap; }
+table.missions tr.on td { background: rgba(196, 173, 114, .08); }
+@media (max-width: 1023px) { table.missions th, table.now th { white-space: normal; } }
+td .sub.ph { display: none; }
+@media (max-width: 639px) {
+  td .sub.ph { display: block; }
+  table.missions th:nth-child(3), table.missions td:nth-child(3), table.missions th:nth-child(4), table.missions td:nth-child(4),
+  table.now th:nth-child(2), table.now td:nth-child(2), table.now th:nth-child(3), table.now td:nth-child(3), table.now th:nth-child(5), table.now td:nth-child(5) { display: none; }
+  table.missions td.d { min-width: 0; white-space: normal; }
+  table.now td.n { white-space: normal; }
+  table.missions th, table.missions td, table.now th, table.now td { padding-right: .7rem; }
+  table.missions th:last-child, table.missions td:last-child, table.now th:last-child, table.now td:last-child { padding-right: 0; }
+  table.now td .sub.mono { white-space: normal; }
+}

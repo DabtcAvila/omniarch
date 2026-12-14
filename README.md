@@ -8,14 +8,15 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 |---|---|---|
 | Pages | Static HTML in English and Spanish | `dist/` (generated) |
 | Open data | Static JSON at fixed addresses | `dist/api/v1/` |
-| Live feeds | Two relays to NASA sources, cached | `src/worker.js` |
+| Live feeds | Three relays to NASA sources, cached | `src/worker.js` |
 | Catalogue | Every confirmed planet outside the Solar System and its star, each with a permanent number, a page, its sources and its history | database `omniarch` (Cloudflare D1), `src/catalog.mjs`, `src/pages.mjs` |
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
 | Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |
 | Black holes | Every black hole whose mass has been measured: at the centres of galaxies and born from stars, on one scale of mass | `content/black-holes.json` (dated copy of the sources), `src/blackholes.mjs`, `static/blackholes.js` |
+| Space missions | Who NASA's Deep Space Network is talking to now (every minute), where each of 27 spacecraft is (JPL Horizons, every three hours) and when Earth last received each one's signal (looked at every ten minutes) | `content/missions.mjs` (the list), `content/missions.json` (checked copy), `src/missions.mjs`, `static/missions.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
 | Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`) | `src/search.mjs`, `static/search.js` |
-| Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copy of the nearby-stars table and Earth's top-level names | `scheduled` in `src/worker.js` |
+| Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copies of the source tables and Earth's top-level names. Every ten minutes, the spacecraft Earth is receiving | `scheduled` in `src/worker.js` |
 | Redirects | Sends `www.omniarch.space` and plain `http://` to `https://omniarch.space` | `www/` |
 
 Not built yet: accounts, admin panel, name reservations, own network, own machines. The site says so on each page.
@@ -46,6 +47,8 @@ npm run galaxies          # download a fresh dated copy of the nearby-galaxies t
 npm run sync-galaxies     # load that copy into the database now
 npm run black-holes       # download a fresh dated copy of the two black-hole tables (then build and deploy)
 npm run sync-black-holes  # load that copy into the database now
+npm run missions          # check the list of missions against JPL and NASA's network (then build and deploy)
+npm run sync-missions     # ask for every spacecraft's position now
 npm run backup    # full export: backups/omniarch-YYYY-MM-DD.json and backups/catalogue-YYYY-MM-DD.sql
 ```
 
@@ -87,6 +90,14 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. Every value keeps the study it comes from. Values that are not measurements (a companion's mass guessed from its type) and references the compilation does not list are held for review.
 5. A galaxy measured twice keeps the narrower measurement; the other is shown on its page. The rest were numbered from the nearest to the farthest.
 6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin) and writes the published powers of ten as plain numbers.
+
+## Space missions (enforced by `src/missions.mjs`)
+
+1. The list is written by hand (`content/missions.mjs`): each spacecraft with its international launch code, its number at JPL Horizons and its code in NASA's Deep Space Network. `npm run missions` checks each one with JPL (name, launch code, a position today) and with the network's list; only the ones that pass are published (`content/missions.json`, at `/api/v1/missions/source.json`).
+2. Now: `/api/v1/live/dsn` relays DSN Now as it is, kept one minute. Only antennas receiving or sending a signal; tests and upkeep are left out.
+3. Heard: every ten minutes the Worker looks at DSN Now and keeps, per spacecraft, the last time its signal was being received. Nothing before the first look (14 December 2026) is claimed.
+4. Where: every three hours the Worker asks JPL Horizons for each spacecraft's distance from Earth and from the Sun and the light time. If fewer than 60% answer, the last positions are kept.
+5. The year of launch is the first four digits of the launch code. The spacecraft have no Omniarch numbers yet.
 
 ## Earth's name system (enforced by `src/names.mjs`)
 

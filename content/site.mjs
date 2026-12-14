@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.6.0',
+  version: '1.7.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -47,11 +47,11 @@ export const divisions = [
   {
     slug: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, state: 'working',
     line: { en: 'Real sky data, with sources.', es: 'Datos reales del cielo, con fuente.' },
-    now: { en: '8 planets. 2 live feeds.', es: '8 planetas. 2 fuentes en vivo.' },
+    now: { en: '8 planets. 3 live feeds. {missions} space missions followed: where each one is, and whether Earth is talking to it.', es: '8 planetas. 3 fuentes en vivo. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella.' },
     next: [
       { en: 'Star catalogue from ESA Gaia.', es: 'Catálogo de estrellas de ESA Gaia.' },
       { en: 'Object lookup through SIMBAD.', es: 'Consulta de objetos con SIMBAD.' },
-      { en: 'Space missions and their status.', es: 'Misiones espaciales y su estado.' },
+      { en: 'A page and a number for each space mission.', es: 'Una página y un número para cada misión espacial.' },
     ],
   },
   {
@@ -157,6 +157,7 @@ export const stages = [
       { en: 'Done: Earth\'s name system in the Registry', es: 'Hecho: el sistema de nombres de la Tierra en el Registro' },
       { en: 'Done: nearby galaxies, with a map in three dimensions', es: 'Hecho: galaxias cercanas, con mapa en tres dimensiones' },
       { en: 'Done: black holes with measured masses, on one scale', es: 'Hecho: agujeros negros con masa medida, en una sola escala' },
+      { en: 'Done: space missions, live from NASA\'s Deep Space Network', es: 'Hecho: misiones espaciales, en vivo desde la Red del Espacio Profundo de NASA' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

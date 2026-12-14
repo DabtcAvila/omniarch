@@ -20,6 +20,8 @@ const BUILT = new Date().toISOString();
 import { esc, tr, L, href, num, inline, date, classOf, data, layout, head, section, layerBadges, stateBadge, SECURITY } from './src/render.mjs';
 import { HAND, groupOf } from './src/galaxies.mjs';
 import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/blackholes.mjs';
+import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
+import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
 const catalog = JSON.parse(await readFile(join(ROOT, 'content/catalog-stats.json'), 'utf8'));
@@ -52,6 +54,9 @@ const bh = (() => {
     gap: [Math.max(...of('star').map(top)), Math.min(...of('centre').map(mass))],
   };
 })();
+// Space missions: the dated copy of the checked list, with the words of content/missions.mjs.
+const missionsRaw = await readFile(join(ROOT, 'content/missions.json'), 'utf8');
+const missionSnap = JSON.parse(missionsRaw);
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -84,6 +89,7 @@ const counts = {
   neighbours: near.objects,
   galaxies: gal.count,
   black_holes: bh.count,
+  missions: missionSnap.missions.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -226,11 +232,15 @@ function observatory(l) {
     + section(l, es ? 'En vivo · NASA/JPL' : 'Live · NASA/JPL', es ? 'Lo que pasa cerca de la Tierra' : 'Passing near Earth', `<p class="prose muted">${es ? 'Asteroides y cometas que pasarán a menos de 7.5 millones de km en los próximos 60 días. El “±” es el margen de error de la distancia. El tamaño se estima por el brillo.' : 'Asteroids and comets that will pass closer than 7.5 million km in the next 60 days. “±” is the margin of error of the distance. Size is estimated from brightness.'}</p>
 <div class="table-wrap" data-neo><table><thead><tr><th>${es ? 'Objeto' : 'Object'}</th><th class="n">${es ? 'Momento más cercano' : 'Closest moment'}</th><th class="n">${es ? 'Distancia' : 'Distance'}</th><th class="n">${es ? 'Velocidad' : 'Speed'}</th><th class="n">${es ? 'Tamaño' : 'Size'}</th></tr></thead><tbody data-neo="rows"><tr><td colspan="5" class="muted">…</td></tr></tbody></table></div>
 <p class="src"><a href="https://cneos.jpl.nasa.gov/ca/" rel="noopener">NASA/JPL Center for Near Earth Object Studies</a> · <span data-neo="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p>`.replace('<div class="table-wrap" data-neo>', '<div class="table-wrap" data-neo>').replace('<p class="prose muted">', '<p class="prose muted">'), { alt: true })
+    + section(l, es ? 'En vivo · NASA DSN' : 'Live · NASA DSN', es ? 'Misiones espaciales' : 'Space missions', `<div class="cols" data-dsn>
+<div class="tile stack"><p class="big" data-dsn="count">…</p><p>${es ? 'naves con las que la Tierra está hablando ahora.' : 'spacecraft Earth is talking to now.'}</p><p class="src"><a href="${DSN_SOURCE.url}" rel="noopener">NASA Deep Space Network</a><br><span data-dsn="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p></div>
+<p class="prose" data-dsn="names">…</p>
+</div>`, { aside: `<a class="btn" href="${href(l, MISSIONS_PATH)}">${es ? 'Dónde está cada una' : 'Where each one is'}</a>` })
     + section(l, es ? 'Sistema Solar' : 'Solar System', es ? 'Los ocho planetas' : 'The eight planets', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Planeta' : 'Planet'}</th><th class="n">${es ? 'Diámetro' : 'Diameter'}<br>km</th><th class="n">${es ? 'Masa' : 'Mass'}<br>10<sup>24</sup> kg</th><th class="n">${es ? 'Distancia al Sol' : 'Distance from Sun'}<br>${es ? 'millones de km' : 'million km'}</th><th class="n">${es ? 'Una vuelta al Sol' : 'One orbit'}<br>${es ? 'días' : 'days'}</th><th class="n">${es ? 'Temperatura media' : 'Average temperature'}<br>°C</th><th class="n">${es ? 'Lunas' : 'Moons'}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
-<p class="src">${es ? 'Fuente' : 'Source'}: <a href="${src.url}" rel="noopener">${esc(src.name)}</a> · ${esc(src.date)}. ${es ? 'Lunas' : 'Moons'}: <a href="${sources.moons.url}" rel="noopener">${esc(sources.moons.name)}</a> · ${esc(sources.moons.date)}</p>`)
-    + (others.length ? section(l, 'Atlas', es ? 'Más allá de los planetas' : 'Beyond the planets', `<div class="thumbs">${others.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+<p class="src">${es ? 'Fuente' : 'Source'}: <a href="${src.url}" rel="noopener">${esc(src.name)}</a> · ${esc(src.date)}. ${es ? 'Lunas' : 'Moons'}: <a href="${sources.moons.url}" rel="noopener">${esc(sources.moons.name)}</a> · ${esc(sources.moons.date)}</p>`, { alt: true })
+    + (others.length ? section(l, 'Atlas', es ? 'Más allá de los planetas' : 'Beyond the planets', `<div class="thumbs">${others.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
     + nextSection(d, l);
   page(l, '/observatory/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/live.js'], current: d.slug });
 }
@@ -452,6 +462,51 @@ function galaxiesPage(l) {
 </ol>`)
     + data('galaxies-i18n', i18n);
   page(l, '/atlas/galaxies/', { title: es ? 'Galaxias cercanas' : 'Nearby galaxies', desc: lead, body, scripts: ['/galaxies.js'], current: 'atlas' });
+}
+
+function missionsPage(l) {
+  const es = l === 'es';
+  const lead = es ? 'Las naves que la humanidad tiene lejos de la Tierra: dónde está cada una ahora, y si la Tierra está hablando con ella.' : 'The spacecraft humanity has far from Earth: where each one is now, and whether Earth is talking to it.';
+  const i18n = {
+    fail: es ? 'La fuente no responde ahora. Intenta más tarde.' : 'The source is not answering now. Try later.', ready: es ? 'En vivo' : 'Live',
+    none: es ? 'Ahora mismo no está hablando con ninguna.' : 'It is not talking to any right now.',
+    what: Object.fromEntries(missionTexts.map((m) => [m.key, m.what[l]])),
+    km: 'km', million: es ? 'millones de km' : 'million km', billion: es ? 'mil millones de km' : 'billion km',
+    s: 's', min: 'min', h: 'h', day: es ? 'día' : 'day', days: es ? 'días' : 'days',
+    ago: es ? 'hace' : '', agoAfter: es ? '' : 'ago', notYet: es ? 'Aún no' : 'Not yet', notListed: es ? 'Fuera de la red' : 'Not in the network',
+    receiving: es ? 'Recibe su señal' : 'Receiving its signal', sending: es ? 'Le envía' : 'Sending to it', both: es ? 'Recibe y envía' : 'Receiving and sending',
+    dish: es ? 'antena de' : 'dish,', m: 'm', at: es ? 'Datos de las' : 'Data from', every: es ? 'Se renueva cada minuto.' : 'Refreshed every minute.',
+    positions: es ? 'Posiciones calculadas a las' : 'Positions computed at', since: es ? 'Omniarch escucha desde el' : 'Omniarch has been listening since',
+    launched: es ? 'Lanzada en' : 'Launched in', far: es ? 'lejos' : 'away', light: es ? 'luz' : 'light', sun: es ? 'del Sol' : 'from the Sun',
+    count: (n) => (es ? `${n} ${n === 1 ? 'nave' : 'naves'}` : `${n} ${n === 1 ? 'spacecraft' : 'spacecraft'}`),
+    cols: es ? { name: 'Nave', dist: 'Distancia a la Tierra', light: 'La señal tarda', sun: 'Distancia al Sol', heard: 'Última señal recibida', year: 'Lanzada' } : { name: 'Spacecraft', dist: 'Distance from Earth', light: 'The signal takes', sun: 'Distance from the Sun', heard: 'Last signal received', year: 'Launched' },
+    now: es ? { name: 'Nave', where: 'Antena', signal: 'Señal', dist: 'Distancia', light: 'La señal tarda' } : { name: 'Spacecraft', where: 'Antenna', signal: 'Signal', dist: 'Distance', light: 'The signal takes' },
+  };
+  const left = missionTexts.filter((m) => !missionSnap.missions.some((x) => x.key === m.key)).map((m) => m.name);
+  const body = head({ l, crumbs: [[es ? 'Observatorio' : 'Observatory', '/observatory/'], [es ? 'Misiones' : 'Missions']], title: es ? 'Misiones espaciales' : 'Space missions', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Consultando las fuentes' : 'Asking the sources'}</span>` })
+    .replace('<header class="page-head">', '<div data-missions><header class="page-head">')
+    + section(l, es ? 'Ahora · NASA DSN' : 'Now · NASA DSN', es ? 'La Tierra está hablando con…' : 'Earth is talking to…', `<p class="big" data-now="count">…</p>
+<div class="table-wrap"><table class="now"><thead><tr><th>${i18n.now.name}</th><th>${i18n.now.where}</th><th>${i18n.now.signal}</th><th class="n">${i18n.now.dist}</th><th class="n">${i18n.now.light}</th></tr></thead><tbody data-now="rows"><tr><td colspan="5" class="muted">…</td></tr></tbody></table></div>
+<p class="src"><a href="${DSN_SOURCE.url}" rel="noopener">${esc(DSN_SOURCE.name)}</a> · <span data-now="date"></span></p>
+<p class="note">${es ? 'Tres estaciones en la Tierra, separadas por un tercio del planeta cada una: Goldstone (Estados Unidos), Madrid (España) y Canberra (Australia). Mientras la Tierra gira, siempre una puede ver cada nave.' : 'Three stations on Earth, each a third of the planet from the next: Goldstone (United States), Madrid (Spain) and Canberra (Australia). As Earth turns, one of them can always see each spacecraft.'}</p>`)
+    + section(l, es ? 'Dónde está' : 'Where', es ? 'Cada nave, de la más cercana a la más lejana' : 'Each spacecraft, from the nearest to the farthest', `<div class="table-wrap"><table class="missions"><thead><tr><th>${i18n.cols.name}</th><th>${i18n.cols.dist}</th><th class="n">${i18n.cols.light}</th><th class="n">${i18n.cols.sun}</th><th>${i18n.cols.heard}</th></tr></thead><tbody data-where="rows"><tr><td colspan="5" class="muted">…</td></tr></tbody></table></div>
+<p class="src"><a href="${HORIZONS_SOURCE.url}" rel="noopener">${esc(HORIZONS_SOURCE.name)}</a> · <span data-where="date"></span></p>
+<p class="note">${es ? 'La barra crece diez veces por cada marca: la Luna está a la izquierda, Voyager 1 a la derecha.' : 'The bar grows ten times with each step: the Moon is to the left, Voyager 1 to the right.'}</p>`, { alt: true })
+    + `</div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Red del Espacio Profundo' : 'Deep Space Network'}.</strong> ${es ? 'Las antenas de NASA para hablar con naves lejanas, de 34 y 70 metros. También atienden naves de otras agencias.' : 'NASA\'s antennas for talking to faraway spacecraft, 34 and 70 metres across. They also serve other agencies\' spacecraft.'}</li>
+<li><strong>${es ? 'La señal tarda' : 'The signal takes'}.</strong> ${es ? 'Lo que tarda la luz, o una señal de radio, en ir de la Tierra a la nave. Nada viaja más rápido.' : 'How long light, or a radio signal, takes to go from Earth to the spacecraft. Nothing travels faster.'}</li>
+<li><strong>${es ? 'Última señal recibida' : 'Last signal received'}.</strong> ${es ? 'La última vez que Omniarch vio a una antena de la red recibiendo su señal. Omniarch mira cada diez minutos; entre dos miradas puede haber contactos que no ve.' : 'The last time Omniarch saw an antenna of the network receiving its signal. Omniarch looks every ten minutes; contacts between two looks can be missed.'}</li>
+</ul>`)
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la página' : 'Rules of the page', `<ol class="list prose">
+<li>${es ? 'Ahora: lo que publica la Red del Espacio Profundo de NASA, tal cual, cada minuto. Solo las antenas que reciben o envían una señal; no las que están en pruebas o mantenimiento.' : 'Now: what NASA\'s Deep Space Network publishes, as it is, every minute. Only the antennas receiving or sending a signal; not those in tests or upkeep.'}</li>
+<li>${es ? 'Dónde está: la distancia que calcula JPL Horizons para cada nave, pedida cada tres horas. Para las naves más lejanas es una predicción hecha con su último seguimiento.' : 'Where: the distance JPL Horizons computes for each spacecraft, asked every three hours. For the farthest ones it is a prediction made from their last tracking.'}</li>
+<li>${es ? 'Cada nave de la lista se comprobó con JPL: su nombre, su código internacional de lanzamiento (sus cuatro primeras cifras son el año) y que JPL sabe dónde está hoy. Copia del' : 'Each spacecraft on the list was checked with JPL: its name, its international launch code (its first four digits are the year) and that JPL knows where it is today. Copy of'} ${date(missionSnap.retrieved, l)}: <a href="/api/v1/missions/source.json">${es ? 'ver la lista' : 'see the list'}</a>.</li>
+${left.length ? `<li>${es ? 'Quedan fuera, porque JPL no da su posición de hoy:' : 'Left out, because JPL gives no position for them today:'} ${left.map(esc).join(', ')}. ${es ? 'Si la red habla con ellas, aparecen arriba en «Ahora».' : 'If the network talks to them, they appear above under "Now".'}</li>` : ''}
+<li>${es ? 'Estas naves aún no tienen número de Omniarch.' : 'These spacecraft do not have Omniarch numbers yet.'}</li>
+</ol>`, { alt: true })
+    + data('missions-i18n', { ...i18n, count: undefined, one: es ? 'nave' : 'spacecraft', many: es ? 'naves' : 'spacecraft' });
+  page(l, MISSIONS_PATH, { title: es ? 'Misiones espaciales' : 'Space missions', desc: lead, body, scripts: ['/missions.js'], current: 'observatory' });
 }
 
 function blackHolesPage(l) {
@@ -717,6 +772,8 @@ function apiPage(l) {
     ['/api/v1/galaxies/source.json', L('Nearby galaxies: the copy of the source table, as taken.', 'Galaxias cercanas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/black-holes/index.json', L('Black holes with measured masses: every one, its family, mass with its margin, distance and how the mass was measured, one file.', 'Agujeros negros con masa medida: cada uno, su familia, su masa con su margen, su distancia y cómo se midió la masa, un archivo.')],
     ['/api/v1/black-holes/source.json', L('Black holes: the copy of the two source tables, as taken.', 'Agujeros negros: la copia de las dos tablas fuente, tal como se tomó.')],
+    ['/api/v1/live/dsn', L('Live. Spacecraft NASA\'s Deep Space Network is talking to now: antenna, signal, distance, light time. Refreshed every minute.', 'En vivo. Naves con las que la Red del Espacio Profundo de NASA habla ahora: antena, señal, distancia, tiempo de la luz. Se renueva cada minuto.')],
+    ['/api/v1/missions/index.json', L('Space missions: where each spacecraft is (JPL Horizons, every three hours) and when Earth last received its signal.', 'Misiones espaciales: dónde está cada nave (JPL Horizons, cada tres horas) y cuándo recibió la Tierra su señal por última vez.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -741,7 +798,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); atlas(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -782,6 +839,7 @@ put('api/v1/registry.json', json({ ...meta, registry: regJson }));
 put('api/v1/neighbours/source.json', nearbyRaw);
 put('api/v1/galaxies/source.json', galaxyRaw);
 put('api/v1/black-holes/source.json', bhRaw);
+put('api/v1/missions/source.json', missionsRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

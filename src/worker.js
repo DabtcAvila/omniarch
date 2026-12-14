@@ -1,16 +1,18 @@
 // OMNIARCH — the part of the site that runs code.
-// Plain pages and the base JSON are files. This Worker adds three things:
-//   1. two relays to public science feeds (so the browser never talks to third parties),
+// Plain pages and the base JSON are files. This Worker adds:
+//   1. three relays to public science feeds (so the browser never talks to third parties),
 //   2. the catalogue of other worlds, the nearby stars, the nearby galaxies and the black holes with measured masses:
 //      pages and data made from the database,
 //   3. Earth's name system: every top-level Internet name,
 //   4. one search for everything,
-//   5. the daily update of all of them.
+//   5. space missions: who Earth is talking to now (looked at every ten minutes) and where each spacecraft is,
+//   6. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
 import { planetPage, starPage, objectJson, galaxyPage, galaxyJson, blackHolePage, blackHoleJson } from './pages.mjs';
 import { loadGalaxies, GALAXY_SNAPSHOT, groupOf, HAND } from './galaxies.mjs';
 import { loadBlackHoles, BH_SNAPSHOT } from './blackholes.mjs';
+import { dsnNow, logDsn, refreshMissions, missionsIndex, MISSIONS_SNAPSHOT } from './missions.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
 import { search } from './search.mjs';
@@ -21,6 +23,7 @@ const MOON_KM = 384400; // mean Earth–Moon distance
 const FEEDS = {
   '/api/v1/live/neo': { ttl: 3600, load: neo },
   '/api/v1/live/exoplanets': { ttl: 21600, load: exoplanets },
+  '/api/v1/live/dsn': { ttl: 60, load: dsnNow },
 };
 
 const HEADERS = {
@@ -40,6 +43,7 @@ export default {
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/galaxies/sync') return admin(request, env, async () => loadGalaxies(env.DB, await snapshot(env, GALAXY_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
+    if (path === '/api/v1/missions/sync') return admin(request, env, async () => ({ network: await logDsn(env.DB), positions: await refreshMissions(env.DB, await snapshot(env, MISSIONS_SNAPSHOT), { force: url.searchParams.has('force') }) }), url.origin);
     if (path === '/api/v1/black-holes/sync') return admin(request, env, async () => loadBlackHoles(env.DB, await snapshot(env, BH_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
 
     if (path === '/api/v1/search') return find(request, env, url, ctx);
@@ -64,8 +68,16 @@ export default {
     return res;
   },
 
-  // Every day: ask the source what changed. Then check the copy of the nearby-stars table (it rarely changes).
+  // Every ten minutes: who Earth is talking to, and (every three hours) where each spacecraft is.
+  // Every day: ask the source what changed. Then check the copies of the source tables (they rarely change).
   async scheduled(event, env, ctx) {
+    if (event.cron === '*/10 * * * *') {
+      ctx.waitUntil((async () => {
+        await logDsn(env.DB).catch((e) => console.error('network log failed', e));
+        await snapshot(env, MISSIONS_SNAPSHOT).then((s) => refreshMissions(env.DB, s)).catch((e) => console.error('mission positions failed', e));
+      })());
+      return;
+    }
     ctx.waitUntil((async () => {
       await sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e));
       await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
@@ -172,6 +184,7 @@ function catalogue(path) {
   if (path === '/api/v1/neighbours/index.json') return blob('neighbours', 3600);
   if (path === '/api/v1/galaxies/index.json') return blob('galaxies', 3600);
   if (path === '/api/v1/black-holes/index.json') return blob('black-holes', 3600);
+  if (path === '/api/v1/missions/index.json') return async (db) => { const b = await missionsIndex(db); return b ? json(b, 200, 'public, max-age=120, s-maxage=300') : json({ error: 'catalogue_empty' }, 503, 'no-store'); };
   if (path === '/api/v1/names/index.json') return blob('names', 3600);
   if (path === '/api/v1/names/summary') return blob('names-summary', 600);
   if (path === '/api/v1/names/changes') return async (db) => {
@@ -217,7 +230,7 @@ async function find(request, env, url, ctx) {
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
-const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/missions/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
 
 // Manual update, for the administrator. Needs the secret token.
 async function admin(request, env, run, origin) {

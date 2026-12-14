@@ -19,6 +19,8 @@
       "/api/v1/galaxies/sync",
       "/api/v1/black-holes/index.json",
       "/api/v1/black-holes/sync",
+      "/api/v1/missions/index.json",
+      "/api/v1/missions/sync",
       "/api/v1/names/*",
       "/api/v1/search",
       "/api/v1/objects/OMN-OBJ-*",
@@ -32,8 +34,9 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "omniarch", "database_id": "fa540daf-1764-4a3e-babe-be022af38bcd", "migrations_dir": "migrations" }
   ],
-  // Every day at 09:17 UTC: ask NASA what changed, check the nearby-stars copy, check Earth's top-level names.
-  "triggers": { "crons": ["17 9 * * *"] },
+  // Every day at 09:17 UTC: ask NASA what changed, check the copies of the source tables, check Earth's top-level names.
+  // Every ten minutes: note which spacecraft Earth is receiving; every three hours, ask JPL where each one is.
+  "triggers": { "crons": ["17 9 * * *", "*/10 * * * *"] },
   "limits": { "cpu_ms": 60000 },
   "routes": [{ "pattern": "omniarch.space", "custom_domain": true }],
   "workers_dev": false,

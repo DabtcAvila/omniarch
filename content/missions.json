@@ -1,0 +1,279 @@
+{
+ "retrieved": "2026-12-14",
+ "sources": {
+  "positions": "https://ssd.jpl.nasa.gov/horizons/",
+  "network": "https://eyes.nasa.gov/dsn/dsn.html"
+ },
+ "missions": [
+  {
+   "key": "voyager-1",
+   "name": "Voyager 1",
+   "cospar": "1977-084A",
+   "launched": 1977,
+   "naif": -31,
+   "dsn": "VGR1",
+   "horizons_name": "Voyager 1",
+   "dsn_name": "Voyager 1"
+  },
+  {
+   "key": "voyager-2",
+   "name": "Voyager 2",
+   "cospar": "1977-076A",
+   "launched": 1977,
+   "naif": -32,
+   "dsn": "VGR2",
+   "horizons_name": "Voyager 2",
+   "dsn_name": "Voyager 2"
+  },
+  {
+   "key": "soho",
+   "name": "SOHO",
+   "cospar": "1995-065A",
+   "launched": 1995,
+   "naif": -21,
+   "dsn": "SOHO",
+   "horizons_name": "SOHO",
+   "dsn_name": "SOHO"
+  },
+  {
+   "key": "mars-odyssey",
+   "name": "Mars Odyssey",
+   "cospar": "2001-013A",
+   "launched": 2001,
+   "naif": -53,
+   "dsn": "M01O",
+   "horizons_name": "Mars Odyssey",
+   "dsn_name": "Mars Odyssey"
+  },
+  {
+   "key": "mars-express",
+   "name": "Mars Express",
+   "cospar": "2003-022A",
+   "launched": 2003,
+   "naif": -41,
+   "dsn": "MEX",
+   "horizons_name": "Mars Express",
+   "dsn_name": "Mars Express"
+  },
+  {
+   "key": "mro",
+   "name": "Mars Reconnaissance Orbiter",
+   "cospar": "2005-029A",
+   "launched": 2005,
+   "naif": -74,
+   "dsn": "MRO",
+   "horizons_name": "Mars Reconnaissance Orbiter",
+   "dsn_name": "Mars Reconnaissance Orbiter"
+  },
+  {
+   "key": "new-horizons",
+   "name": "New Horizons",
+   "cospar": "2006-001A",
+   "launched": 2006,
+   "naif": -98,
+   "dsn": "NHPC",
+   "horizons_name": "New Horizons",
+   "dsn_name": "New Horizons"
+  },
+  {
+   "key": "stereo-a",
+   "name": "STEREO-A",
+   "cospar": "2006-047A",
+   "launched": 2006,
+   "naif": -234,
+   "dsn": "STA",
+   "horizons_name": "STEREO-A",
+   "dsn_name": "STEREO A"
+  },
+  {
+   "key": "lro",
+   "name": "Lunar Reconnaissance Orbiter",
+   "cospar": "2009-031A",
+   "launched": 2009,
+   "naif": -85,
+   "dsn": "LRO",
+   "horizons_name": "LRO",
+   "dsn_name": "Lunar Reconnaissance Orbiter"
+  },
+  {
+   "key": "juno",
+   "name": "Juno",
+   "cospar": "2011-040A",
+   "launched": 2011,
+   "naif": -61,
+   "dsn": "JNO",
+   "horizons_name": "Juno",
+   "dsn_name": "Juno"
+  },
+  {
+   "key": "curiosity",
+   "name": "Curiosity",
+   "cospar": "2011-070A",
+   "launched": 2011,
+   "naif": -76,
+   "dsn": "MSL",
+   "horizons_name": "Mars Science Laboratory",
+   "dsn_name": "Mars Science Laboratory (Curiosity)"
+  },
+  {
+   "key": "hayabusa2",
+   "name": "Hayabusa2",
+   "cospar": "2014-076K",
+   "launched": 2014,
+   "naif": -37,
+   "dsn": "HYB2",
+   "horizons_name": "Hayabusa 2",
+   "dsn_name": "Hayabusa-2"
+  },
+  {
+   "key": "tgo",
+   "name": "ExoMars Trace Gas Orbiter",
+   "cospar": "2016-017A",
+   "launched": 2016,
+   "naif": -143,
+   "dsn": "TGO",
+   "horizons_name": "ExoMars16 TGO",
+   "dsn_name": "Trace Gas Orbiter"
+  },
+  {
+   "key": "osiris-apex",
+   "name": "OSIRIS-APEX",
+   "cospar": "2016-055A",
+   "launched": 2016,
+   "naif": -64,
+   "dsn": "ORX",
+   "horizons_name": "OSIRIS-REx",
+   "dsn_name": "OSIRIS-REx"
+  },
+  {
+   "key": "tess",
+   "name": "TESS",
+   "cospar": "2018-038A",
+   "launched": 2018,
+   "naif": -95,
+   "dsn": "TESS",
+   "horizons_name": "TESS",
+   "dsn_name": "Transiting Exoplanet Survey Satellite"
+  },
+  {
+   "key": "parker",
+   "name": "Parker Solar Probe",
+   "cospar": "2018-065A",
+   "launched": 2018,
+   "naif": -96,
+   "dsn": "SPP",
+   "horizons_name": "Parker Solar Probe",
+   "dsn_name": "Parker Solar Probe"
+  },
+  {
+   "key": "bepicolombo",
+   "name": "BepiColombo",
+   "cospar": "2018-080A",
+   "launched": 2018,
+   "naif": -121,
+   "dsn": "BEPI",
+   "horizons_name": "MPO-BepiColombo (Spacecraft)",
+   "dsn_name": "BepiColombo"
+  },
+  {
+   "key": "solar-orbiter",
+   "name": "Solar Orbiter",
+   "cospar": "2020-010A",
+   "launched": 2020,
+   "naif": -144,
+   "dsn": "SOLO",
+   "horizons_name": "Solar Orbiter",
+   "dsn_name": null
+  },
+  {
+   "key": "hope",
+   "name": "Hope",
+   "cospar": "2020-047A",
+   "launched": 2020,
+   "naif": -62,
+   "dsn": "EMM",
+   "horizons_name": "EMM",
+   "dsn_name": "Emirates Mars Mission (Hope)"
+  },
+  {
+   "key": "lucy",
+   "name": "Lucy",
+   "cospar": "2021-093A",
+   "launched": 2021,
+   "naif": -49,
+   "dsn": "LUCY",
+   "horizons_name": "Lucy",
+   "dsn_name": "Lucy"
+  },
+  {
+   "key": "jwst",
+   "name": "James Webb Space Telescope",
+   "cospar": "2021-130A",
+   "launched": 2021,
+   "naif": -170,
+   "dsn": "JWST",
+   "horizons_name": "James Webb Space Telescope",
+   "dsn_name": "James Webb Space Telescope"
+  },
+  {
+   "key": "danuri",
+   "name": "Danuri",
+   "cospar": "2022-094A",
+   "launched": 2022,
+   "naif": -155,
+   "dsn": "KPLO",
+   "horizons_name": "Danuri",
+   "dsn_name": "Korea Pathfinder Lunar Orbiter"
+  },
+  {
+   "key": "juice",
+   "name": "JUICE",
+   "cospar": "2023-053A",
+   "launched": 2023,
+   "naif": -28,
+   "dsn": "JUIC",
+   "horizons_name": "JUICE",
+   "dsn_name": null
+  },
+  {
+   "key": "euclid",
+   "name": "Euclid",
+   "cospar": "2023-092A",
+   "launched": 2023,
+   "naif": -680,
+   "dsn": "EUCL",
+   "horizons_name": "Euclid",
+   "dsn_name": null
+  },
+  {
+   "key": "psyche",
+   "name": "Psyche",
+   "cospar": "2023-157A",
+   "launched": 2023,
+   "naif": -255,
+   "dsn": "PSYC",
+   "horizons_name": "Psyche",
+   "dsn_name": "Psyche"
+  },
+  {
+   "key": "hera",
+   "name": "Hera",
+   "cospar": "2024-180A",
+   "launched": 2024,
+   "naif": -91,
+   "dsn": "HERA",
+   "horizons_name": "Hera",
+   "dsn_name": null
+  },
+  {
+   "key": "europa-clipper",
+   "name": "Europa Clipper",
+   "cospar": "2024-182A",
+   "launched": 2024,
+   "naif": -159,
+   "dsn": "EURC",
+   "horizons_name": "Europa Clipper",
+   "dsn_name": "Europa Clipper"
+  }
+ ]
+}
