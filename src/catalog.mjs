@@ -284,6 +284,8 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
   }
 }
 
+import { searchRows } from './search.mjs';
+
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
   const r = await db.prepare(`SELECT p.n, p.name, p.host_n, s.name AS host, s.dist_pc, p.radius, p.radius_calc, p.mass, p.mass_calc, p.period, p.light, p.light_calc, p.temp, p.disc_pubdate, p.method, p.disputed
@@ -319,7 +321,9 @@ export async function rebuild(db, now = new Date()) {
   });
   const neighbours = { ...(info ? JSON.parse(info.body) : {}), built: stamp, fields: ['number', 'name', 'other_name', 'system_rank', 'system', 'kind', 'spectral_class', 'distance_ly', 'x_ly', 'y_ly', 'z_ly', 'planets', 'has_proper_name'], frame: 'x: toward the centre of the galaxy. y: the way the Sun travels around it. z: up from the plane of the galaxy. The Sun is at 0, 0, 0.', kinds, rows: nearRows };
   const stats = { ...counts, checked: stamp, source: SOURCE, neighbours: nearRows.length, systems: order.size, neighbours_with_planets: nearRows.filter((r) => r[11] > 0).length };
+  // Every name of every object, for the search.
+  const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search)]);
   return stats;
 }

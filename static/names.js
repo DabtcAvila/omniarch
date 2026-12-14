@@ -57,6 +57,8 @@
     $('[data-prev]').addEventListener('click', () => { state.page--; table(); });
     $('[data-next]').addEventListener('click', () => { state.page++; table(); });
     root.querySelector('[data-ready]').hidden = false;
+    const asked = new URLSearchParams(location.search).get('q');
+    if (asked) { state.q = asked; $('input').value = asked; }
     update();
   }
 

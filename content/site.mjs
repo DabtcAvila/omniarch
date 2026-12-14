@@ -121,9 +121,8 @@ export const divisions = [
   {
     slug: 'futures', name: { en: 'Futures', es: 'Futuros' }, state: 'working',
     line: { en: 'Scenarios you can calculate.', es: 'Escenarios que puedes calcular.' },
-    now: { en: '2 simulations.', es: '2 simulaciones.' },
+    now: { en: '3 simulations.', es: '3 simulaciones.' },
     next: [
-      { en: 'Travel time between stars.', es: 'Tiempo de viaje entre estrellas.' },
       { en: 'How long a message can be preserved.', es: 'Cuánto tiempo puede preservarse un mensaje.' },
     ],
   },

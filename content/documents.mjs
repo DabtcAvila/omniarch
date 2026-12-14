@@ -236,4 +236,10 @@ export const simulations = [
     summary: { en: 'Where a civilization stands by the power it uses.', es: 'Dónde está una civilización según la potencia que usa.' },
     layers: ['SPECULATIVE'], issued: '2026-12-14', version: '1.0',
   },
+  {
+    id: 'OMN-SIM-000003', anchor: 'trip',
+    title: { en: 'Travel time to the stars', es: 'Tiempo de viaje a las estrellas' },
+    summary: { en: 'How long a trip to each nearby star takes, at real and proposed speeds.', es: 'Cuánto tarda un viaje a cada estrella vecina, a velocidades reales y propuestas.' },
+    layers: ['OBSERVED', 'SPECULATIVE'], issued: '2026-12-14', version: '1.0',
+  },
 ];

@@ -1,4 +1,4 @@
-// OMN-SIM-000001 signal delay, OMN-SIM-000002 energy scale. All inputs and formulas are on the page.
+// OMN-SIM-000001 signal delay, OMN-SIM-000002 energy scale, OMN-SIM-000003 travel time. All inputs and formulas are on the page.
 (() => {
   'use strict';
   const es = document.documentElement.lang === 'es';
@@ -66,5 +66,34 @@
     range.addEventListener('input', run);
     energy.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => { range.value = b.dataset.set; run(); }));
     run();
+  }
+
+  // Travel time: light-years × (speed of light / speed) = years. At light speed, one year per light-year.
+  const trip = document.querySelector('[data-sim="trip"]');
+  if (trip) {
+    const dest = trip.querySelector('[name="dest"]'), speed = trip.querySelector('[name="speed"]');
+    const out = (k, v) => { trip.querySelector(`[data-out="${k}"]`).textContent = v; };
+    const T = es ? { ly: 'años luz', y: 'años', my: 'millones de años', by: 'mil millones de años', planets: 'con planetas', fail: 'La lista de estrellas no responde ahora.' }
+      : { ly: 'light-years', y: 'years', my: 'million years', by: 'billion years', planets: 'with planets', fail: 'The list of stars is not answering now.' };
+    const years = (y) => (y < 100 ? `${nf(y, 1)} ${T.y}` : y < 1e6 ? `${nf(Math.round(y))} ${T.y}` : y < 1e9 ? `${nf(y / 1e6, y < 1e7 ? 1 : 0)} ${T.my}` : `${nf(y / 1e9, 1)} ${T.by}`);
+    const run = () => {
+      const ly = Number(dest.value), per = C / Number(speed.value);
+      out('note', speed.selectedOptions[0].dataset.note || '');
+      trip.querySelectorAll('[data-mark]').forEach((m) => { m.textContent = years(Number(trip.dataset[m.dataset.mark]) * per); });
+      if (!ly) return;
+      out('trip', years(ly * per)); out('news', `${nf(ly, ly < 100 ? 2 : 0)} ${T.y}`); out('dist', `${nf(ly, 2)} ${T.ly}`);
+    };
+    speed.addEventListener('change', run); dest.addEventListener('change', run); run();
+    fetch('/api/v1/neighbours/index.json', { headers: { accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+      const F = Object.fromEntries(d.fields.map((f, i) => [f, i]));
+      const systems = new Map();
+      for (const r of d.rows) {
+        const s = systems.get(r[F.system_rank]);
+        if (!s) systems.set(r[F.system_rank], { name: r[F.name], ly: r[F.distance_ly], planets: r[F.planets] });
+        else s.planets += r[F.planets];
+      }
+      dest.replaceChildren(...[...systems.values()].map((s) => { const o = document.createElement('option'); o.value = s.ly; o.textContent = `${s.name} · ${nf(s.ly, 2)} ${T.ly}${s.planets ? ` · ${T.planets}` : ''}`; return o; }));
+      dest.disabled = false; run();
+    }).catch(() => { dest.firstElementChild.textContent = T.fail; });
   }
 })();

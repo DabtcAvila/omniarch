@@ -1,0 +1,115 @@
+// One search for everything Omniarch holds: catalogue objects (by any of their names), identifiers
+// registered by hand, documents, institutions and Earth's top-level Internet names.
+import { objId } from './render.mjs';
+
+// Compared without capitals, accents, spaces or punctuation, word by word.
+// "Próxima b" finds "Proxima Cen b"; "trappist 1" finds "TRAPPIST-1"; "Gliese 581" finds "GJ 581";
+// "Epsilon Eridani" finds "eps Eri": Greek letters and constellations are read as astronomers abbreviate them.
+const GREEK = 'alpha alf alp alf beta bet gamma gam delta del epsilon eps zeta zet theta tet iota iot kappa kap lambda lam xi ksi omicron omi sigma sig upsilon ups omega ome gliese gj gl gj';
+const STARS_OF = 'andromedae and antliae ant apodis aps aquarii aqr aquilae aql arae ara arietis ari aurigae aur bootis boo caeli cae camelopardalis cam cancri cnc canum_venaticorum cvn canis_majoris cma canis_minoris cmi capricorni cap carinae car cassiopeiae cas centauri cen cephei cep ceti cet chamaeleontis cha circini cir columbae col comae_berenices com coronae_australis cra coronae_borealis crb corvi crv crateris crt crucis cru cygni cyg delphini del doradus dor draconis dra equulei equ eridani eri fornacis for geminorum gem gruis gru herculis her horologii hor hydrae hya hydri hyi indi ind lacertae lac leonis_minoris lmi leonis leo leporis lep librae lib lupi lup lyncis lyn lyrae lyr mensae men microscopii mic monocerotis mon muscae mus normae nor octantis oct ophiuchi oph orionis ori pavonis pav pegasi peg persei per phoenicis phe pictoris pic piscis_austrini psa piscium psc puppis pup pyxidis pyx reticuli ret sagittae sge sagittarii sgr scorpii sco sculptoris scl scuti sct serpentis ser sextantis sex tauri tau telescopii tel trianguli_australis tra trianguli tri tucanae tuc ursae_majoris uma ursae_minoris umi velorum vel virginis vir volantis vol vulpeculae vul';
+const pairs = (t) => t.split(' ').reduce((a, w, i, all) => (i % 2 ? a : [...a, [w.replace(/_/g, ' '), all[i + 1]]]), []);
+const PHRASES = pairs(STARS_OF).filter(([a]) => a.includes(' ')).map(([a, b]) => [new RegExp(`\\b${a}\\b`, 'g'), b]);
+const SAME = Object.fromEntries([...pairs(GREEK), ...pairs(STARS_OF).filter(([a]) => !a.includes(' '))]);
+const fold = (s) => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Words as written (split at spaces and signs), and the same words also split between letters and digits.
+function words(s, astro = true) {
+  let t = fold(s);
+  if (astro) for (const [re, b] of PHRASES) t = t.replace(re, b);
+  const own = t.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => (astro && SAME[w]) || w);
+  const parts = own.flatMap((w) => w.replace(/(\p{L})(\p{N})/gu, '$1 $2').replace(/(\p{N})(\p{L})/gu, '$1 $2').split(' '));
+  return { own, all: [...new Set([...own, ...parts])], key: own.join('') };
+}
+export const norm = (s) => words(s).key;
+
+const KINDS = {
+  planet: { en: 'Planet', es: 'Planeta' },
+  star: { en: 'Star', es: 'Estrella' },
+  LM: { en: 'Low-mass star', es: 'Estrella de poca masa' },
+  BD: { en: 'Brown dwarf', es: 'Enana marrón' },
+  WD: { en: 'White dwarf', es: 'Enana blanca' },
+  tld: { en: 'Top-level Internet name', es: 'Terminación de Internet' },
+};
+// Order among equal matches: things registered by hand first, then stars, planets, Internet names.
+const ORDER = { reg: 0, star: 1, LM: 1, BD: 1, WD: 1, planet: 2, tld: 3 };
+
+// Rows for the catalogue part, built with the daily update: [number, kind, name, other names, star number].
+export async function searchRows(db, nearRows) {
+  const near = new Map(nearRows.map((r) => [r.n, JSON.parse(r.data)]));
+  const r = await db.prepare("SELECT n, kind, name, host_n, CASE WHEN kind = 'star' THEN json_extract(data, '$.ids') END AS ids FROM objects WHERE status = 'listed' ORDER BY n").all();
+  return r.results.map((o) => {
+    const d = near.get(o.n);
+    const kind = o.kind === 'planet' ? 'planet' : d ? d.type.replace('?', '').replace('*', 'star') : 'star';
+    const also = [...(o.ids ? JSON.parse(o.ids) : []), ...(d ? [d.name, d.key, ...(d.also || [])] : [])].filter((x, i, all) => x && x !== o.name && all.indexOf(x) === i);
+    return o.kind === 'planet' ? [o.n, kind, o.name, also, o.host_n] : [o.n, kind, o.name, also];
+  });
+}
+
+// The index lives in memory for an hour, then is read again.
+let INDEX = null;
+async function load(env, origin) {
+  if (INDEX && Date.now() - INDEX.at < 3600e3) return INDEX.entries;
+  const [cat, names, reg] = await Promise.all([
+    env.DB.prepare("SELECT body FROM blobs WHERE key = 'search'").first(),
+    env.DB.prepare("SELECT body FROM blobs WHERE key = 'names'").first(),
+    env.ASSETS.fetch(new Request(origin + '/api/v1/registry.json')).then((r) => (r.ok ? r.json() : null)),
+  ]);
+  const entries = [], byN = new Map(), planets = [];
+  const add = (e, shown) => { e.shown = shown.filter((x, i) => x && shown.indexOf(x) === i); entries.push(e); if (e.n) byN.set(e.n, e); return e; };
+  for (const x of reg ? reg.registry : []) {
+    const u = new URL(x.url), m = /^OMN-OBJ-(\d{8})$/.exec(x.id);
+    add({ id: x.id, n: m ? Number(m[1]) : null, name: x.name, kind: x.kind, order: ORDER.reg, path: u.pathname + u.hash }, [x.name.en, x.id, x.name.es, ...(x.other_names || [])]);
+  }
+  for (const [n, kind, name, also, host] of cat ? JSON.parse(cat.body).rows : []) {
+    const e = add({ id: objId(n), n, name, kind: KINDS[kind], order: ORDER[kind] ?? 2, path: `/atlas/${objId(n)}/` }, [name, ...also, objId(n)]);
+    if (host) planets.push([e, host]);
+  }
+  // A planet can also be found by any name of its star: "Lalande 21185 b" is GJ 411 b.
+  for (const [e, host] of planets) {
+    const letter = /\s([a-z])$/.exec(e.name), h = byN.get(host);
+    if (letter && h) e.shown.push(...h.shown.filter((x) => !x.startsWith('OMN-') && !/^(Gaia|TIC)\b/.test(x)).map((x) => `${x} ${letter[1]}`).filter((x) => !e.shown.includes(x)));
+  }
+  for (const r of names ? JSON.parse(names.body).rows : []) {
+    add({ id: null, name: '.' + (r[1] || r[0]), kind: KINDS.tld, order: ORDER.tld, path: `/registry/names/?q=${r[0]}` }, r[1] ? ['.' + r[1], '.' + r[0]] : ['.' + r[0]]);
+  }
+  for (const e of entries) { const w = e.shown.map((x) => words(x, e.kind !== KINDS.tld)); e.keys = w.map((x) => x.key); e.words = w.map((x) => x.all); }
+  INDEX = { at: Date.now(), entries };
+  return entries;
+}
+
+// 0 same name · 1 name starts with it · 2 every word starts a word of the name · 3 a word of the name contains it.
+function score(k, qw, key, kw) {
+  if (key === k) return 0;
+  if (key.startsWith(k)) return 1;
+  if (qw.every((w) => kw.some((x) => x.startsWith(w)))) return 2;
+  if (k.length >= 4 && kw.some((x) => x.includes(k))) return 3;
+  return 9;
+}
+
+export async function search(env, url) {
+  const q = (url.searchParams.get('q') || '').slice(0, 80);
+  const lang = url.searchParams.get('lang') === 'es' ? 'es' : 'en';
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 20));
+  const Q = words(q), Q0 = words(q, false);
+  if (!Q.key) return { q, total: 0, results: [] };
+  const k = Q.key;
+  const num = /^\d{1,8}$/.test(k) ? Number(k) : null;
+  const hits = [];
+  for (const e of await load(env, url.origin)) {
+    let best = 9, via = 0;
+    for (let i = 0; i < e.keys.length && best; i++) {
+      const s = e.kind === KINDS.tld ? score(Q0.key, Q0.own, e.keys[i], e.words[i]) : score(Q.key, Q.own, e.keys[i], e.words[i]);
+      if (s < best) { best = s; via = i; }
+    }
+    if (num != null && e.n === num) { best = 0; via = 0; }
+    if (best < 9) hits.push({ e, best, via });
+  }
+  hits.sort((a, b) => a.best - b.best || a.e.order - b.e.order || a.e.shown[a.via].length - b.e.shown[b.via].length || (a.e.n || 0) - (b.e.n || 0));
+  const say = (x) => (x && typeof x === 'object' ? x[lang] || x.en : x);
+  return {
+    q, total: hits.length,
+    results: hits.slice(0, limit).map(({ e, via }) => {
+      const name = say(e.name), matched = e.shown[via];
+      return { id: e.id, name, kind: say(e.kind), url: (lang === 'es' ? '/es' : '') + e.path, ...(matched !== e.id && norm(matched) !== norm(name) ? { matched } : {}) };
+    }),
+  };
+}

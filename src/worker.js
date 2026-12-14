@@ -3,12 +3,14 @@
 //   1. two relays to public science feeds (so the browser never talks to third parties),
 //   2. the catalogue of other worlds and the nearby stars: pages and data made from the database,
 //   3. Earth's name system: every top-level Internet name,
-//   4. the daily update of all of them.
+//   4. one search for everything,
+//   5. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
 import { planetPage, starPage, objectJson } from './pages.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
+import { search } from './search.mjs';
 
 const AU_KM = 149597870.7; // IAU 2012, exact
 const MOON_KM = 384400; // mean Earth–Moon distance
@@ -34,6 +36,8 @@ export default {
     if (path === '/api/v1/worlds/sync') return admin(request, env, () => sync(env.DB), url.origin);
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
+
+    if (path === '/api/v1/search') return find(request, env, url, ctx);
 
     const route = catalogue(path);
     if (!route) return env.ASSETS.fetch(request);
@@ -148,6 +152,23 @@ function catalogue(path) {
     return async (db) => json({ star: objId(n), planets: (await planetsOf(db, n)).filter((p) => p.status === 'listed').map((p) => ({ id: objId(p.n), name: p.name, found: p.disc_pubdate, method: p.method })) }, 200, 'public, max-age=300, s-maxage=3600');
   }
   return null;
+}
+
+// Search: answers kept five minutes per question.
+async function find(request, env, url, ctx) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method_not_allowed' }, 405);
+  const cache = typeof caches !== 'undefined' && caches.default;
+  const key = new Request(url.toString(), { method: 'GET' });
+  const hit = cache && (await cache.match(key));
+  if (hit) return hit;
+  try {
+    const res = json(await search(env, url), 200, 'public, max-age=300, s-maxage=300');
+    if (cache) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  } catch (err) {
+    console.error('search', err);
+    return json({ error: 'search_unavailable' }, 503, 'no-store');
+  }
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
