@@ -151,6 +151,8 @@ h3 { font: 500 1rem/1.35 var(--sans); color: var(--moon); }
 .prose p + p, .prose ul + p, .prose p + ul, .prose ol + p, .prose p + ol { margin-top: 1rem; }
 .prose h3 { font: 400 .72rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 2.25rem 0 .9rem; }
 .prose h3:first-child { margin-top: 0; }
+.prose h4 { font: 400 1.3rem/1.2 var(--serif); color: var(--moon); margin: 1.9rem 0 .7rem; }
+.prose h3 + h4 { margin-top: 0; }
 .prose ul, .prose ol, .list { padding-left: 1.2rem; }
 .prose li + li, .list li + li { margin-top: .4rem; }
 .prose li::marker, .list li::marker { color: var(--dim); }
@@ -274,6 +276,7 @@ code { font-family: var(--mono); font-size: .86em; color: var(--moon); }
 .site-footer .links a { color: var(--text); text-decoration: none; }
 .site-footer .links a:hover { color: var(--gold); }
 .site-footer .bottom { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; font: 400 .7rem/1.6 var(--mono); letter-spacing: .05em; color: var(--dim); }
+.site-footer .bottom a { color: var(--titanium); }
 @media (max-width: 759px) { .site-footer .top { grid-template-columns: 1fr; } .site-footer .links { columns: 2; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

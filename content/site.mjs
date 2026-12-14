@@ -2,6 +2,9 @@
 export const site = {
   name: 'OMNIARCH',
   url: 'https://omniarch.space',
+  code: 'https://github.com/DabtcAvila/omniarch',
+  // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
+  licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
   version: '1.3.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },

@@ -80,6 +80,7 @@ const docRows = (docs, l, { filter = false } = {}) => `<ul class="rows">${docs.m
 function blocks(body, l) {
   return body.map((b) => {
     if (b.h) return `<h3>${inline(tr(b.h, l), l)}</h3>`;
+    if (b.s) return `<h4>${inline(tr(b.s, l), l)}</h4>`;
     if (b.p) return `<p>${inline(tr(b.p, l), l)}</p>`;
     const tag = b.ul ? 'ul' : 'ol';
     return `<${tag}>${(b.ul || b.ol).map((i) => `<li>${inline(tr(i, l), l)}</li>`).join('')}</${tag}>`;
@@ -88,6 +89,7 @@ function blocks(body, l) {
 function markdown(d, l) {
   const body = d.body.map((b) => {
     if (b.h) return `## ${tr(b.h, l)}`;
+    if (b.s) return `### ${tr(b.s, l)}`;
     if (b.p) return tr(b.p, l);
     return (b.ul || b.ol).map((i, n) => `${b.ul ? '-' : `${n + 1}.`} ${tr(i, l)}`).join('\n');
   }).join('\n\n').replace(/\]\(\//g, `](${site.url}${href(l, '/')}`);
@@ -551,7 +553,12 @@ function apiPage(l) {
     + section(l, es ? 'Direcciones' : 'Addresses', es ? 'Qué se puede pedir' : 'What can be asked', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Dirección' : 'Address'}</th><th>${es ? 'Qué devuelve' : 'What it returns'}</th></tr></thead><tbody>${rows.map(([p, t]) => `<tr><td><a class="mono small" href="${p}">${p}</a></td><td>${esc(tr(t, l))}</td></tr>`).join('')}</tbody></table></div>`)
     + section(l, es ? 'Ejemplo' : 'Example', es ? 'Una línea' : 'One line', `<pre>curl ${site.url}/api/v1/objects/${objects.find((o) => o.slug === 'earth').id}.json</pre>
 <div class="prose"><p>${es ? 'El formato es JSON. Cada dato trae su unidad y su fuente.' : 'The format is JSON. Each fact carries its unit and its source.'} <a href="${href(l, '/documents/OMN-PRO-000002/')}">${es ? 'Regla completa' : 'Full rule'}</a> <span class="id">OMN-PRO-000002</span></p>
-<p>${es ? 'Cualquier identificador se resuelve en' : 'Any identifier resolves at'} <code>${site.url.replace('https://', '')}/id/…</code></p></div>`, { alt: true });
+<p>${es ? 'Cualquier identificador se resuelve en' : 'Any identifier resolves at'} <code>${site.url.replace('https://', '')}/id/…</code></p></div>`, { alt: true })
+    + section(l, es ? 'Uso' : 'Use', es ? 'Libre, con crédito' : 'Free, with credit', `<ul class="list prose">
+<li>${es ? 'Textos y datos de Omniarch' : 'Omniarch\'s texts and data'}: <a href="${site.licence.texts_url}" rel="license noopener">${site.licence.texts}</a>. ${es ? 'Úsalos para lo que quieras. Cita «OMNIARCH, omniarch.space».' : 'Use them for anything. Credit “OMNIARCH, omniarch.space”.'}</li>
+<li>${es ? 'Código' : 'Code'}: <a href="${site.licence.code_url}" rel="license noopener">${site.licence.code}</a>. ${es ? 'Todo el sitio, abierto en' : 'The whole site, open on'} <a href="${site.code}" rel="noopener">GitHub</a>.</li>
+<li>${es ? 'Datos e imágenes de otros (NASA, ESA, IANA y demás) conservan su licencia y su crédito. Cada uno lleva su fuente.' : 'Data and images from others (NASA, ESA, IANA and the rest) keep their own licence and credit. Each one carries its source.'}</li>
+</ul>`);
   page(l, '/api/', { title: es ? 'Datos abiertos' : 'Open data', desc: es ? 'Datos abiertos de Omniarch.' : 'Omniarch open data.', body });
 }
 
@@ -590,7 +597,7 @@ const objJson = (o) => {
 };
 const instJson = (i) => ({ id: i.id, class: 'REG', name: both(i.name), short: i.short || null, kind: both(i.kind), does: both(i.does), facts: i.facts.map((f) => ({ label: both(f.k), value: both(f.v) })), documented_fact: both(i.fact), omniarch_view: both(i.view), sources: i.sources, checked: i.checked, url: `${site.url}/earth/#${i.id}` });
 const regJson = registry.map((e) => ({ id: e.id, class: classOf(e.id), name: both(e.name), kind: both(e.kind), knowledge: e.layers, summary: both(e.summary), url: site.url + e.path, fixed_address: `${site.url}/id/${e.id}/` }));
-const meta = { institution: 'OMNIARCH', version: site.version, built: BUILT, rule: 'OMN-PRO-000002', note: 'Third-party images and data keep their own licence and credit.' };
+const meta = { institution: 'OMNIARCH', version: site.version, built: BUILT, rule: 'OMN-PRO-000002', licence: { texts_and_data: site.licence.texts, url: site.licence.texts_url, credit: 'OMNIARCH, omniarch.space' }, note: 'Third-party images and data keep their own licence and credit.', code: site.code };
 
 put('api/v1/index.json', json({ ...meta, counts: { documents: documents.length, objects: objects.length, institutions: institutions.length, identifiers: registry.length },
   addresses: { documents: '/api/v1/documents.json', document: '/api/v1/documents/{id}.json', objects: '/api/v1/objects.json', object: '/api/v1/objects/{id}.json', institutions: '/api/v1/institutions.json', registry: '/api/v1/registry.json', everything: '/api/v1/export.json', live_exoplanets: '/api/v1/live/exoplanets', live_near_earth: '/api/v1/live/neo', resolve: '/id/{id}/' } }));

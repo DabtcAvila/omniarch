@@ -72,11 +72,18 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. Every addition, removal or change is logged by day (`/api/v1/names/changes`). The log starts on the first check, 14 December 2026; IANA no longer publishes when each name was added, so no earlier history is claimed.
 5. These names get no Omniarch numbers. They are Earth's; Omniarch records them under `OMN-REG-000003`.
 
+## Licence
+
+- Code: [MIT](LICENSE).
+- Omniarch's texts and its own data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit: “OMNIARCH, omniarch.space”.
+- Data and images from others (NASA, ESA, IANA, CDS and the rest) keep their own licence and credit. Each one carries its source.
+
 ## Layout
 
 ```
 content/site.mjs        institution, divisions, roadmap
 content/documents.mjs   declarations, directives, protocols, research, simulations
+content/directive.mjs   full text of the Foundational Directive (Spanish original, English translation)
 content/objects.mjs     Atlas objects and their sources
 content/earth.mjs       Earth facts, institutions, registered networks
 content/images.json     real images: credit, licence, source
