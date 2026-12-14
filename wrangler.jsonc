@@ -17,6 +17,8 @@
       "/api/v1/neighbours/sync",
       "/api/v1/galaxies/index.json",
       "/api/v1/galaxies/sync",
+      "/api/v1/black-holes/index.json",
+      "/api/v1/black-holes/sync",
       "/api/v1/names/*",
       "/api/v1/search",
       "/api/v1/objects/OMN-OBJ-*",

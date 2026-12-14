@@ -4,6 +4,7 @@ import { esc, href, objId, layout, head, section, layerBadges, date } from './re
 import { SOURCE, CURATED, PC_LY, FIRST_NUMBER } from './catalog.mjs';
 import { METHODS, FIELDS, method, nearKind, NEAR_KINDS, NEAR_SOURCE, colourOf, citation, refUrl } from './words.mjs';
 import { KPC_LY, GALAXY_SOURCE, suns, galaxyName } from './galaxies.mjs';
+import { BH_PATH, BH_SOURCES, EDGE_KM_PER_SUN, bhName, bhMethod, middle, distLy } from './blackholes.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -68,10 +69,13 @@ function sizePicture(rec, l) {
 </svg><figcaption>${x.calc ? T(l, 'Drawn to scale. The size is an estimate by NASA, not a measurement.', 'A escala. El tamaño es una estimación de NASA, no una medición.') : T(l, 'Drawn to scale, from the measured size.', 'A escala, con el tamaño medido.')} ${T(l, 'No photograph of this planet exists.', 'No existe fotografía de este planeta.')}</figcaption></figure>`;
 }
 
+const BH_FIELDS = { companion: ['Companion star (Suns)', 'Estrella compañera (Soles)'], period: ['One orbit', 'Una vuelta'], inside: ['Inside', 'Dentro de'], method: ['Measured by', 'Medida por'] };
 function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'blackhole') return c.b === 'unlisted' ? T(l, 'The list of black holes no longer lists it.', 'La lista de agujeros negros ya no lo incluye.') : T(l, 'Black hole data updated.', 'Datos del agujero negro actualizados.');
+  if (BH_FIELDS[c.f]) { const g = BH_FIELDS[c.f][l === 'es' ? 1 : 0]; return c.note ? T(l, `${g}: margin of error or source changed.`, `${g}: cambió el margen de error o la fuente.`) : `${g}: ${c.a ?? '—'} → ${c.b ?? '—'}.`; }
   if (c.f === 'galaxy') return c.b === 'unlisted' ? T(l, 'The list of nearby galaxies no longer lists it.', 'La lista de galaxias cercanas ya no la incluye.') : T(l, 'Galaxy data updated.', 'Datos de la galaxia actualizados.');
   if (GAL_FIELDS[c.f]) { const g = GAL_FIELDS[c.f][l === 'es' ? 1 : 0]; return c.note ? T(l, `${g}: margin of error or source changed.`, `${g}: cambió el margen de error o la fuente.`) : `${g}: ${c.a ?? '—'} → ${c.b ?? '—'}.`; }
   if (c.f === 'status') return c.b === 'unlisted' ? T(l, 'NASA no longer lists it.', 'NASA ya no lo lista.') : T(l, 'NASA lists it again.', 'NASA lo lista de nuevo.');
@@ -266,3 +270,138 @@ export function galaxyJson(o, g, ctx, history) {
 }
 
 export { FIRST_NUMBER, CURATED };
+
+// ---------- black holes with measured masses ----------
+const AU_KM = 149597870.7;
+// Big numbers in words, with their unit: "4.3 million Suns", "4,3 millones de Soles".
+const SCALES = [[1e9, 'billion', 'mil millones de'], [1e6, 'million', 'millones de']];
+const scaleOf = (v) => SCALES.find(([s]) => Math.abs(v) >= s) || [1, '', ''];
+const unitWords = (scale, l, en, es) => { const [, wEn, wEs] = SCALES.find(([s]) => s === scale) || [1, '', '']; return T(l, `${wEn} ${en}`, `${wEs} ${es}`).trim(); };
+const inWords = (v, l, en, es, sig = 3) => { const [s] = scaleOf(v); return `${round(v / s, l, sig)} ${unitWords(s, l, en, es)}`.replace(/^1 millones/, '1 millón'); };
+const bhSrc = (list, l) => (list || []).map((s) => {
+  const note = s.note ? (s.note.startsWith('its reference') ? T(l, `through the compilation, ${s.note}`, `a través de la recopilación, su referencia ${s.note.replace('its reference ', '')}`) : s.note) : '';
+  const text = `${s.by ? s.by + (s.bib ? ', ' : '') : ''}${s.bib ? citation(s.bib) : ''}${note ? ` (${note})` : ''}`;
+  return s.bib ? `<a href="${esc(refUrl(s.bib))}" rel="noopener">${esc(text)}</a>` : esc(text);
+}).join('<br>');
+const digits = (n) => String(n).replace('.', '').replace(/^0+/, '').length;
+// A value as the source gives it: with its margin, as a range, or as a limit. `f` turns the published unit into the shown one.
+function bhValue(x, l, f, en, es) {
+  const top = x.v != null ? x.v : x.hi;
+  const [s] = scaleOf(top * f);
+  const k = f / s, unit = unitWords(s, l, en, es);
+  // Without a margin, no more digits than the source wrote ("0.8" gives 2.6 million light-years, not 2.609).
+  const plain = (y, d = digits(y)) => round(y * k, l, Math.max(2, d));
+  if (x.v == null) { const d = Math.min(digits(x.lo), digits(x.hi)); return { html: `${esc(plain(x.lo, d))}–${esc(plain(x.hi, d))} <small>${esc(unit)}</small>`, sub: T(l, 'The source gives a range.', 'La fuente da un intervalo.') }; }
+  const v = x.m == null && x.p == null ? { value: (x.lim === 1 ? T(l, 'at most ', 'máximo ') : x.lim === -1 ? T(l, 'at least ', 'mínimo ') : '') + plain(x.v), margin: '' } : shown({ v: x.v * k, m: x.m == null ? null : x.m * k, p: x.p == null ? null : x.p * k, lim: x.lim }, l);
+  return { html: `${esc((x.approx ? T(l, 'about ', 'unos ') : '') + v.value)}${v.margin ? ` <small>${esc(v.margin)}</small>` : ''} <small>${esc(unit)}</small>`, sub: '' };
+}
+const bhRow = (k, v, sub, src) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${sub}</span>` : ''}</td><td class="src">${src}</td></tr>`;
+const published = (x, l) => {
+  const p = (y) => shown({ v: y }, l).value;
+  const val = x.v == null ? `${p(x.lo)}–${p(x.hi)}` : `${x.lim === 1 ? (x.approx ? '≲ ' : '≤ ') : x.lim === -1 ? (x.approx ? '≳ ' : '≥ ') : x.approx ? '~' : ''}${p(x.v)}${x.m != null ? (x.m === x.p ? ` ± ${p(x.m)}` : ` +${p(x.p)} / −${p(x.m)}`) : ''}`;
+  return val;
+};
+
+function bhRows(b, l) {
+  const rows = [], m = b.mass;
+  // Mass
+  {
+    const c = bhValue(m, l, 1, 'Suns', 'Soles');
+    const log = m.log ? T(l, `Published as a power of ten: 10<sup>${m.log[0]}</sup> ± ${m.log[1]}.`, `Publicado como potencia de diez: 10<sup>${m.log[0]}</sup> ± ${m.log[1]}.`) : '';
+    const [sc] = scaleOf(m.v || 0), u = (x) => round(x / sc, l, 2);
+    const parts = m.parts ? esc(T(l, `Of that margin, ± ${u(m.parts[0])} comes from the measurement itself and ± ${u(m.parts[1])} from the method.`, `De ese margen, ± ${u(m.parts[0])} viene de la medición misma y ± ${u(m.parts[1])} del método.`)) : '';
+    rows.push(bhRow(T(l, 'Mass', 'Masa'), c.html, [esc(c.sub), log, parts].filter(Boolean).join(' '), bhSrc(m.src, l)));
+  }
+  // The edge from which not even light comes back: Omniarch's calculation from the mass.
+  {
+    const edge = { ...m, v: m.v != null ? m.v * EDGE_KM_PER_SUN : null, lo: m.lo != null ? m.lo * EDGE_KM_PER_SUN : null, hi: m.hi != null ? m.hi * EDGE_KM_PER_SUN : null, m: m.m != null ? m.m * EDGE_KM_PER_SUN : null, p: m.p != null ? m.p * EDGE_KM_PER_SUN : null };
+    const c = bhValue(edge, l, 1, 'km', 'km');
+    const mid = middle(edge, true), au = mid / AU_KM;
+    const sub = T(l, 'Across the edge from which not even light comes back. Omniarch\'s calculation from the mass, as if it did not spin; spinning, it is smaller.', 'De lado a lado del borde del que ni la luz regresa. Cálculo de Omniarch con la masa, como si no girara; si gira, es menor.')
+      + (au >= 1 ? T(l, ` About ${round(au, l, 2)} times the distance from Earth to the Sun.`, ` Unas ${round(au, l, 2)} veces la distancia de la Tierra al Sol.`) : '');
+    rows.push(bhRow(T(l, 'Width of its edge', 'Ancho de su borde'), c.html, esc(sub), esc(T(l, 'Omniarch calculation', 'Cálculo de Omniarch'))));
+  }
+  // Distance
+  {
+    const d = b.dist, f = (d.unit === 'Mpc' ? 1000 : 1) * KPC_LY;
+    const c = bhValue(d, l, f, 'light-years', 'años luz');
+    const unit = d.unit === 'Mpc' ? T(l, 'megaparsecs', 'megapársecs') : T(l, 'kiloparsecs', 'kilopársecs');
+    rows.push(bhRow(T(l, 'Distance from the Sun', 'Distancia al Sol'), c.html, esc(`${c.sub ? c.sub + ' ' : ''}${T(l, `Published as ${published(d, l)} ${unit}.`, `Publicado como ${published(d, l)} ${unit}.`)}`), bhSrc(d.src, l)));
+  }
+  if (b.companion) { const c = bhValue(b.companion, l, 1, 'Suns', 'Soles'); rows.push(bhRow(T(l, 'Its companion star', 'Su estrella compañera'), c.html, esc(c.sub), bhSrc(b.companion.src, l))); }
+  if (b.period) {
+    const p = b.period, hours = p.unit === 'd' && p.v != null && p.v < 1;
+    const c = p.unit === 'yr' ? { html: `${esc(shown(p, l).value)} <small>${T(l, 'years', 'años')}</small>`, sub: '' } : hours ? { html: `${esc(round(p.v * 24, l, 2))} <small>${T(l, 'hours', 'horas')}</small>`, sub: T(l, `Published as ${published(p, l)} days.`, `Publicado como ${published(p, l)} días.`) } : bhValue(p, l, 1, 'days', 'días');
+    rows.push(bhRow(T(l, 'One orbit of the pair', 'Una vuelta de la pareja'), c.html, esc(c.sub), bhSrc(p.src, l)));
+  }
+  for (const o of b.other || []) {
+    const c = bhValue(o.mass, l, 1, 'Suns', 'Soles');
+    rows.push(bhRow(T(l, 'Another measurement of its mass', 'Otra medición de su masa'), c.html, esc(bhMethod(o.method, l, true) + '.'), bhSrc(o.mass.src, l)));
+  }
+  return rows;
+}
+
+const bhFamily = (b, l) => (b.family === 'centre' ? T(l, 'At the centre of a galaxy', 'En el centro de una galaxia') : T(l, 'Born from a star', 'Nacido de una estrella'));
+// b: the record from the list (null if the list no longer holds it). ctx: { inside: { n, name } | null }.
+export function blackHolePage(l, o, b, ctx, history) {
+  const insideName = ctx.inside ? galaxyName(ctx.inside.n, ctx.inside.name, l, true) : null;
+  const id = objId(o.n), name = b ? (!b.own && insideName ? T(l, `Black hole in ${insideName}`, `Agujero negro de ${insideName}`) : bhName(b, l)) : o.name;
+  let lead = T(l, 'A black hole.', 'Un agujero negro.');
+  if (b) {
+    const m = b.mass, mass = m.v != null ? `${m.lim === -1 ? T(l, 'at least ', 'al menos ') : m.lim === 1 ? T(l, 'at most ', 'como mucho ') : ''}${inWords(m.v, l, 'Suns', 'Soles', 2)}` : T(l, `${round(m.lo, l)} to ${round(m.hi, l)} Suns`, `${round(m.lo, l)} a ${round(m.hi, l)} Soles`);
+    const ly = inWords(distLy(b.dist), l, 'light-years', 'años luz', 2);
+    if (b.family === 'centre') lead = T(l, `The black hole at the centre of ${insideName || b.host}: ${mass}, ${ly} away.`, `El agujero negro en el centro de ${insideName || b.host}: ${mass}, a ${ly}.`);
+    else lead = T(l, `A black hole of ${mass}, ${ly} from the Sun${b.where !== 'mw' && insideName ? `, in ${insideName}` : ''}.`, `Un agujero negro de ${mass}, a ${ly} del Sol${b.where !== 'mw' && insideName ? `, en ${insideName}` : ''}.`)
+      + (b.feeds ? T(l, ' It pulls gas from its companion star, and the gas shines in X-rays before it falls in.', ' Arranca gas a su estrella compañera, y el gas brilla en rayos X antes de caer.') : T(l, ' A quiet one: it was found only by the way its companion star moves.', ' Uno callado: se halló solo por cómo se mueve su estrella compañera.'));
+  }
+  // Other names, without the ones that only differ by spaces or zeros ("NGC0224" is "NGC 224").
+  const flat = (x) => x.toLowerCase().replace(/[\s-]/g, '').replace(/([a-z])0+(\d)/g, '$1$2');
+  const names = [], seen = new Set();
+  if (b) {
+    const onPage = b.own || name.includes(b.host) ? b.name : null; // the name the title already shows
+    if (onPage) seen.add(flat(onPage));
+    for (const x of [...(onPage ? [] : [b.host]), ...(b.also || [])]) if (x && !seen.has(flat(x))) { seen.add(flat(x)); names.push(x); }
+  }
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Black hole', 'Agujero negro')],
+    b ? [T(l, 'Family', 'Familia'), esc(bhFamily(b, l))] : null,
+    ctx.inside ? [T(l, 'Inside', 'Dentro de'), link(l, ctx.inside.n, galaxyName(ctx.inside.n, ctx.inside.name, l))] : b && b.family === 'centre' ? [T(l, 'Inside', 'Dentro de'), esc(b.host)] : null,
+    b ? [T(l, 'Mass measured by', 'Masa medida por'), esc(bhMethod(b.method, l, true))] : null,
+    names.length ? [T(l, 'Other names', 'Otros nombres'), names.map(esc).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, BH_PATH)}">${T(l, 'Black holes with measured masses', 'Agujeros negros con masa medida')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const gone = !b || o.status === 'unlisted' ? `<p class="note warn">${esc(T(l, `The list of black holes no longer holds this one (since ${o.updated}). The record and its number are kept.`, `La lista de agujeros negros ya no incluye este (desde ${o.updated}). El registro y su número se conservan.`))}</p>` : '';
+  const facts = b ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${bhRows(b, l).join('\n')}\n</tbody></table></div>` : '';
+  const source = b && b.family === 'star' ? (b.key.startsWith('xrb:') ? BH_SOURCES.stars : null) : b && b.key.startsWith('vdb:') ? BH_SOURCES.centres : null;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Black holes', 'Agujeros negros'), BH_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${gone}${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'List', 'Lista')}: ${source ? `<a href="${esc(refUrl(source.bib))}" rel="noopener">${esc(source.name)}</a>` : T(l, 'values from each paper, added by hand', 'valores de cada estudio, añadidos a mano')}</p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function blackHoleJson(o, b, ctx, history) {
+  const id = objId(o.n);
+  const src = (list) => (list || []).map((s) => ({ name: [s.by, s.bib ? citation(s.bib) : null, s.note].filter(Boolean).join(', '), url: s.bib ? refUrl(s.bib) : null }));
+  const val = (x, unit, f = 1) => (x ? { value: x.v == null ? null : Number((x.v * f).toPrecision(6)), plus: x.p == null ? null : Number((x.p * f).toPrecision(4)), minus: x.m == null ? null : Number((x.m * f).toPrecision(4)), low: x.lo == null ? null : Number((x.lo * f).toPrecision(6)), high: x.hi == null ? null : Number((x.hi * f).toPrecision(6)), limit: x.lim === 1 ? 'at most' : x.lim === -1 ? 'at least' : null, approximate: !!x.approx, unit, source: src(x.src) } : null);
+  return {
+    id, class: 'OBJ', kind: 'black hole', name: b ? bhName(b, 'en') : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    black_hole: b ? {
+      family: b.family === 'centre' ? 'at the centre of a galaxy' : 'born from a star', own_name: b.own ? b.name : null, galaxy: b.host || null, inside: ctx.inside ? { id: objId(ctx.inside.n), name: ctx.inside.name } : null, other_names: b.also || [],
+      mass: { ...val(b.mass, 'Suns'), published_as_power_of_ten: b.mass.log ? { exponent: b.mass.log[0], plus: b.mass.log[1], minus: b.mass.log[2] } : null, margin_parts: b.mass.parts ? { measurement: b.mass.parts[0], method: b.mass.parts[1] } : null },
+      measured_by: { key: b.method, text: bhMethod(b.method, 'en', true) },
+      edge_width_km: { ...val({ ...b.mass, v: b.mass.v, lo: b.mass.lo, hi: b.mass.hi, m: b.mass.m, p: b.mass.p, src: [] }, 'km', EDGE_KM_PER_SUN), source: [{ name: 'Omniarch calculation: 4GM/c², as if it did not spin', url: null }] },
+      distance: { ...val(b.dist, 'light-years', (b.dist.unit === 'Mpc' ? 1000 : 1) * KPC_LY), published: { ...val(b.dist, b.dist.unit === 'Mpc' ? 'megaparsecs' : 'kiloparsecs'), source: undefined } },
+      companion_star_mass: val(b.companion, 'Suns'), orbit: b.period ? val(b.period, b.period.unit === 'yr' ? 'years' : 'days') : null,
+      feeds_on_companion: b.family === 'star' ? !!b.feeds : null,
+      other_measurements: (b.other || []).map((x) => ({ mass: val(x.mass, 'Suns'), measured_by: bhMethod(x.method, 'en', true) })),
+      position: b.ra != null ? { ra_deg: b.ra, dec_deg: b.dec, source: 'SIMBAD, as added by VizieR' } : null,
+    } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    list: { name: 'Black holes with measured masses', url: `${site.url}${BH_PATH}`, sources: BH_SOURCES },
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}

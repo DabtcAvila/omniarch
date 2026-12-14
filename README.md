@@ -12,6 +12,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Catalogue | Every confirmed planet outside the Solar System and its star, each with a permanent number, a page, its sources and its history | database `omniarch` (Cloudflare D1), `src/catalog.mjs`, `src/pages.mjs` |
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
 | Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |
+| Black holes | Every black hole whose mass has been measured: at the centres of galaxies and born from stars, on one scale of mass | `content/black-holes.json` (dated copy of the sources), `src/blackholes.mjs`, `static/blackholes.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
 | Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`) | `src/search.mjs`, `static/search.js` |
 | Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copy of the nearby-stars table and Earth's top-level names | `scheduled` in `src/worker.js` |
@@ -43,6 +44,8 @@ npm run sync-neighbours   # load that copy into the database now
 npm run sync-names        # check Earth's top-level names now
 npm run galaxies          # download a fresh dated copy of the nearby-galaxies table (then build and deploy)
 npm run sync-galaxies     # load that copy into the database now
+npm run black-holes       # download a fresh dated copy of the two black-hole tables (then build and deploy)
+npm run sync-black-holes  # load that copy into the database now
 npm run backup    # full export: backups/omniarch-YYYY-MM-DD.json and backups/catalogue-YYYY-MM-DD.sql
 ```
 
@@ -75,6 +78,15 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 3. The five galaxies registered by hand (Milky Way, Andromeda, Triangulum, the two Magellanic Clouds) keep numbers 3–7. The rest were numbered from the nearest to the farthest.
 4. Every value keeps the study it comes from (ADS bibcode). A value without one is held for review. Brightness in Suns is Omniarch's calculation from the published absolute magnitude (the Sun: 4.83).
 5. Positions use the galaxy's own frame, like the nearby stars. The Milky Way is placed at its centre (GRAVITY 2022).
+
+## Black holes with measured masses (enforced by `src/blackholes.mjs`)
+
+1. Two sources. Centres of galaxies: van den Bosch (2016, ApJ 831, 134), tables 2 and 3 as distributed by VizieR. Born from stars: Table 1 of Marcel et al. (2026, Space Science Reviews 222, 80), read from the paper's LaTeX source on arXiv, each reference resolved through its bibliography. `npm run black-holes` takes a dated copy (`content/black-holes.json`, published at `/api/v1/black-holes/source.json`); the daily update loads it.
+2. Measured masses only: a row whose lower margin reaches zero is an upper limit, left out and named on the page.
+3. Five by hand from their papers: Sagittarius A* (GRAVITY 2022; keeps number 8), M87* (Event Horizon Telescope 2019; the compilation's value stays on its page as another measurement), Gaia BH1, BH2, BH3.
+4. Every value keeps the study it comes from. Values that are not measurements (a companion's mass guessed from its type) and references the compilation does not list are held for review.
+5. A galaxy measured twice keeps the narrower measurement; the other is shown on its page. The rest were numbered from the nearest to the farthest.
+6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin) and writes the published powers of ten as plain numbers.
 
 ## Earth's name system (enforced by `src/names.mjs`)
 

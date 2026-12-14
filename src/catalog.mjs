@@ -286,6 +286,7 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
 
 import { searchRows } from './search.mjs';
 import { groupOf, suns } from './galaxies.mjs';
+import { BH_HAND } from './blackholes.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -337,9 +338,26 @@ export async function rebuild(db, now = new Date()) {
   stats.galaxies = galRows.length;
   stats.galaxies_mw = galRows.filter((r) => r[2] === 'mw').length;
   stats.galaxies_m31 = galRows.filter((r) => r[2] === 'm31').length;
+  // Black holes with measured masses: one file for the scale and the list, heaviest first.
+  const bhs = (await db.prepare('SELECT n, dist_ly, mass, data FROM black_holes ORDER BY mass DESC, n').all()).results.map((b) => ({ ...b, d: JSON.parse(b.data) }));
+  const binfo = await db.prepare("SELECT body FROM blobs WHERE key = 'black-holes-info'").first();
+  const is = (x) => (x.lim === -1 ? 'at least' : x.lim === 1 ? 'at most' : x.v == null ? 'range' : x.approx ? 'about' : 'value');
+  const bhRows = bhs.map(({ n, dist_ly, mass, d }) => {
+    const m = d.mass, k = is(m);
+    const low = k === 'range' ? m.lo : k === 'value' && m.m != null ? m.v - m.m : null;
+    const high = k === 'range' ? m.hi : k === 'value' && m.p != null ? m.v + m.p : null;
+    return [n, BH_HAND[d.key] ? BH_HAND[d.key].name : d.name, d.family, d.own ? 1 : 0, d.host || null, d.inside || null, round(mass, 4), low == null ? null : round(low, 3), high == null ? null : round(high, 3), k, round(dist_ly, 4), is(d.dist), d.method];
+  });
+  const blackHoles = { ...(binfo ? JSON.parse(binfo.body) : {}), built: stamp, fields: ['number', 'name', 'family', 'has_own_name', 'galaxy', 'inside_number', 'mass_suns', 'mass_low', 'mass_high', 'mass_is', 'distance_ly', 'distance_is', 'method'],
+    families: { centre: 'At the centre of a galaxy', star: 'Born from a star' },
+    notes: { mass_suns: 'The published value; for a range, its middle on a scale of tens.', mass_low: 'Lower end of the margin or range.', galaxy: 'For one at the centre of a galaxy: that galaxy.', inside_number: 'The galaxy that holds it, when Omniarch lists that galaxy.' },
+    rows: bhRows };
+  stats.black_holes = bhRows.length;
+  stats.black_holes_centre = bhRows.filter((r) => r[2] === 'centre').length;
+  stats.black_holes_star = bhRows.filter((r) => r[2] === 'star').length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles)]);
   return stats;
 }

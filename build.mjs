@@ -19,6 +19,7 @@ const BUILT = new Date().toISOString();
 // ---------- helpers ----------
 import { esc, tr, L, href, num, inline, date, classOf, data, layout, head, section, layerBadges, stateBadge, SECURITY } from './src/render.mjs';
 import { HAND, groupOf } from './src/galaxies.mjs';
+import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/blackholes.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
 const catalog = JSON.parse(await readFile(join(ROOT, 'content/catalog-stats.json'), 'utf8'));
@@ -39,6 +40,19 @@ const gal = (() => {
 })();
 // The Local Group and the five galaxies registered by hand link to the list.
 const GALAXY_LIST = new Set(['OMN-OBJ-00000002', ...Object.values(HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`)]);
+// Black holes with measured masses: the dated copy, and its families counted from it.
+const bhRaw = await readFile(join(ROOT, 'content/black-holes.json'), 'utf8');
+const bhSnap = JSON.parse(bhRaw);
+const bh = (() => {
+  const all = bhSnap.objects, mass = (o) => middle(o.mass, true), top = (o) => (o.mass.v != null ? o.mass.v : o.mass.hi);
+  const of = (f) => all.filter((o) => o.family === f);
+  return {
+    count: all.length, centre: of('centre').length, star: of('star').length,
+    heaviest: all.reduce((a, b) => (mass(b) > mass(a) ? b : a)), nearest: all.reduce((a, b) => (distLy(b.dist) < distLy(a.dist) ? b : a)),
+    gap: [Math.max(...of('star').map(top)), Math.min(...of('centre').map(mass))],
+  };
+})();
+const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
 
@@ -69,6 +83,7 @@ const counts = {
   stars: catalog.stars,
   neighbours: near.objects,
   galaxies: gal.count,
+  black_holes: bh.count,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -233,11 +248,13 @@ function atlas(l) {
 <p class="note">${es ? 'Un mapa que puedes girar. Cada objeto con su número, su página y sus fuentes.' : 'A map you can turn. Each object with its number, its page and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, '/atlas/neighbours/')}">${es ? 'Abrir el mapa' : 'Open the map'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Galaxias cercanas' : 'Nearby galaxies', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Galaxias a unos 11 millones de años luz o menos' : 'Galaxies within about 11 million light-years'}</p><p class="big">${big(gal.count, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Ligadas a la Vía Láctea' : 'Bound to the Milky Way'}</p><p class="big">${big(gal.mw, l)}</p></div></div>
 <p class="note">${es ? 'El Grupo Local y sus alrededores. Un mapa que puedes girar; cada galaxia con su número, su página y sus fuentes.' : 'The Local Group and its surroundings. A map you can turn; each galaxy with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, '/atlas/galaxies/')}">${es ? 'Abrir el mapa' : 'Open the map'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Agujeros negros con masa medida' : 'Black holes with measured masses', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'En el centro de galaxias' : 'At the centres of galaxies'}</p><p class="big">${big(bh.centre, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Nacidos de estrellas' : 'Born from stars'}</p><p class="big">${big(bh.star, l)}</p></div></div>
+<p class="note">${es ? 'De unos pocos Soles a miles de millones, en una sola escala. Cada uno con su número, su página y sus fuentes.' : 'From a few Suns to billions, on one scale. Each with its number, its page and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, BH_PATH)}">${es ? 'Ver la escala' : 'See the scale'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
-    + nextSection(d, l, { alt: false });
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
+    + nextSection(d, l);
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -251,6 +268,7 @@ ${parent ? `<dt>${es ? 'Dentro de' : 'Inside'}</dt><dd><a href="${href(l, `/atla
 ${ks.length ? `<dt>${es ? 'Contiene' : 'Holds'}</dt><dd>${ks.map((k) => `<a href="${href(l, `/atlas/${k.id}/`)}">${esc(tr(k.name, l))}</a>`).join(' · ')}</dd>` : ''}
 ${o.aliases && o.aliases.length ? `<dt>${es ? 'Otros nombres' : 'Other names'}</dt><dd>${o.aliases.map(esc).join(' · ')}</dd>` : ''}
 ${GALAXY_LIST.has(o.id) ? `<dt>${es ? 'Lista' : 'List'}</dt><dd><a href="${href(l, '/atlas/galaxies/')}">${es ? 'Galaxias cercanas' : 'Nearby galaxies'}</a></dd>` : ''}
+${BH_LIST.has(o.id) ? `<dt>${es ? 'Lista' : 'List'}</dt><dd><a href="${href(l, BH_PATH)}">${es ? 'Agujeros negros con masa medida' : 'Black holes with measured masses'}</a></dd>` : ''}
 <dt>${es ? 'Datos' : 'Data'}</dt><dd><a href="/api/v1/objects/${o.id}.json">JSON</a></dd>
 </dl>`;
     const pic = img ? figure(img, l, tr(o.name, l)) : `<p class="note">${esc(tr(o.noImage || L('No image yet.', 'Aún sin imagen.'), l))}</p>`;
@@ -434,6 +452,68 @@ function galaxiesPage(l) {
 </ol>`)
     + data('galaxies-i18n', i18n);
   page(l, '/atlas/galaxies/', { title: es ? 'Galaxias cercanas' : 'Nearby galaxies', desc: lead, body, scripts: ['/galaxies.js'], current: 'atlas' });
+}
+
+function blackHolesPage(l) {
+  const es = l === 'es';
+  const near = bh.nearest, heavy = bh.heaviest;
+  const lyOf = (o) => distLy(o.dist), round2 = (v) => new Intl.NumberFormat(es ? 'es-MX' : 'en-US', { maximumSignificantDigits: 2 }).format(v);
+  const words = (v, en, esu) => (v >= 1e9 ? `${round2(v / 1e9)} ${es ? `mil millones de ${esu}` : `billion ${en}`}` : v >= 1e6 ? `${round2(v / 1e6)} ${es ? `millones de ${esu}` : `million ${en}`}` : `${round2(v)} ${es ? esu : en}`);
+  const lead = es
+    ? `Los agujeros negros cuya masa se ha medido: de unos pocos Soles a miles de millones. Cada uno con su número. El más cercano, ${near.name}, está a ${words(lyOf(near), 'light-years', 'años luz')}.`
+    : `The black holes whose mass has been measured: from a few Suns to billions. Each with its number. The nearest, ${near.name}, is ${words(lyOf(near), 'light-years', 'años luz')} away.`;
+  const heavyName = heavy.own ? heavy.name : es ? `Agujero negro de ${heavy.host}` : `Black hole in ${heavy.host}`;
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'Azul: nacidos de estrellas. Dorado: en el centro de galaxias.' : 'Blue: born from stars. Gold: at the centres of galaxies.',
+    hint: es ? 'Toca un punto para ver el agujero negro.' : 'Touch a dot to see the black hole.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    ly: es ? 'años luz' : 'light-years', suns: es ? 'Soles' : 'Suns', million: es ? 'millones' : 'million', billion: es ? 'mil millones' : 'billion',
+    bhOf: es ? 'Agujero negro de' : 'Black hole in', inside: es ? 'En' : 'In', mass: es ? 'Masa' : 'Mass',
+    names: Object.fromEntries(Object.values(BH_HAND).map((h) => [h.n, es ? h.es : h.name])),
+    families: es ? { centre: 'Centro de galaxia', star: 'Nacido de estrella' } : { centre: 'Galaxy centre', star: 'Born from a star' },
+    methods: Object.fromEntries(Object.entries(BH_METHODS).map(([k, v]) => [k, v[l][0]])),
+    is: es ? { 'at least': 'al menos', 'at most': 'como mucho', about: 'unos', range: '' } : { 'at least': 'at least', 'at most': 'at most', about: 'about', range: '' },
+    ticks: es ? ['1', '10', '100', '1 mil', '10 mil', '100 mil', '1 M', '10 M', '100 M', '1,000 M', '10,000 M', '100,000 M'] : ['1', '10', '100', '1K', '10K', '100K', '1M', '10M', '100M', '1B', '10B', '100B'],
+    axis: es ? 'Masa, en Soles' : 'Mass, in Suns',
+    cols: es ? { name: 'Agujero negro', family: 'Familia', mass: 'Masa (Soles)', dist: 'Distancia (años luz)', method: 'Medida por' } : { name: 'Black hole', family: 'Family', mass: 'Mass (Suns)', dist: 'Distance (light-years)', method: 'Measured by' },
+    label: es ? 'Escala de masas de los agujeros negros medidos. La misma información está en la lista de abajo.' : 'Mass scale of the measured black holes. The same information is in the list below.',
+  };
+  const chips = [['all', L('All', 'Todos')], ['centre', L('At galaxy centres', 'En el centro de galaxias')], ['star', L('Born from stars', 'Nacidos de estrellas')]];
+  const tile = (label, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const S = bhSnap.sources, link = (src, text) => `<a href="https://ui.adsabs.harvard.edu/abs/${encodeURIComponent(src.bib)}" rel="noopener">${esc(text)}</a>`;
+  const n = (x) => new Intl.NumberFormat(es ? 'es-MX' : 'en-US', { maximumSignificantDigits: 2 }).format(x);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Agujeros negros con masa medida' : 'Black holes with measured masses', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-blackholes><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Agujeros negros' : 'Black holes', big(bh.count, l))}${tile(es ? 'En el centro de galaxias' : 'At the centres of galaxies', big(bh.centre, l))}${tile(es ? 'Nacidos de estrellas' : 'Born from stars', big(bh.star, l))}${tile(es ? 'El más pesado, en Soles' : 'The heaviest, in Suns', words(middle(heavy.mass, true), '', '').replace(/ de $/, '').trim(), esc(heavyName))}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Escala' : 'Scale', es ? 'Todos, por su masa' : 'All of them, by mass', `<div class="plot scale"><svg data-scale role="img" aria-label="${esc(i18n.label)}"></svg>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Cada punto es un agujero negro. Hacia la derecha, cada marca vale diez veces la anterior (M: millones). Azul: nacidos de estrellas. Dorado: en el centro de galaxias. Un punto hueco es un límite: al menos o como mucho.' : 'Each dot is a black hole. To the right, each mark is ten times the one before (K: thousand, M: million, B: billion). Blue: born from stars. Gold: at the centres of galaxies. A hollow dot is a limit: at least or at most.'}</p>
+<p class="note">${es ? `Entre ${n(bh.gap[0])} y ${n(bh.gap[1])} Soles no hay ninguno en esta lista. Se conocen muy pocos de ese tamaño.` : `Between ${n(bh.gap[0])} and ${n(bh.gap[1])} Suns there is none on this list. Very few of that size are known.`}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'Del más pesado al más ligero' : 'From the heaviest to the lightest', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o número' : 'Name or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="blackholes"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Agujero negro' : 'Black hole'}.</strong> ${es ? 'Masa tan apretada que nada sale de ella, ni la luz. No se ve: se mide por lo que hace a su alrededor.' : 'Mass packed so tight that nothing gets out, not even light. It cannot be seen: it is measured by what it does around it.'}</li>
+<li><strong>${es ? 'Nacido de una estrella' : 'Born from a star'}.</strong> ${es ? 'Lo que queda cuando una estrella muy grande se apaga: de unos pocos a unas decenas de Soles.' : 'What is left when a very large star dies: from a few to a few tens of Suns.'}</li>
+<li><strong>${es ? 'En el centro de una galaxia' : 'At the centre of a galaxy'}.</strong> ${es ? 'De miles a miles de millones de Soles. La Vía Láctea tiene uno.' : 'From thousands to billions of Suns. The Milky Way has one.'} <a href="${href(l, '/atlas/OMN-OBJ-00000008/')}">${es ? 'Sagitario A*' : 'Sagittarius A*'}</a></li>
+<li><strong>${es ? 'Estrella compañera' : 'Companion star'}.</strong> ${es ? 'Una estrella que gira junto con él. Por su órbita se sabe su masa. Muchas le ceden gas, que brilla en rayos X antes de caer.' : 'A star that orbits together with it. Its orbit gives the mass. Many lose gas to it, which shines in X-rays before it falls in.'}</li>
+<li><strong>${es ? 'Eco de luz' : 'Light echo'}.</strong> ${es ? 'La luz del centro tarda días en encender el gas cercano. Ese retraso da el tamaño de la órbita del gas, y con su velocidad, la masa.' : 'Light from the centre takes days to light up the gas near it. That delay gives the size of the gas\'s orbit, and with its speed, the mass.'}</li>
+<li><strong>${es ? 'Nubes de agua' : 'Water clouds'}.</strong> ${es ? 'Vapor de agua que brilla como un láser natural. Su velocidad se mide con mucha precisión.' : 'Water vapour that shines like a natural laser. Its speed can be measured very precisely.'}</li>
+<li><strong>${es ? 'Ancho de su borde' : 'Width of its edge'}.</strong> ${es ? 'El borde del que ni la luz regresa. Depende solo de la masa: unos 6 km por cada Sol si no gira.' : 'The edge from which not even light comes back. It depends only on the mass: about 6 km for each Sun, if it does not spin.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Dos fuentes.' : 'Two sources.'} ${es ? 'Centro de galaxias:' : 'Centres of galaxies:'} ${link(S.centres, 'van den Bosch (2016)')}, ${es ? 'tablas 2 y 3, distribuidas por' : 'tables 2 and 3, as distributed by'} <a href="${esc(S.centres.data)}" rel="noopener">VizieR</a>. ${es ? 'Nacidos de estrellas:' : 'Born from stars:'} ${link(S.stars, 'Marcel et al. (2026)')}, ${es ? 'tabla 1, leída del texto del estudio en' : 'Table 1, read from the paper\'s text on'} <a href="${esc(S.stars.arxiv)}" rel="noopener">arXiv</a>. ${es ? 'Copia tomada el' : 'Copy taken on'} ${date(bhSnap.retrieved, l)}: <a href="/api/v1/black-holes/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'Solo masas medidas. Quedan fuera' : 'Measured masses only. Left out:'} ${big(bhSnap.left_out.length, l)} ${es ? 'galaxias cuya fuente solo da un límite de cuánto podría pesar su agujero negro:' : 'galaxies for which the source gives only a limit on how heavy their black hole could be:'} ${bhSnap.left_out.map(([x]) => esc(x)).join(', ')}.</li>
+<li>${es ? 'Cinco, a mano, de su propio estudio: Sagitario A* (GRAVITY, 2022), que conserva su número; M87* (Event Horizon Telescope, 2019), cuya otra medición sigue en su página; y Gaia BH1, BH2 y BH3 (2023 y 2024), tres agujeros negros callados que la tabla de 2026 no incluye.' : 'Five, by hand, from their own papers: Sagittarius A* (GRAVITY, 2022), which keeps its number; M87* (Event Horizon Telescope, 2019), whose other measurement stays on its page; and Gaia BH1, BH2 and BH3 (2023 and 2024), three quiet black holes the 2026 table does not include.'}</li>
+<li>${es ? 'Cada valor cita el estudio de donde sale. Lo que no es una medición (como la masa de una estrella deducida de su tipo) no se publica; queda en una lista pública.' : 'Each value cites the study it comes from. What is not a measurement (such as a star\'s mass guessed from its type) is not published; it goes to a public list.'} <a href="/api/v1/worlds/review">${es ? 'Ver cuáles' : 'See which'}</a>.</li>
+<li>${es ? 'Si la recopilación mide una galaxia dos veces, se usa la medición más precisa; la otra aparece en su página.' : 'If the compilation measures a galaxy twice, the more precise measurement is used; the other appears on its page.'}</li>
+<li>${es ? 'Sagitario A* conserva su número. Los demás se numeraron del más cercano al más lejano.' : 'Sagittarius A* keeps its number. The rest were numbered from the nearest to the farthest.'}</li>
+<li>${es ? 'Cálculos de Omniarch: el ancho del borde (4GM/c², como si no girara), las masas escritas en números comunes a partir de las potencias de diez publicadas, y las distancias en años luz. Todo lo demás es tal como lo publica la fuente.' : 'Omniarch\'s calculations: the width of the edge (4GM/c², as if it did not spin), masses written as plain numbers from the published powers of ten, and distances in light-years. Everything else is as the source publishes it.'}</li>
+</ol>`)
+    + data('blackholes-i18n', i18n);
+  page(l, BH_PATH, { title: es ? 'Agujeros negros con masa medida' : 'Black holes with measured masses', desc: lead, body, scripts: ['/blackholes.js'], current: 'atlas' });
 }
 
 function namesPage(l) {
@@ -635,6 +715,8 @@ function apiPage(l) {
     ['/api/v1/search?q=proxima', L('Search everything: objects by any name or number, documents, institutions, top-level names. Add &lang=es for Spanish.', 'Buscar todo: objetos por cualquier nombre o número, documentos, instituciones, terminaciones. Agrega &lang=es para español.')],
     ['/api/v1/galaxies/index.json', L('Nearby galaxies: every galaxy, its family, distance, brightness, size, speed and position in three dimensions, one file.', 'Galaxias cercanas: cada galaxia, su familia, distancia, brillo, tamaño, velocidad y posición en tres dimensiones, un archivo.')],
     ['/api/v1/galaxies/source.json', L('Nearby galaxies: the copy of the source table, as taken.', 'Galaxias cercanas: la copia de la tabla fuente, tal como se tomó.')],
+    ['/api/v1/black-holes/index.json', L('Black holes with measured masses: every one, its family, mass with its margin, distance and how the mass was measured, one file.', 'Agujeros negros con masa medida: cada uno, su familia, su masa con su margen, su distancia y cómo se midió la masa, un archivo.')],
+    ['/api/v1/black-holes/source.json', L('Black holes: the copy of the two source tables, as taken.', 'Agujeros negros: la copia de las dos tablas fuente, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -659,7 +741,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); galaxiesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -699,6 +781,7 @@ put('api/v1/institutions.json', json({ ...meta, institutions: institutions.map(i
 put('api/v1/registry.json', json({ ...meta, registry: regJson }));
 put('api/v1/neighbours/source.json', nearbyRaw);
 put('api/v1/galaxies/source.json', galaxyRaw);
+put('api/v1/black-holes/source.json', bhRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

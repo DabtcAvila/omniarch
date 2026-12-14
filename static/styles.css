@@ -380,3 +380,24 @@ td.est { color: var(--dim); }
   table.galaxies th:last-child, table.galaxies td:last-child { padding-right: 0; }
   table.galaxies td .sub.mono { white-space: normal; }
 }
+
+/* Black holes: a scale of mass drawn as dots, and the same table rules as the galaxies */
+.plot.scale svg { display: block; width: 100%; cursor: pointer; touch-action: manipulation; font: 400 10px/1 var(--mono); }
+.plot.scale text { fill: var(--dim); }
+.plot.scale text.cap { fill: var(--titanium); letter-spacing: .08em; text-transform: uppercase; font-size: 9px; }
+.plot.scale text.name { fill: var(--moon); }
+.plot.scale text.name.on { fill: var(--gold); }
+.plot.scale .ax { stroke: var(--line-2); }
+.plot.scale .grid { stroke: rgba(236, 238, 241, .06); }
+.plot.scale .lead { stroke: rgba(236, 238, 241, .28); }
+.plot.scale .range { stroke: var(--moon); stroke-width: 1.4; opacity: .7; }
+.plot.scale .ring { fill: none; stroke: var(--moon); stroke-width: 1.2; }
+@media (max-width: 1023px) { table.blackholes th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.blackholes th:nth-child(2), table.blackholes td:nth-child(2), table.blackholes th:nth-child(5), table.blackholes td:nth-child(5) { display: none; }
+  table.blackholes th:first-child, table.blackholes td:first-child { width: 99%; }
+  table.blackholes th { letter-spacing: .08em; }
+  table.blackholes th, table.blackholes td { padding-right: .7rem; }
+  table.blackholes th:last-child, table.blackholes td:last-child { padding-right: 0; }
+  table.blackholes td .sub.mono { white-space: normal; }
+}

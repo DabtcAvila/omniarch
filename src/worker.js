@@ -1,14 +1,16 @@
 // OMNIARCH — the part of the site that runs code.
 // Plain pages and the base JSON are files. This Worker adds three things:
 //   1. two relays to public science feeds (so the browser never talks to third parties),
-//   2. the catalogue of other worlds, the nearby stars and the nearby galaxies: pages and data made from the database,
+//   2. the catalogue of other worlds, the nearby stars, the nearby galaxies and the black holes with measured masses:
+//      pages and data made from the database,
 //   3. Earth's name system: every top-level Internet name,
 //   4. one search for everything,
 //   5. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
-import { planetPage, starPage, objectJson, galaxyPage, galaxyJson } from './pages.mjs';
-import { loadGalaxies, GALAXY_SNAPSHOT, groupOf } from './galaxies.mjs';
+import { planetPage, starPage, objectJson, galaxyPage, galaxyJson, blackHolePage, blackHoleJson } from './pages.mjs';
+import { loadGalaxies, GALAXY_SNAPSHOT, groupOf, HAND } from './galaxies.mjs';
+import { loadBlackHoles, BH_SNAPSHOT } from './blackholes.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
 import { search } from './search.mjs';
@@ -38,6 +40,7 @@ export default {
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/galaxies/sync') return admin(request, env, async () => loadGalaxies(env.DB, await snapshot(env, GALAXY_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
+    if (path === '/api/v1/black-holes/sync') return admin(request, env, async () => loadBlackHoles(env.DB, await snapshot(env, BH_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
 
     if (path === '/api/v1/search') return find(request, env, url, ctx);
 
@@ -67,6 +70,7 @@ export default {
       await sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e));
       await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
       await snapshot(env, GALAXY_SNAPSHOT).then((s) => loadGalaxies(env.DB, s)).then((r) => console.log('galaxies', JSON.stringify(r)), (e) => console.error('galaxies failed', e));
+      await snapshot(env, BH_SNAPSHOT).then((s) => loadBlackHoles(env.DB, s)).then((r) => console.log('black holes', JSON.stringify(r)), (e) => console.error('black holes failed', e));
       await syncNames(env.DB).then((r) => console.log('names', JSON.stringify(r)), (e) => console.error('names failed', e));
     })());
   },
@@ -115,10 +119,26 @@ async function galaxy(db, o, lang, asJson) {
   return page(galaxyPage(lang, o, g, ctx, history));
 }
 
+// A black hole: its record in the list, and the galaxy that holds it.
+async function blackHole(db, o, lang, asJson) {
+  const [r, history] = await Promise.all([db.prepare('SELECT data FROM black_holes WHERE n = ?').bind(o.n).first(), historyOf(db, o.n)]);
+  const b = r ? JSON.parse(r.data) : null;
+  let inside = null;
+  if (b && b.inside) {
+    const g = await db.prepare("SELECT json_extract(data, '$.name') AS name FROM galaxies WHERE n = ?").bind(b.inside).first();
+    inside = { n: b.inside, name: g ? g.name : Object.values(HAND).find((h) => h.n === b.inside)?.name || null };
+    if (!inside.name) inside = null;
+  }
+  const ctx = { inside };
+  if (asJson) return json(blackHoleJson(o, b, ctx, history), 200, 'public, max-age=300, s-maxage=3600');
+  return page(blackHolePage(lang, o, b, ctx, history));
+}
+
 async function object(db, n, lang, asJson) {
   const o = await get(db, n);
   if (!o) return null;
   if (o.kind === 'galaxy') return galaxy(db, o, lang, asJson);
+  if (o.kind === 'blackhole') return blackHole(db, o, lang, asJson);
   const rec = JSON.parse(o.data);
   const [history, related, near] = await Promise.all([historyOf(db, n), o.kind === 'planet' ? starOf(db, o) : planetsOf(db, n), o.kind === 'star' ? nearOf(db, n) : null]);
   if (asJson) return json(objectJson(o, rec, related, history, near), 200, 'public, max-age=300, s-maxage=3600');
@@ -151,6 +171,7 @@ function catalogue(path) {
   if (path === '/api/v1/worlds/stats') return blob('stats', 600);
   if (path === '/api/v1/neighbours/index.json') return blob('neighbours', 3600);
   if (path === '/api/v1/galaxies/index.json') return blob('galaxies', 3600);
+  if (path === '/api/v1/black-holes/index.json') return blob('black-holes', 3600);
   if (path === '/api/v1/names/index.json') return blob('names', 3600);
   if (path === '/api/v1/names/summary') return blob('names-summary', 600);
   if (path === '/api/v1/names/changes') return async (db) => {
@@ -196,7 +217,7 @@ async function find(request, env, url, ctx) {
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
-const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
 
 // Manual update, for the administrator. Needs the secret token.
 async function admin(request, env, run, origin) {
