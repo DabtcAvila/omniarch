@@ -38,7 +38,41 @@ export const FIELDS = {
   stars: L('Stars in the system', 'Estrellas en el sistema'),
   status: L('Listing', 'Listado'),
   source: L('Sources', 'Fuentes'),
+  neighbour: L('Nearby stars', 'Estrellas vecinas'),
 };
+
+// Nearby stars: the one source.
+export const NEAR_SOURCE = { name: 'The 10 parsec sample in the Gaia era (Reylé et al. 2021)', url: 'https://ui.adsabs.harvard.edu/abs/2021A%26A...650A.201R', table: 'https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J%2FA%2BA%2F650%2FA201' };
+// Kinds as the source names them.
+export const NEAR_KINDS = {
+  '*': { name: L('Star', 'Estrella') },
+  LM: { name: L('Low-mass star', 'Estrella de poca masa'), note: L('Small, cool and faint. The most common kind.', 'Pequeña, fría y tenue. El tipo más común.') },
+  BD: { name: L('Brown dwarf', 'Enana marrón'), note: L('Too small to shine like a star.', 'Demasiado pequeña para brillar como una estrella.') },
+  WD: { name: L('White dwarf', 'Enana blanca'), note: L('What is left of a star that burned out.', 'Lo que queda de una estrella que se apagó.') },
+};
+export const nearKind = (type, l) => {
+  const k = NEAR_KINDS[type.replace('?', '')];
+  return k ? k.name[l] + (type.endsWith('?') ? (l === 'es' ? ' (tipo en duda)' : ' (kind in doubt)') : '') : type;
+};
+// Spectral class → what it looks like. The letter is the published one.
+const COLOURS = {
+  O: L('blue, extremely hot', 'azul, extremadamente caliente'), B: L('blue-white, very hot', 'blanco azulado, muy caliente'),
+  A: L('white, hot', 'blanca, caliente'), F: L('yellow-white', 'blanco amarillento'), G: L('yellow, like the Sun', 'amarilla, como el Sol'),
+  K: L('orange', 'naranja'), M: L('red, cool', 'roja, fría'), L: L('dark red, very cool', 'rojo oscuro, muy fría'),
+  T: L('almost dark, very cool', 'casi oscura, muy fría'), Y: L('dark, the coolest kind known', 'oscura, el tipo más frío conocido'),
+  D: L('white dwarf', 'enana blanca'),
+};
+export const classLetter = (sp) => (/[OBAFGKMLTYD]/.exec((sp || '').replace(/^sd/, '')) || [''])[0];
+export const colourOf = (sp, l) => (COLOURS[classLetter(sp)] ? COLOURS[classLetter(sp)][l] : '');
+
+// A reference code (bibcode) → a short readable citation and its address.
+const KNOWN_REFS = { '2020yCat.1350....0G': 'Gaia EDR3 (2020)', '2018yCat.1345....0G': 'Gaia DR2 (2018)', '2022yCat.1355....0G': 'Gaia DR3 (2022)', '2007A&A...474..653V': 'Hipparcos, van Leeuwen (2007)' };
+export const citation = (bib) => {
+  if (KNOWN_REFS[bib]) return KNOWN_REFS[bib];
+  const journal = bib.slice(4, 9).replace(/\./g, ''), volume = bib.slice(9, 13).replace(/\./g, '');
+  return `${journal}${volume ? ' ' + volume : ''} (${bib.slice(0, 4)})`;
+};
+export const refUrl = (bib) => `https://ui.adsabs.harvard.edu/abs/${encodeURIComponent(bib)}`;
 
 // Explorer presets, stated in full so nobody has to guess what they mean.
 export const LIKE_EARTH = { size: [0.8, 1.25], light: [0.5, 1.5] };

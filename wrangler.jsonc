@@ -13,6 +13,8 @@
     "run_worker_first": [
       "/api/v1/live/*",
       "/api/v1/worlds/*",
+      "/api/v1/neighbours/index.json",
+      "/api/v1/neighbours/sync",
       "/api/v1/objects/OMN-OBJ-*",
       "/atlas/OMN-OBJ-*",
       "/es/atlas/OMN-OBJ-*",

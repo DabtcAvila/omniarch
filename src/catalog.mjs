@@ -14,6 +14,8 @@ export const FIRST_NUMBER = 1001; // 1–1000 are kept for objects registered by
 export const CURATED = { 11: { source: 'Proxima Cen', name: 'Proxima Centauri', dist_pc: 1.30197 } };
 const CURATED_BY_SOURCE = Object.fromEntries(Object.entries(CURATED).map(([n, c]) => [c.source, Number(n)]));
 export const PC_LY = 3.2615638;
+// The same star goes by different names in different sources. Compared without spaces, dots or capitals.
+export const aliasKey = (s) => String(s).toLowerCase().replace(/[\s.]+/g, '');
 
 // key: [source column, lowest believable value, highest believable value]
 const PLANET = {
@@ -30,7 +32,7 @@ const STAR = {
   mass: ['st_mass', 0.001, 300], // Sun = 1
   dist: ['sy_dist', 1, 30000], // parsecs
 };
-const FIXED = ['pl_name', 'hostname', 'pl_letter', 'discoverymethod', 'disc_year', 'disc_pubdate', 'disc_facility', 'disc_refname', 'pl_controv_flag', 'cb_flag', 'ra', 'dec', 'sy_snum', 'hd_name', 'hip_name', 'tic_id', 'gaia_dr3_id', 'pl_bmassprov'];
+const FIXED = ['pl_name', 'hostname', 'pl_letter', 'discoverymethod', 'disc_year', 'disc_pubdate', 'disc_facility', 'disc_refname', 'pl_controv_flag', 'cb_flag', 'ra', 'dec', 'sy_snum', 'hd_name', 'hip_name', 'tic_id', 'gaia_dr3_id', 'pl_bmassprov', 'sy_plx', 'sy_plxerr1'];
 const cols = (set) => Object.values(set).flatMap(([c]) => [c, c + 'err1', c + 'err2', ...(c === 'sy_dist' ? [] : [c + 'lim']), c + '_reflink']);
 const COLUMNS = [...FIXED, ...cols(PLANET), ...cols(STAR)].join(',');
 // The download is split so no single answer is too large.
@@ -104,6 +106,13 @@ function starOf(raw, held) {
   const { refs, value } = reader(raw, name, held);
   const v = {};
   for (const [key, def] of Object.entries(STAR)) { const x = value(key, def); if (x) v[key] = x; }
+  // The source gives a distance and, apart, the parallax it should come from (distance = 1000 / parallax).
+  // When the parallax is precise and the two disagree by more than a fifth, the distance is not published.
+  const plx = raw.sy_plx, plxErr = raw.sy_plxerr1;
+  if (v.dist && plx > 0 && plxErr > 0 && plx / plxErr > 20 && Math.abs(v.dist.v - 1000 / plx) / (1000 / plx) > 0.2) {
+    held.push([name, 'dist', 'contradicts the parallax in the same source', String(v.dist.v)]);
+    delete v.dist;
+  }
   const rec = { name, v, refs };
   if (raw.sy_snum > 1) rec.stars = raw.sy_snum;
   const ids = [raw.hd_name, raw.hip_name, raw.tic_id, raw.gaia_dr3_id].filter(Boolean).map((s) => s.trim());
@@ -111,7 +120,7 @@ function starOf(raw, held) {
   return { rec, ra: raw.ra ?? null, dec: raw.dec ?? null, letter: raw.pl_letter || 'z' };
 }
 
-async function fingerprint(rec) {
+export async function fingerprint(rec) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rec)));
   return [...new Uint8Array(buf).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -144,14 +153,14 @@ const columns = (kind, r) => (kind === 'planet'
   : { disc_pubdate: null, disc_year: null, method: null, radius: null, radius_calc: 0, mass: null, mass_calc: 0, period: null, light: null, light_calc: 0, temp: null, disputed: 0, dist_pc: r.rec.v.dist?.v ?? null });
 
 const near = (a, b) => a.ra != null && b.ra != null && Math.abs(a.ra - b.ra) < 0.02 && Math.abs(a.dec - b.dec) < 0.02;
-const pieces = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+export const pieces = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
 const INSERT = `INSERT INTO objects (n, kind, name, host_n, registered, updated, version, status, fp, ra, dec, dist_pc, disc_pubdate, disc_year, method, radius, radius_calc, mass, mass_calc, period, light, light_calc, temp, disputed, data)
 SELECT json_extract(value,'$.n'), json_extract(value,'$.kind'), json_extract(value,'$.name'), json_extract(value,'$.host_n'), json_extract(value,'$.day'), json_extract(value,'$.day'), 1, 'listed', json_extract(value,'$.fp'), json_extract(value,'$.ra'), json_extract(value,'$.dec'), json_extract(value,'$.dist_pc'), json_extract(value,'$.disc_pubdate'), json_extract(value,'$.disc_year'), json_extract(value,'$.method'), json_extract(value,'$.radius'), json_extract(value,'$.radius_calc'), json_extract(value,'$.mass'), json_extract(value,'$.mass_calc'), json_extract(value,'$.period'), json_extract(value,'$.light'), json_extract(value,'$.light_calc'), json_extract(value,'$.temp'), json_extract(value,'$.disputed'), json_extract(value,'$.data') FROM json_each(?1)`;
-const UPDATE = `UPDATE objects SET name = json_extract(j.value,'$.name'), host_n = json_extract(j.value,'$.host_n'), updated = json_extract(j.value,'$.day'), version = json_extract(j.value,'$.version'), status = 'listed', fp = json_extract(j.value,'$.fp'), ra = json_extract(j.value,'$.ra'), dec = json_extract(j.value,'$.dec'), dist_pc = json_extract(j.value,'$.dist_pc'), disc_pubdate = json_extract(j.value,'$.disc_pubdate'), disc_year = json_extract(j.value,'$.disc_year'), method = json_extract(j.value,'$.method'), radius = json_extract(j.value,'$.radius'), radius_calc = json_extract(j.value,'$.radius_calc'), mass = json_extract(j.value,'$.mass'), mass_calc = json_extract(j.value,'$.mass_calc'), period = json_extract(j.value,'$.period'), light = json_extract(j.value,'$.light'), light_calc = json_extract(j.value,'$.light_calc'), temp = json_extract(j.value,'$.temp'), disputed = json_extract(j.value,'$.disputed'), data = json_extract(j.value,'$.data')
+const UPDATE = `UPDATE objects SET name = json_extract(j.value,'$.name'), host_n = json_extract(j.value,'$.host_n'), updated = json_extract(j.value,'$.day'), version = json_extract(j.value,'$.version'), status = 'listed', origin = 'exo', fp = json_extract(j.value,'$.fp'), ra = json_extract(j.value,'$.ra'), dec = json_extract(j.value,'$.dec'), dist_pc = json_extract(j.value,'$.dist_pc'), disc_pubdate = json_extract(j.value,'$.disc_pubdate'), disc_year = json_extract(j.value,'$.disc_year'), method = json_extract(j.value,'$.method'), radius = json_extract(j.value,'$.radius'), radius_calc = json_extract(j.value,'$.radius_calc'), mass = json_extract(j.value,'$.mass'), mass_calc = json_extract(j.value,'$.mass_calc'), period = json_extract(j.value,'$.period'), light = json_extract(j.value,'$.light'), light_calc = json_extract(j.value,'$.light_calc'), temp = json_extract(j.value,'$.temp'), disputed = json_extract(j.value,'$.disputed'), data = json_extract(j.value,'$.data')
 FROM json_each(?1) AS j WHERE objects.n = json_extract(j.value,'$.n')`;
 const HISTORY = `INSERT INTO history (n, version, date, change) SELECT json_extract(value,'$.n'), json_extract(value,'$.version'), json_extract(value,'$.day'), json_extract(value,'$.change') FROM json_each(?1)`;
-const REVIEW = `INSERT OR IGNORE INTO review (date, name, field, reason, value) SELECT ?2, json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), json_extract(value,'$[3]') FROM json_each(?1)`;
+export const REVIEW = `INSERT OR IGNORE INTO review (date, name, field, reason, value) SELECT ?2, json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), json_extract(value,'$[3]') FROM json_each(?1)`;
 
 export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
   const day = now.toISOString().slice(0, 10);
@@ -179,9 +188,19 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
     if (rows !== Number(expected)) throw new Error(`source gave ${rows} rows but counts ${expected}`);
 
     // 2. What we already have.
-    const have = (await db.prepare('SELECT n, kind, name, fp, status, version, host_n, ra, dec, period FROM objects').all()).results;
-    const haveP = new Map(), haveS = new Map();
-    for (const h of have) (h.kind === 'planet' ? haveP : haveS).set(h.name, h);
+    const have = (await db.prepare('SELECT n, kind, name, fp, status, version, host_n, ra, dec, period, origin FROM objects').all()).results;
+    const haveP = new Map(), haveS = new Map(), byN = new Map();
+    for (const h of have) { (h.kind === 'planet' ? haveP : haveS).set(h.name, h); byN.set(h.n, h); }
+    // Nearby stars are also objects. NASA does not list the ones without planets: they are not "gone".
+    // If NASA starts listing one (a planet was found), it keeps its number.
+    const nearby = (await db.prepare('SELECT n, data FROM neighbours').all()).results;
+    const isNearby = new Set(nearby.map((r) => r.n)), nearOnly = new Map();
+    for (const r of nearby) {
+      const h = byN.get(r.n);
+      if (!h || h.origin !== 'near') continue;
+      const d = JSON.parse(r.data);
+      for (const a of [d.key, d.name, ...(d.also || [])]) if (!nearOnly.has(aliasKey(a))) nearOnly.set(aliasKey(a), h);
+    }
     const listed = have.filter((h) => h.kind === 'planet' && h.status === 'listed').length;
     if (listed && planets.size < listed * 0.9) throw new Error(`source lists ${planets.size} planets, we hold ${listed}: refusing to act on a partial answer`);
 
@@ -189,7 +208,8 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
     let next = have.reduce((max, h) => Math.max(max, h.n), FIRST_NUMBER - 1) + 1;
     const fresh = [], changed = [], renamed = [];
     const orphanP = have.filter((h) => h.kind === 'planet' && !planets.has(h.name));
-    const orphanS = have.filter((h) => h.kind === 'star' && !stars.has(h.name));
+    const orphanS = have.filter((h) => h.kind === 'star' && h.origin !== 'near' && !stars.has(h.name));
+    const adopted = new Set();
     const starNumber = new Map();
     const entry = async (kind, r, n, host_n, extra) => ({ n, kind, name: r.rec.name, host_n, day, fp: await fingerprint(r.rec), ra: r.ra, dec: r.dec, ...columns(kind, r), data: r.rec, ...extra });
 
@@ -200,6 +220,13 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
       if (hostN == null) {
         const s = stars.get(hostName);
         let old = haveS.get(hostName);
+        if (!old) { // a nearby star we already hold, under another of its names? Exact name and Gaia number first.
+          const ids = s.rec.ids || [];
+          for (const a of [s.rec.name, ...ids.filter((x) => x.startsWith('Gaia')), ...ids.filter((x) => !x.startsWith('Gaia'))]) {
+            const h = nearOnly.get(aliasKey(a));
+            if (h && !adopted.has(h.n) && !stars.has(h.name)) { old = h; adopted.add(h.n); renamed.push(h.n); break; }
+          }
+        }
         if (!old) { // same star under a new name?
           const i = orphanS.findIndex((o) => near(o, s));
           if (i >= 0) { old = orphanS.splice(i, 1)[0]; renamed.push(old.n); }
@@ -224,7 +251,7 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
         if (e.fp !== old.fp || old.status !== 'listed' || old.host_n !== hostN || old.name !== p.rec.name) changed.push({ e, old });
       } else fresh.push(await entry('planet', p, next++, hostN));
     }
-    const gone = [...orphanP, ...orphanS].filter((o) => o.status === 'listed');
+    const gone = [...orphanP, ...orphanS].filter((o) => o.status === 'listed' && !isNearby.has(o.n));
 
     // 4. Write. History first needs the old records of what changed.
     const before = new Map();
@@ -263,21 +290,36 @@ export async function rebuild(db, now = new Date()) {
     FROM objects p LEFT JOIN objects s ON s.n = p.host_n WHERE p.kind = 'planet' AND p.status = 'listed' ORDER BY p.n`).all();
   const methods = [];
   const round = (v, d) => (v == null ? null : Number(v.toPrecision(d)));
+  // Nearby stars: one file for the map and the list. Rebuilt here because it counts each star's planets.
+  const near = await db.prepare(`SELECT nb.n, nb.sys, nb.dist_ly, nb.data, o.name,
+    (SELECT count(*) FROM objects p WHERE p.host_n = nb.n AND p.kind = 'planet' AND p.status = 'listed') AS planets
+    FROM neighbours nb LEFT JOIN objects o ON o.n = nb.n ORDER BY nb.dist_ly, nb.n`).all();
+  const nearLy = new Map(near.results.map((x) => [x.n, x.dist_ly]));
   const rows = r.results.map((p) => {
     let m = methods.indexOf(p.method);
     if (m < 0) m = methods.push(p.method) - 1;
     const cur = CURATED[p.host_n];
     const dist = cur ? cur.dist_pc : p.dist_pc;
-    return [p.n, p.name, p.host_n, cur ? cur.name : p.host, dist == null ? null : round(dist * PC_LY, 4), round(p.radius, 4), p.radius_calc, round(p.mass, 4), p.mass_calc, round(p.period, 5), round(p.light, 4), p.light_calc, p.temp == null ? null : Math.round(p.temp - 273.15), p.disc_pubdate, m, p.disputed];
+    return [p.n, p.name, p.host_n, cur ? cur.name : p.host, dist != null ? round(dist * PC_LY, 4) : nearLy.has(p.host_n) ? round(nearLy.get(p.host_n), 4) : null, round(p.radius, 4), p.radius_calc, round(p.mass, 4), p.mass_calc, round(p.period, 5), round(p.light, 4), p.light_calc, p.temp == null ? null : Math.round(p.temp - 273.15), p.disc_pubdate, m, p.disputed];
   });
-  const counts = await db.prepare(`SELECT (SELECT count(*) FROM objects WHERE kind='planet' AND status='listed') AS planets, (SELECT count(*) FROM objects WHERE kind='star' AND status='listed') AS stars,
+  const counts = await db.prepare(`SELECT (SELECT count(*) FROM objects WHERE kind='planet' AND status='listed') AS planets, (SELECT count(DISTINCT host_n) FROM objects WHERE kind='planet' AND status='listed') AS stars,
     (SELECT count(*) FROM objects WHERE status='unlisted') AS unlisted, (SELECT count(*) FROM review) AS held, (SELECT max(n) FROM objects) AS last_number, (SELECT max(date) FROM history) AS last_change`).first();
   const stamp = now.toISOString();
-  const index = { source: SOURCE, checked: stamp, fields: ['number', 'name', 'star_number', 'star', 'distance_ly', 'size_earth', 'size_is_estimate', 'mass_earth', 'mass_is_estimate', 'year_days', 'light_earth', 'light_is_estimate', 'temperature_c', 'found', 'method', 'disputed'], methods, rows };
-  const stats = { ...counts, stars: counts.stars + Object.keys(CURATED).length, checked: stamp, source: SOURCE };
-  await db.batch([
-    db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind('index', JSON.stringify(index), stamp),
-    db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind('stats', JSON.stringify(stats), stamp),
-  ]);
+  const index = { source: SOURCE, checked: stamp, distance_note: 'From NASA. Where NASA gives none, or its value was held back, from the list of nearby stars.', fields: ['number', 'name', 'star_number', 'star', 'distance_ly', 'size_earth', 'size_is_estimate', 'mass_earth', 'mass_is_estimate', 'year_days', 'light_earth', 'light_is_estimate', 'temperature_c', 'found', 'method', 'disputed'], methods, rows };
+  const info = await db.prepare("SELECT body FROM blobs WHERE key = 'neighbours-info'").first();
+  const kinds = [], order = new Map();
+  const nearRows = near.results.map((r) => {
+    const d = JSON.parse(r.data);
+    let k = kinds.indexOf(d.type);
+    if (k < 0) k = kinds.push(d.type) - 1;
+    if (!order.has(r.sys)) order.set(r.sys, order.size + 1); // systems numbered by distance
+    const name = CURATED[r.n] ? CURATED[r.n].name : r.name || d.name;
+    const other = [d.name, d.key].find((x) => x !== name) || null;
+    return [r.n, name, other, order.get(r.sys), d.system, k, d.sp ? d.sp.v : null, round(r.dist_ly, 4), d.pos[0], d.pos[1], d.pos[2], r.planets, d.proper ? 1 : 0];
+  });
+  const neighbours = { ...(info ? JSON.parse(info.body) : {}), built: stamp, fields: ['number', 'name', 'other_name', 'system_rank', 'system', 'kind', 'spectral_class', 'distance_ly', 'x_ly', 'y_ly', 'z_ly', 'planets', 'has_proper_name'], frame: 'x: toward the centre of the galaxy. y: the way the Sun travels around it. z: up from the plane of the galaxy. The Sun is at 0, 0, 0.', kinds, rows: nearRows };
+  const stats = { ...counts, checked: stamp, source: SOURCE, neighbours: nearRows.length, systems: order.size, neighbours_with_planets: nearRows.filter((r) => r[11] > 0).length };
+  const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours)]);
   return stats;
 }

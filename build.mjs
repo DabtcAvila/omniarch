@@ -9,7 +9,7 @@ import { site, layers, states, divisions, stages } from './content/site.mjs';
 import { documents, simulations, docTypes, categories, protocolStates, plannedProtocols } from './content/documents.mjs';
 import { objects, sources } from './content/objects.mjs';
 import { earth, institutions, records } from './content/earth.mjs';
-import { METHODS, LIKE_EARTH } from './src/words.mjs';
+import { METHODS, LIKE_EARTH, NEAR_KINDS, NEAR_SOURCE } from './src/words.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'dist');
@@ -22,6 +22,10 @@ const json = (x) => JSON.stringify(x, null, 2);
 
 const catalog = JSON.parse(await readFile(join(ROOT, 'content/catalog-stats.json'), 'utf8'));
 const big = (n, l) => new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(n);
+// Nearby stars: the dated copy of the source table. Totals come from the live service once it has loaded the copy.
+const nearbyRaw = await readFile(join(ROOT, 'content/neighbours.json'), 'utf8');
+const nearby = JSON.parse(nearbyRaw);
+const near = { objects: catalog.neighbours || nearby.objects.length, systems: catalog.systems || new Set(nearby.objects.map((o) => o.sys)).size, planets: catalog.neighbours_with_planets ?? null };
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
 
@@ -50,6 +54,7 @@ const counts = {
   ids: registry.length + catalog.last_number - 1000,
   planets: catalog.planets,
   stars: catalog.stars,
+  neighbours: near.objects,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
 const div = (slug) => divisions.find((d) => d.slug === slug);
@@ -204,10 +209,12 @@ function atlas(l) {
   const body = divHead(d, l, ['OBSERVED'])
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Otros mundos' : 'Other worlds', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Planetas fuera del Sistema Solar' : 'Planets outside the Solar System'}</p><p class="big" data-stat="planets">${big(catalog.planets, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Estrellas con planetas' : 'Stars with planets'}</p><p class="big" data-stat="stars">${big(catalog.stars, l)}</p></div></div>
 <p class="note">${es ? 'Cada uno tiene su número, su página y sus fuentes. Se revisa contra NASA todos los días.' : 'Each has its number, its page and its sources. Checked against NASA every day.'}</p>`, { aside: `<a class="btn solid" href="${href(l, '/atlas/worlds/')}">${es ? 'Explorar otros mundos' : 'Explore other worlds'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Estrellas vecinas' : 'Nearby stars', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Estrellas y enanas a unos 33 años luz del Sol' : 'Stars and dwarfs within about 33 light-years of the Sun'}</p><p class="big" data-stat="neighbours">${big(near.objects, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Sistemas' : 'Systems'}</p><p class="big" data-stat="systems">${big(near.systems, l)}</p></div></div>
+<p class="note">${es ? 'Un mapa que puedes girar. Cada objeto con su número, su página y sus fuentes.' : 'A map you can turn. Each object with its number, its page and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, '/atlas/neighbours/')}">${es ? 'Abrir el mapa' : 'Open the map'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
     + nextSection(d, l);
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
@@ -230,6 +237,47 @@ ${o.aliases && o.aliases.length ? `<dt>${es ? 'Otros nombres' : 'Other names'}</
       + (o.catalogStar ? section(l, es ? 'Planetas' : 'Planets', es ? 'Sus planetas conocidos' : 'Its known planets', `<ul class="rows" data-planets-of="${Number(o.id.slice(-8))}"><li><span class="muted">…</span></li></ul><p class="src">${es ? 'Fuente' : 'Source'}: <a href="https://exoplanetarchive.ipac.caltech.edu/" rel="noopener">NASA Exoplanet Archive</a></p>`) : '');
     page(l, `/atlas/${o.id}/`, { title: `${tr(o.name, l)} · ${o.id}`, desc: tr(o.line, l), body: body2, current: 'atlas' });
   }
+}
+
+function neighbours(l) {
+  const es = l === 'es';
+  const lead = es ? 'Todo lo conocido a unos 33 años luz del Sol. Cada objeto con su número.' : 'Everything known within about 33 light-years of the Sun. Each object with its number.';
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'El Sol está en el centro' : 'The Sun is at the centre',
+    hint: es ? 'Toca un punto para ver el objeto.' : 'Touch a dot to see the object.', none: es ? 'Nada coincide.' : 'Nothing matches.', doubt: es ? 'tipo en duda' : 'kind in doubt',
+    sun: es ? 'Sol' : 'Sun', ly: es ? 'a.l.' : 'ly', lyLong: es ? 'años luz' : 'light-years', centre: es ? 'al centro de la galaxia' : 'to the centre of the galaxy', centreShort: es ? 'centro galáctico' : 'galactic centre',
+    turn: es ? 'Girar' : 'Turn', pause: es ? 'Detener' : 'Stop',
+    kinds: Object.fromEntries(Object.entries(NEAR_KINDS).map(([k, v]) => [k, v.name[l]])),
+    cols: es ? { name: 'Objeto', kind: 'Tipo', dist: 'Distancia (años luz)', system: 'Sistema', planets: 'Planetas' } : { name: 'Object', kind: 'Kind', dist: 'Distance (light-years)', system: 'System', planets: 'Planets' },
+  };
+  const chips = [['all', L('All', 'Todos')], ['stars', L('Stars', 'Estrellas')], ['brown', L('Brown dwarfs', 'Enanas marrones')], ['white', L('White dwarfs', 'Enanas blancas')], ['planets', L('With planets', 'Con planetas')]];
+  const tile = (label, stat, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big"${stat ? ` data-stat="${stat}"` : ''}>${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const kindsList = Object.values(NEAR_KINDS).map((k) => `<li><strong>${esc(k.name[l])}.</strong> ${k.note ? esc(k.note[l]) : (es ? 'Como el Sol, o mayor que una estrella de poca masa.' : 'Like the Sun, or larger than a low-mass star.')}</li>`).join('');
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Estrellas vecinas' : 'Nearby stars', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-neighbours><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Estrellas y enanas' : 'Stars and dwarfs', 'neighbours', big(near.objects, l))}${tile(es ? 'Sistemas' : 'Systems', 'systems', big(near.systems, l), es ? 'Estrellas que giran juntas cuentan como uno' : 'Stars that orbit each other count as one')}${tile(es ? 'Con planetas conocidos' : 'With known planets', 'neighbours_with_planets', near.planets == null ? '…' : big(near.planets, l), `<a href="${href(l, '/atlas/worlds/?show=near')}">${es ? 'Ver los planetas más cercanos' : 'See the nearest planets'}</a>`)}${tile(es ? 'Hasta dónde llega' : 'How far it reaches', '', '32.6', es ? 'años luz (10 pársecs)' : 'light-years (10 parsecs)')}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Mapa' : 'Map', es ? 'El vecindario del Sol' : 'The Sun\'s neighbourhood', `<div class="plot space"><canvas tabindex="0" role="img" aria-label="${es ? 'Mapa en tres dimensiones de las estrellas vecinas, con el Sol en el centro. La lista de abajo tiene los mismos datos.' : 'Map in three dimensions of the nearby stars, with the Sun at the centre. The list below holds the same data.'}"></canvas>
+<div class="plot-tools"><button type="button" data-spin aria-pressed="false">${i18n.turn}</button><button type="button" data-view>${es ? 'Desde arriba' : 'From above'}</button><button type="button" data-zoom="in" aria-label="${es ? 'Acercar' : 'Closer'}">+</button><button type="button" data-zoom="out" aria-label="${es ? 'Alejar' : 'Farther'}">−</button></div>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Cada punto está donde está el objeto. Arrastra para girar. Los anillos marcan 10, 20 y 30 años luz en el plano de la galaxia; la línea fina de cada punto dice cuánto queda arriba o abajo de ese plano. Color: del blanco azulado (caliente) al rojo (frío); los más tenues son enanas marrones. Anillo dorado: tiene planetas conocidos.' : 'Each dot is where the object is. Drag to turn. The rings mark 10, 20 and 30 light-years in the plane of the galaxy; the thin line from each dot shows how far it lies above or below that plane. Colour: from blue-white (hot) to red (cool); the faintest are brown dwarfs. Gold ring: it has known planets.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'Del más cercano al más lejano' : 'From the nearest to the farthest', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre, sistema o número' : 'Name, system or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="near"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Tipos' : 'Kinds', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">${kindsList}</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Fuente única:' : 'One source:'} <a href="${NEAR_SOURCE.url}" rel="noopener">${esc(NEAR_SOURCE.name)}</a>. ${es ? `Versión de la tabla: «${esc(nearby.source.version)}». Copia tomada el ${date(nearby.retrieved, l)}.` : `Table version: “${esc(nearby.source.version)}”. Copy taken on ${date(nearby.retrieved, l)}.`} <a href="/api/v1/neighbours/source.json">${es ? 'Ver la copia' : 'See the copy'}</a>.</li>
+<li>${es ? 'La lista incluye lo que está a 32.6 años luz o menos, y lo que podría estarlo según su margen de error.' : 'The list holds what lies at 32.6 light-years or less, and what may, given its margin of error.'}</li>
+<li>${es ? 'La distancia sale de cuánto parece moverse el objeto en el cielo mientras la Tierra da la vuelta al Sol. Cada distancia cita su estudio.' : 'Distance comes from how much the object seems to shift in the sky as Earth goes around the Sun. Each distance cites its study.'}</li>
+<li>${es ? 'Una estrella que ya estaba en el catálogo de otros mundos conserva su número. Las demás se numeraron de la más cercana a la más lejana.' : 'A star already in the catalogue of other worlds keeps its number. The rest were numbered from the nearest to the farthest.'}</li>
+<li>${es ? 'Los planetas se cuentan del catálogo de otros mundos (NASA), no de esta tabla.' : 'Planets are counted from the catalogue of other worlds (NASA), not from this table.'}</li>
+<li>${es ? 'Las posiciones son las del año 2000. Las estrellas se mueven; el mapa no lo muestra.' : 'Positions are for the year 2000. Stars move; the map does not show it.'}</li>
+<li>${es ? 'Un valor sin fuente no se publica. Queda en una lista pública para revisión.' : 'A value with no source is not published. It goes to a public list for review.'} <a href="/api/v1/worlds/review">${es ? 'Ver cuáles' : 'See which'}</a>.</li>
+</ol>`)
+    + data('neighbours-i18n', i18n);
+  page(l, '/atlas/neighbours/', { title: es ? 'Estrellas vecinas' : 'Nearby stars', desc: lead, body, scripts: ['/neighbours.js'], current: 'atlas' });
 }
 
 function worlds(l) {
@@ -435,6 +483,8 @@ function apiPage(l) {
     ['/api/v1/worlds/recent', L('Most recent discoveries.', 'Hallazgos más recientes.')],
     ['/api/v1/worlds/changes', L('What changed, and the log of every update.', 'Qué cambió, y la bitácora de cada actualización.')],
     ['/api/v1/worlds/review', L('Values that were not published, and why.', 'Valores que no se publicaron, y por qué.')],
+    ['/api/v1/neighbours/index.json', L('Nearby stars: every object, its distance and its position in three dimensions, one file.', 'Estrellas vecinas: cada objeto, su distancia y su posición en tres dimensiones, un archivo.')],
+    ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
   ];
@@ -453,7 +503,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); atlas(l); worlds(l); intelligence(l); network(l); registryPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); intelligence(l); network(l); registryPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -491,6 +541,7 @@ put('api/v1/objects.json', json({ ...meta, objects: objects.map(objJson) }));
 for (const o of objects) put(`api/v1/objects/${o.id}.json`, json(objJson(o)));
 put('api/v1/institutions.json', json({ ...meta, institutions: institutions.map(instJson) }));
 put('api/v1/registry.json', json({ ...meta, registry: regJson }));
+put('api/v1/neighbours/source.json', nearbyRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

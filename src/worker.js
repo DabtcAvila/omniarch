@@ -1,11 +1,12 @@
 // OMNIARCH — the part of the site that runs code.
 // Plain pages and the base JSON are files. This Worker adds three things:
 //   1. two relays to public science feeds (so the browser never talks to third parties),
-//   2. the catalogue of other worlds: pages and data made from the database,
+//   2. the catalogue of other worlds and the nearby stars: pages and data made from the database,
 //   3. the daily update of that catalogue.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
 import { planetPage, starPage, objectJson } from './pages.mjs';
+import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 
 const AU_KM = 149597870.7; // IAU 2012, exact
 const MOON_KM = 384400; // mean Earth–Moon distance
@@ -28,7 +29,8 @@ export default {
     const feed = FEEDS[path.replace(/\/$/, '')];
     if (feed) return live(request, url, feed, ctx);
 
-    if (path === '/api/v1/worlds/sync') return runSync(request, env);
+    if (path === '/api/v1/worlds/sync') return admin(request, env, () => sync(env.DB), url.origin);
+    if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
 
     const route = catalogue(path);
     if (!route) return env.ASSETS.fetch(request);
@@ -50,9 +52,12 @@ export default {
     return res;
   },
 
-  // Every day: ask the source what changed.
+  // Every day: ask the source what changed. Then check the copy of the nearby-stars table (it rarely changes).
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e)));
+    ctx.waitUntil((async () => {
+      await sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e));
+      await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
+    })());
   },
 };
 
@@ -66,14 +71,27 @@ const get = (db, n) => db.prepare('SELECT * FROM objects WHERE n = ?').bind(n).f
 const historyOf = async (db, n) => (await db.prepare('SELECT version, date, change FROM history WHERE n = ? ORDER BY id DESC LIMIT 50').bind(n).all()).results;
 const planetsOf = async (db, n) => (await db.prepare("SELECT n, name, method, disc_year, disc_pubdate, radius, radius_calc, status FROM objects WHERE host_n = ? AND kind = 'planet' ORDER BY disc_pubdate, name").bind(n).all()).results;
 const starOf = async (db, o) => (CURATED[o.host_n] ? { n: o.host_n, name: CURATED[o.host_n].name } : get(db, o.host_n));
+// A nearby star: its record in that list, and the other objects of its system.
+const nearOf = async (db, n) => {
+  const r = await db.prepare('SELECT sys, data FROM neighbours WHERE n = ?').bind(n).first();
+  if (!r) return null;
+  const others = await db.prepare('SELECT nb.n, nb.data, o.name FROM neighbours nb LEFT JOIN objects o ON o.n = nb.n WHERE nb.sys = ? AND nb.n <> ? ORDER BY nb.dist_ly, nb.n').bind(r.sys, n).all();
+  return { ...JSON.parse(r.data), companions: others.results.map((x) => ({ n: x.n, name: CURATED[x.n] ? CURATED[x.n].name : x.name || JSON.parse(x.data).name })) };
+};
+// The dated copy of the nearby-stars table, published with the site.
+async function snapshot(env) {
+  const res = await env.ASSETS.fetch(new Request('https://omniarch.space' + SNAPSHOT_PATH));
+  if (!res.ok) throw new Error(`the copy of the nearby-stars table is not published (${res.status})`);
+  return res.json();
+}
 
 async function object(db, n, lang, asJson) {
   const o = await get(db, n);
   if (!o) return null;
   const rec = JSON.parse(o.data);
-  const [history, related] = await Promise.all([historyOf(db, n), o.kind === 'planet' ? starOf(db, o) : planetsOf(db, n)]);
-  if (asJson) return json(objectJson(o, rec, related, history), 200, 'public, max-age=300, s-maxage=3600');
-  return page(o.kind === 'planet' ? planetPage(lang, o, rec, related, history) : starPage(lang, o, rec, related, history));
+  const [history, related, near] = await Promise.all([historyOf(db, n), o.kind === 'planet' ? starOf(db, o) : planetsOf(db, n), o.kind === 'star' ? nearOf(db, n) : null]);
+  if (asJson) return json(objectJson(o, rec, related, history, near), 200, 'public, max-age=300, s-maxage=3600');
+  return page(o.kind === 'planet' ? planetPage(lang, o, rec, related, history) : starPage(lang, o, rec, related, history, near));
 }
 
 // path → handler, or null when the path is not the catalogue's.
@@ -100,6 +118,7 @@ function catalogue(path) {
   };
   if (path === '/api/v1/worlds/index.json') return blob('index', 3600);
   if (path === '/api/v1/worlds/stats') return blob('stats', 600);
+  if (path === '/api/v1/neighbours/index.json') return blob('neighbours', 3600);
   if (path === '/api/v1/worlds/recent') return async (db) => {
     const r = await db.prepare("SELECT p.n, p.name, p.host_n, s.name AS star, s.dist_pc, p.disc_pubdate, p.method, p.radius, p.radius_calc FROM objects p LEFT JOIN objects s ON s.n = p.host_n WHERE p.kind = 'planet' AND p.status = 'listed' ORDER BY p.disc_pubdate DESC, p.n DESC LIMIT 12").all();
     return json({ planets: r.results.map((p) => ({ id: objId(p.n), name: p.name, star: p.star || CURATED[p.host_n]?.name || null, star_id: objId(p.host_n), distance_ly: p.dist_pc ? Number((p.dist_pc * 3.2615638).toPrecision(4)) : null, found: p.disc_pubdate, method: p.method, size_earth: p.radius, size_is_estimate: !!p.radius_calc })) }, 200, 'public, max-age=300, s-maxage=1800');
@@ -120,13 +139,19 @@ function catalogue(path) {
   return null;
 }
 
+// Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json'];
+
 // Manual update, for the administrator. Needs the secret token.
-async function runSync(request, env) {
+async function admin(request, env, run, origin) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const given = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!env.ADMIN_TOKEN || given.length !== env.ADMIN_TOKEN.length || !same(given, env.ADMIN_TOKEN)) return json({ error: 'forbidden' }, 403);
   try {
-    return json(await sync(env.DB));
+    const result = await run();
+    const cache = typeof caches !== 'undefined' && caches.default;
+    if (cache) await Promise.all(SUMMARIES.map((p) => cache.delete(new Request(origin + p, { method: 'GET' }))));
+    return json(result);
   } catch (err) {
     return json({ error: 'sync_failed', detail: String(err.message || err) }, 500);
   }

@@ -1,6 +1,6 @@
 # OMNIARCH
 
-Site, open data, live observatory feeds and the catalogue of other worlds of **omniarch.space**.
+Site, open data, live observatory feeds, the catalogue of other worlds and the map of nearby stars of **omniarch.space**.
 
 ## What runs today
 
@@ -10,7 +10,8 @@ Site, open data, live observatory feeds and the catalogue of other worlds of **o
 | Open data | Static JSON at fixed addresses | `dist/api/v1/` |
 | Live feeds | Two relays to NASA sources, cached | `src/worker.js` |
 | Catalogue | Every confirmed planet outside the Solar System and its star, each with a permanent number, a page, its sources and its history | database `omniarch` (Cloudflare D1), `src/catalog.mjs`, `src/pages.mjs` |
-| Daily update | Asks NASA what changed, every day at 09:17 UTC | `scheduled` in `src/worker.js` |
+| Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
+| Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copy of the nearby-stars table | `scheduled` in `src/worker.js` |
 | Redirects | Sends `www.omniarch.space` and plain `http://` to `https://omniarch.space` | `www/` |
 
 Not built yet: accounts, admin panel, name reservations, own network, own machines. The site says so on each page.
@@ -34,6 +35,8 @@ npm run serve     # build, then plain static server on :8080 (no live feeds)
 npm run check     # editorial check: published numbers against their sources
 npm run deploy    # build and publish to omniarch.space (also applies database changes)
 npm run sync      # ask NASA now, without waiting for the daily update
+npm run neighbours        # download a fresh dated copy of the nearby-stars table (then build and deploy)
+npm run sync-neighbours   # load that copy into the database now
 npm run backup    # full export: backups/omniarch-YYYY-MM-DD.json and backups/catalogue-YYYY-MM-DD.sql
 ```
 
@@ -49,6 +52,15 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. A value with no source, or outside a believable range, is not published. It goes to a public list: `/api/v1/worlds/review`.
 5. Every change to a record is kept: `/api/v1/worlds/changes`.
 6. If NASA answers with fewer than 90% of the planets already held, the run stops and changes nothing.
+7. A star's distance that disagrees by more than a fifth with the precise parallax NASA gives for the same star is not published (it goes to the review list).
+
+## Nearby stars (enforced by `src/neighbours.mjs`)
+
+1. One source: *The 10 parsec sample in the Gaia era* (Reylé et al. 2021), table version of 25 August 2023, from the CDS data centre in Strasbourg or its mirror at Harvard. The site keeps a dated copy (`content/neighbours.json`, published at `/api/v1/neighbours/source.json`), so it never depends on the source being online.
+2. A star the catalogue of other worlds already holds keeps its number (matched by name, then Gaia number, then HD or HIP number). The rest were numbered from the nearest to the farthest.
+3. Planets come only from NASA, never from this table.
+4. Distance is 1 / parallax, with the study each parallax comes from. Spectral class keeps its own reference. A value without a reference is held for review.
+5. Positions are for the year 2000, turned into the galaxy's own frame: x toward its centre, y the way the Sun travels, z up from its plane.
 
 ## Layout
 
@@ -63,9 +75,12 @@ src/worker.js           live feeds, catalogue addresses, daily update
 src/catalog.mjs         catalogue engine: download, numbering, history, editorial hold
 src/pages.mjs           catalogue pages (planet, star) and their JSON
 src/render.mjs          page shell shared by the generator and the Worker
+src/neighbours.mjs      nearby stars: numbering, links to the catalogue, history
 src/words.mjs           plain words for catalogue terms, in both languages
 migrations/             database structure
 static/worlds.js        explorer: search, filters, chart
+static/neighbours.js    map of nearby stars and its list
+scripts/neighbours.mjs  makes the dated copy of the nearby-stars table
 scripts/check.mjs       editorial check
 build.mjs               generator
 ```
@@ -83,5 +98,6 @@ build.mjs               generator
 - Planet data: NASA NSSDCA Planetary Fact Sheet.
 - Live feeds: NASA Exoplanet Archive; NASA/JPL CNEOS Close Approach Data.
 - Catalogue: NASA Exoplanet Archive, Planetary Systems Composite Data. Each value links to the study it came from.
+- Nearby stars: Reylé et al. 2021, A&A 650, A201, via VizieR (CDS). Each distance and class links to its study.
 - Images: NASA (public domain) and ESO, ESA/Hubble, ESA/Webb, NOIRLab, EHT (CC BY 4.0). Credits are in `content/images.json` and under each image.
 - Fonts: Cormorant Garamond, IBM Plex Sans, IBM Plex Mono (SIL Open Font License 1.1).

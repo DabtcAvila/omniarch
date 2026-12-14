@@ -2,7 +2,7 @@
 import { site } from '../content/site.mjs';
 import { esc, href, objId, layout, head, section, layerBadges, date } from './render.mjs';
 import { SOURCE, CURATED, PC_LY, FIRST_NUMBER } from './catalog.mjs';
-import { METHODS, FIELDS, method } from './words.mjs';
+import { METHODS, FIELDS, method, nearKind, NEAR_KINDS, NEAR_SOURCE, colourOf, citation, refUrl } from './words.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -48,10 +48,10 @@ function starFacts(rec, l) {
   return rows;
 }
 
-function factsTable(rows, rec, l) {
+function factsTable(rows, rec, l, first = []) {
   const src = (x) => (x.calc ? `<a href="${SOURCE.calc}" rel="noopener">${T(l, 'NASA calculation', 'Cálculo de NASA')}</a>` : `<a href="${esc(rec.refs[x.r].url)}" rel="noopener">${esc(rec.refs[x.r].name)}</a>`);
   return `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>
-${rows.map((r) => { const s = shown(r.x, l, r.conv); const sub = r.sub ? r.sub(r.x) : ''; return `<tr><td class="k">${esc(r.label || FIELDS[r.key][l])}</td><td class="v">${esc((r.prefix || '') + s.value)}${s.margin ? ` <small>${esc(s.margin)}</small>` : ''} <small>${esc(r.unit)}</small>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${src(r.x)}</td></tr>`; }).join('\n')}
+${first.join('\n')}${first.length && rows.length ? '\n' : ''}${rows.map((r) => { const s = shown(r.x, l, r.conv); const sub = r.sub ? r.sub(r.x) : ''; return `<tr><td class="k">${esc(r.label || FIELDS[r.key][l])}</td><td class="v">${esc((r.prefix || '') + s.value)}${s.margin ? ` <small>${esc(s.margin)}</small>` : ''} <small>${esc(r.unit)}</small>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${src(r.x)}</td></tr>`; }).join('\n')}
 </tbody></table></div>`;
 }
 
@@ -70,6 +70,7 @@ function sizePicture(rec, l) {
 function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
+  if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
   if (c.f === 'status') return c.b === 'unlisted' ? T(l, 'NASA no longer lists it.', 'NASA ya no lo lista.') : T(l, 'NASA lists it again.', 'NASA lo lista de nuevo.');
   if (c.note) return T(l, `${name}: margin of error or source changed.`, `${name}: cambió el margen de error o la fuente.`);
   const val = (x) => (x == null ? '—' : typeof x === 'number' ? String(Number(x.toPrecision(6))) : String(x));
@@ -111,30 +112,56 @@ export function planetPage(l, o, rec, star, history) {
   return layout({ l, path: `/atlas/${id}/`, title: `${rec.name} · ${id}`, desc: lead, body, current: 'atlas' });
 }
 
-export function starPage(l, o, rec, planets, history) {
+// A nearby star: distance and class from the list of nearby stars, each with its source. Rows for factsTable.
+function nearRows(near, l) {
+  const src = (bib) => `<a href="${esc(refUrl(bib))}" rel="noopener">${esc(citation(bib))}</a>`;
+  const rows = [], d = near.dist;
+  {
+    const s = shown({ v: d.pc, p: d.p, m: d.m }, l, { scale: PC_LY });
+    const plx = `${d.plx}${d.plx_err ? ` ± ${d.plx_err}` : ''}`;
+    const sub = T(l, `published as a parallax of ${plx} thousandths of an arcsecond`, `publicado como paralaje de ${plx} milésimas de segundo de arco`) + (d.from ? T(l, `, taken from its companion ${d.from}`, `, tomado de su compañera ${d.from}`) : '');
+    rows.push([FIELDS.dist[l], `${esc(s.value)}${s.margin ? ` <small>${esc(s.margin)}</small>` : ''} <small>${T(l, 'light-years', 'años luz')}</small><span class="sub">${esc(sub)}</span>`, src(d.ref)]);
+  }
+  if (near.sp) rows.push([T(l, 'Spectral class', 'Clase espectral'), `${esc(near.sp.v)}${colourOf(near.sp.v, l) ? `<span class="sub">${esc(colourOf(near.sp.v, l))}</span>` : ''}`, src(near.sp.ref)]);
+  return rows.map(([k, v, s]) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}</td><td class="src">${s}</td></tr>`);
+}
+const lightYears = (near, l) => round(near.dist.pc * PC_LY, l);
+
+export function starPage(l, o, rec, planets, history, near = null) {
   const id = objId(o.n);
-  const lead = T(l, `A star with ${planets.length} known planet${planets.length === 1 ? '' : 's'}.`, `Una estrella con ${planets.length} planeta${planets.length === 1 ? '' : 's'} conocido${planets.length === 1 ? '' : 's'}.`);
-  const facts = starFacts(rec, l);
+  const some = planets.length > 0;
+  const kind = near ? nearKind(near.type, l) : T(l, 'Star', 'Estrella');
+  const away = near ? T(l, `${lightYears(near, l)} light-years from the Sun`, `a ${lightYears(near, l)} años luz del Sol`) : '';
+  const lead = some || !near
+    ? T(l, `A star with ${planets.length} known planet${planets.length === 1 ? '' : 's'}`, `Una estrella con ${planets.length} planeta${planets.length === 1 ? '' : 's'} conocido${planets.length === 1 ? '' : 's'}`) + (near ? `, ${away}.` : '.')
+    : `${kind}, ${away}.`;
+  // One distance per page: for a nearby star, the one from the list of nearby stars (the same as on the map).
+  const facts = starFacts(rec, l).filter((f) => !(near && f.key === 'dist'));
+  const names = [...new Set([...(near ? near.also || [] : []), ...(rec.ids || [])])].filter((x) => x !== rec.name);
+  const kindNote = near && NEAR_KINDS[near.type.replace('?', '')].note;
   const info = meta([
     [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
-    [T(l, 'Kind', 'Tipo'), T(l, 'Star', 'Estrella')],
+    [T(l, 'Kind', 'Tipo'), esc(kind) + (kindNote ? ` <span class="muted small">${esc(kindNote[l])}</span>` : '')],
     [T(l, 'Inside', 'Dentro de'), `<a href="${href(l, `/atlas/${MILKY_WAY}/`)}">${T(l, 'Milky Way', 'Vía Láctea')}</a>`],
+    near && near.companions.length ? [T(l, 'Same system', 'Mismo sistema'), near.companions.map((c) => link(l, c.n, c.name)).join(' · ')] : null,
+    near ? [T(l, 'List', 'Lista'), `<a href="${href(l, '/atlas/neighbours/')}">${T(l, 'Nearby stars', 'Estrellas vecinas')}</a>`] : null,
     rec.stars ? [T(l, 'Stars in the system', 'Estrellas en el sistema'), String(rec.stars)] : null,
-    rec.ids ? [T(l, 'Other names', 'Otros nombres'), rec.ids.map(esc).join(' · ')] : null,
+    names.length ? [T(l, 'Other names', 'Otros nombres'), names.map(esc).join(' · ')] : null,
     [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
     [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
     [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
   ]);
   const list = `<ul class="rows">${planets.map((p) => `<li><span class="id">${objId(p.n)}</span><span><a class="t" href="${href(l, `/atlas/${objId(p.n)}/`)}">${esc(p.name)}</a><span class="d">${esc(method(p.method, l))}</span></span><span class="r">${p.radius ? `${round(p.radius, l)} ${T(l, '× Earth', '× Tierra')}${p.radius_calc ? ` (${T(l, 'estimate', 'estimado')})` : ''} · ` : ''}${p.disc_year}</span></li>`).join('')}</ul>`;
-  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Other worlds', 'Otros mundos'), '/atlas/worlds/'], [id]], title: rec.name, lead, extra: layerBadges(['OBSERVED']) })
-    + `<section class="section"><div class="wrap cols even"><div class="stack">${notices(o, rec, l)}${facts.length ? factsTable(facts, rec, l) : `<p class="note">${T(l, 'No measured facts with a source yet.', 'Aún sin datos medidos con fuente.')}</p>`}</div>${info}</div></section>`
-    + section(l, T(l, 'Planets', 'Planetas'), T(l, 'Its known planets', 'Sus planetas conocidos'), list, { alt: true })
-    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: <a href="${SOURCE.url}" rel="noopener">${esc(SOURCE.name)}</a></p>`);
+  const list_ = !some && near ? [T(l, 'Nearby stars', 'Estrellas vecinas'), '/atlas/neighbours/'] : [T(l, 'Other worlds', 'Otros mundos'), '/atlas/worlds/'];
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], list_, [id]], title: rec.name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${notices(o, rec, l)}${facts.length || near ? factsTable(facts, rec, l, near ? nearRows(near, l) : []) : `<p class="note">${T(l, 'No measured facts with a source yet.', 'Aún sin datos medidos con fuente.')}</p>`}</div>${info}</div></section>`
+    + section(l, T(l, 'Planets', 'Planetas'), some ? T(l, 'Its known planets', 'Sus planetas conocidos') : T(l, 'None known', 'Ninguno conocido'), some ? list : `<p class="prose">${T(l, 'The catalogue of other worlds lists no planet around it.', 'El catálogo de otros mundos no lista ningún planeta a su alrededor.')}</p>`, { alt: true })
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: ${[some || o.origin !== 'near' ? `<a href="${SOURCE.url}" rel="noopener">${esc(SOURCE.name)}</a>` : '', near ? `<a href="${NEAR_SOURCE.url}" rel="noopener">${esc(NEAR_SOURCE.name)}</a>` : ''].filter(Boolean).join(' · ')}</p>`);
   return layout({ l, path: `/atlas/${id}/`, title: `${rec.name} · ${id}`, desc: lead, body, current: 'atlas' });
 }
 
 // The same record as data.
-export function objectJson(o, rec, related, history) {
+export function objectJson(o, rec, related, history, near = null) {
   const id = objId(o.n);
   const fact = (key, x, unit) => ({ key, label: FIELDS[key], value: x.v, plus: x.p ?? null, minus: x.m ?? null, limit: x.lim === 1 ? 'at most' : x.lim === -1 ? 'at least' : null, unit, estimate: !!x.calc, source: x.calc ? { name: 'NASA Exoplanet Archive, calculated value', url: SOURCE.calc } : rec.refs[x.r] });
   const UNITS = o.kind === 'planet'
@@ -150,7 +177,16 @@ export function objectJson(o, rec, related, history) {
   if (o.kind === 'planet') {
     return { ...base, star: { id: objId(o.host_n), name: related ? related.name : rec.host }, found: { year: rec.year, published: rec.pubdate.endsWith('-00') ? null : rec.pubdate, by: rec.facility, method: rec.method, reference: rec.disc != null ? rec.refs[rec.disc] : null }, mass_is_minimum: rec.massKind === 'least', disputed: !!rec.disputed, orbits_two_stars: !!rec.twoStars };
   }
-  return { ...base, other_names: rec.ids || [], stars_in_system: rec.stars || 1, planets: related.map((p) => ({ id: objId(p.n), name: p.name })) };
+  const star = { ...base, other_names: [...new Set([...(near ? near.also || [] : []), ...(rec.ids || [])])], stars_in_system: rec.stars || 1, planets: related.map((p) => ({ id: objId(p.n), name: p.name })) };
+  if (!near) return star;
+  const d = near.dist;
+  return { ...star, source: o.origin === 'near' ? NEAR_SOURCE : SOURCE, neighbourhood: {
+    kind: nearKind(near.type, 'en'), system: near.system, same_system: near.companions.map((c) => ({ id: objId(c.n), name: c.name })),
+    distance: { value: Number((d.pc * PC_LY).toPrecision(7)), plus: d.p == null ? null : Number((d.p * PC_LY).toPrecision(4)), minus: d.m == null ? null : Number((d.m * PC_LY).toPrecision(4)), unit: 'light-years', parallax_mas: d.plx, parallax_error_mas: d.plx_err ?? null, taken_from_companion: d.from || null, source: { name: citation(d.ref), url: refUrl(d.ref) } },
+    spectral_class: near.sp ? { value: near.sp.v, source: { name: citation(near.sp.ref), url: refUrl(near.sp.ref) } } : null,
+    position_ly: { x: near.pos[0], y: near.pos[1], z: near.pos[2], frame: 'x: toward the centre of the galaxy. y: the way the Sun travels around it. z: up from the plane of the galaxy. Sun at 0, 0, 0.' },
+    source: NEAR_SOURCE,
+  } };
 }
 
 export { FIRST_NUMBER, CURATED };

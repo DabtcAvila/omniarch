@@ -1,0 +1,8194 @@
+{
+ "source": {
+  "name": "The 10 parsec sample in the Gaia era (Reylé et al. 2021)",
+  "version": "The 10 pc catalogue (update version, 25-Aug-2023)",
+  "table": "J/A+A/650/A201/tablea1",
+  "url": "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J%2FA%2BA%2F650%2FA201",
+  "paper": "https://ui.adsabs.harvard.edu/abs/2021A%26A...650A.201R"
+ },
+ "retrieved": "2026-12-14T15:48:03.451Z",
+ "retrieved_from": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F650%2FA201&-out.all&-out.max=unlimited",
+ "note": "Planets are not taken from this table. Distance is 1 / parallax. Positions are for the year 2000.",
+ "objects": [
+  {
+   "name": "Proxima Cen",
+   "system": "alf Cen",
+   "sys": 1,
+   "type": "LM",
+   "plx": 768.0665,
+   "plx_err": 0.0499,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 217.428942222,
+   "dec": -62.679490189,
+   "names": {
+    "simbad": "alf Cen C",
+    "gj": "GJ 551",
+    "hip": "HIP 70890",
+    "gaia": "Gaia DR3 5853498713190525696"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "alf Cen A",
+   "system": "alf Cen",
+   "sys": 1,
+   "type": "*",
+   "plx": 743,
+   "plx_err": 1.3,
+   "plx_ref": "2016A&A...586A..90P",
+   "sp": "G2",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 219.902058332,
+   "dec": -60.833992688,
+   "names": {
+    "common": "Rigil Kentaurus",
+    "gj": "GJ 559 A",
+    "hd": "HD 128620",
+    "hip": "HIP 71683"
+   }
+  },
+  {
+   "name": "alf Cen B",
+   "system": "alf Cen",
+   "sys": 1,
+   "type": "*",
+   "plx": 743,
+   "plx_err": 1.3,
+   "plx_ref": "2016A&A...586A..90P",
+   "sp": "K1",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 219.89609629,
+   "dec": -60.837527566,
+   "names": {
+    "common": "Toliman",
+    "gj": "GJ 559 B",
+    "hd": "HD 128621",
+    "hip": "HIP 71681"
+   }
+  },
+  {
+   "name": "Barnard's Star",
+   "system": "Barnard's Star",
+   "sys": 2,
+   "type": "LM",
+   "plx": 546.9759,
+   "plx_err": 0.0401,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 269.452076958,
+   "dec": 4.693364966,
+   "names": {
+    "gj": "GJ 699",
+    "hip": "HIP 87937",
+    "gaia": "Gaia DR3 4472832130942575872"
+   }
+  },
+  {
+   "name": "Luhman 16 A",
+   "system": "Luhman 16",
+   "sys": 3,
+   "type": "BD",
+   "plx": 501.557,
+   "plx_err": 0.082,
+   "plx_ref": "2018A&A...618A.111L",
+   "sp": "L7.5",
+   "sp_ref": "2013ApJ...772..129B",
+   "ra": 162.32917509,
+   "dec": -53.319629017,
+   "names": {
+    "common": "Luhman 16",
+    "simbad": "Luhman 16A",
+    "gaia": "Gaia DR3 5353626573555863424"
+   }
+  },
+  {
+   "name": "Luhman 16 B",
+   "system": "Luhman 16",
+   "sys": 3,
+   "type": "BD",
+   "plx": 501.557,
+   "plx_err": 0.082,
+   "plx_ref": "2018A&A...618A.111L",
+   "plx_from": "Luhman 16 A",
+   "sp": "T0.5",
+   "sp_ref": "2013ApJ...772..129B",
+   "ra": 162.328292129,
+   "dec": -53.319812619,
+   "names": {
+    "common": "Luhman 16",
+    "simbad": "Luhman 16B"
+   }
+  },
+  {
+   "name": "WISEA J085510.74-071442.5",
+   "system": "WISEA J085510.74-071442.5",
+   "sys": 4,
+   "type": "BD",
+   "plx": 439,
+   "plx_err": 2.4,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">Y4",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 133.818972409,
+   "dec": -7.247053324,
+   "names": {}
+  },
+  {
+   "name": "Wolf 359",
+   "system": "Wolf 359",
+   "sys": 5,
+   "type": "LM",
+   "plx": 415.1794,
+   "plx_err": 0.0684,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 164.120503626,
+   "dec": 7.014723135,
+   "names": {
+    "common": "CN Leo",
+    "gj": "GJ 406",
+    "gaia": "Gaia DR3 3864972938605115520"
+   }
+  },
+  {
+   "name": "HD 95735",
+   "system": "HD 95735",
+   "sys": 6,
+   "type": "LM",
+   "plx": 392.7529,
+   "plx_err": 0.0321,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 165.834145082,
+   "dec": 35.969882273,
+   "names": {
+    "common": "Lalande 21185",
+    "gj": "GJ 411",
+    "hip": "HIP 54035",
+    "gaia": "Gaia DR3 762815470562110464"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "alf CMa A",
+   "system": "alf CMa",
+   "sys": 7,
+   "type": "*",
+   "plx": 379.21,
+   "plx_err": 1.58,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "A1",
+   "sp_ref": "2013yCat....1.2023S",
+   "ra": 101.287155333,
+   "dec": -16.716115861,
+   "names": {
+    "common": "Sirius A",
+    "gj": "GJ 244 A",
+    "hd": "HD 48915 A",
+    "hip": "HIP 32349"
+   }
+  },
+  {
+   "name": "alf CMa B",
+   "system": "alf CMa",
+   "sys": 7,
+   "type": "WD",
+   "plx": 374.4896,
+   "plx_err": 0.2313,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DA1.9",
+   "sp_ref": "2011ApJ...743..138G",
+   "ra": 101.288767469,
+   "dec": -16.716867983,
+   "names": {
+    "common": "Sirius B",
+    "gj": "GJ 244 B",
+    "hd": "HD 48915 B",
+    "gaia": "Gaia DR3 2947050466531873024"
+   }
+  },
+  {
+   "name": "G 272-61 A",
+   "system": "G 272-61",
+   "sys": 8,
+   "type": "LM",
+   "plx": 367.7119,
+   "plx_err": 0.7418,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 24.755738567,
+   "dec": -17.950718742,
+   "names": {
+    "common": "BL Cet",
+    "simbad": "G 272-61A",
+    "gj": "GJ 65 A",
+    "gaia": "Gaia DR3 5140693571158739840"
+   }
+  },
+  {
+   "name": "G 272-61 B",
+   "system": "G 272-61",
+   "sys": 8,
+   "type": "LM",
+   "plx": 373.8443,
+   "plx_err": 0.5009,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 24.756823826,
+   "dec": -17.950278124,
+   "names": {
+    "common": "UV Cet",
+    "simbad": "G 272-61B",
+    "gj": "GJ 65 B",
+    "gaia": "Gaia DR3 5140693571158946048"
+   }
+  },
+  {
+   "name": "Ross 154",
+   "system": "V1216 Sgr",
+   "sys": 9,
+   "type": "LM",
+   "plx": 336.0266,
+   "plx_err": 0.0317,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 282.455682402,
+   "dec": -23.836235383,
+   "names": {
+    "gj": "GJ 729",
+    "hip": "HIP 92403",
+    "gaia": "Gaia DR3 4075141768785646848"
+   }
+  },
+  {
+   "name": "Ross 248",
+   "system": "HH And",
+   "sys": 10,
+   "type": "LM",
+   "plx": 316.4812,
+   "plx_err": 0.0444,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 355.479317918,
+   "dec": 44.177449698,
+   "names": {
+    "common": "HH And",
+    "gj": "GJ 905",
+    "gaia": "Gaia DR3 1926461164913660160"
+   }
+  },
+  {
+   "name": "eps Eri",
+   "system": "eps Eri",
+   "sys": 11,
+   "type": "*",
+   "plx": 310.5773,
+   "plx_err": 0.1355,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 53.23268538,
+   "dec": -9.45826097,
+   "names": {
+    "common": "Ran",
+    "gj": "GJ 144",
+    "hd": "HD 22049",
+    "hip": "HIP 16537",
+    "gaia": "Gaia DR3 5164707970261890560"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "GJ 887",
+   "system": "HD 217987",
+   "sys": 12,
+   "type": "LM",
+   "plx": 304.1354,
+   "plx_err": 0.02,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 346.466815774,
+   "dec": -35.853070885,
+   "names": {
+    "common": "Lacaille 9352",
+    "simbad": "HD 217987",
+    "hd": "HD 217987",
+    "hip": "HIP 114046",
+    "gaia": "Gaia DR3 6553614253923452800"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "Ross 128",
+   "system": "FI Vir",
+   "sys": 13,
+   "type": "LM",
+   "plx": 296.3053,
+   "plx_err": 0.0302,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 176.934988617,
+   "dec": 0.804555651,
+   "names": {
+    "common": "FI Vir",
+    "gj": "GJ 447",
+    "hip": "HIP 57548",
+    "gaia": "Gaia DR3 3796072592206250624"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "GJ 866 A",
+   "system": "EZ Aqr",
+   "sys": 14,
+   "type": "LM",
+   "plx": 293.6,
+   "plx_err": 0.9,
+   "plx_ref": "2010A&ARv..18...67T",
+   "sp": "M5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 339.640027921,
+   "dec": -15.299848133,
+   "names": {
+    "common": "EZ Aqr A",
+    "gaia": "Gaia DR3 2596740426913080576"
+   }
+  },
+  {
+   "name": "GJ 866 B",
+   "system": "EZ Aqr",
+   "sys": 14,
+   "type": "LM?",
+   "plx": 293.6,
+   "plx_err": 0.9,
+   "plx_ref": "2010A&ARv..18...67T",
+   "plx_from": "GJ 866 A",
+   "ra": 339.640027921,
+   "dec": -15.299848133,
+   "names": {
+    "common": "EZ Aqr B"
+   }
+  },
+  {
+   "name": "GJ 866 C",
+   "system": "EZ Aqr",
+   "sys": 14,
+   "type": "LM?",
+   "plx": 293.6,
+   "plx_err": 0.9,
+   "plx_ref": "2010A&ARv..18...67T",
+   "plx_from": "GJ 866 A",
+   "ra": 339.640027921,
+   "dec": -15.299848133,
+   "names": {
+    "common": "EZ Aqr C"
+   }
+  },
+  {
+   "name": "61 Cyg A",
+   "system": "61 Cyg",
+   "sys": 15,
+   "type": "*",
+   "plx": 285.9949,
+   "plx_err": 0.0599,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 316.72474829,
+   "dec": 38.749417319,
+   "names": {
+    "gj": "GJ 820 A",
+    "hd": "HD 201091",
+    "hip": "HIP 104214",
+    "gaia": "Gaia DR3 1872046609345556480"
+   }
+  },
+  {
+   "name": "61 Cyg B",
+   "system": "61 Cyg",
+   "sys": 15,
+   "type": "*",
+   "plx": 286.0054,
+   "plx_err": 0.0289,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K7",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 316.730266019,
+   "dec": 38.742044033,
+   "names": {
+    "gj": "GJ 820 B",
+    "hd": "HD 201092",
+    "hip": "HIP 104217",
+    "gaia": "Gaia DR3 1872046574983497216"
+   }
+  },
+  {
+   "name": "alf CMi A",
+   "system": "alf CMi",
+   "sys": 16,
+   "type": "*",
+   "plx": 284.56,
+   "plx_err": 1.26,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "F5.0",
+   "sp_ref": "2013yCat....1.2023S",
+   "ra": 114.825497908,
+   "dec": 5.224987557,
+   "names": {
+    "common": "Procyon A",
+    "gj": "GJ 280 A",
+    "hd": "HD 61421",
+    "hip": "HIP 37279"
+   }
+  },
+  {
+   "name": "alf CMi B",
+   "system": "alf CMi",
+   "sys": 16,
+   "type": "WD",
+   "plx": 284.56,
+   "plx_err": 1.26,
+   "plx_ref": "2007A&A...474..653V",
+   "plx_from": "alf CMi A",
+   "sp": "DQZ",
+   "sp_ref": "2002ApJ...568..324P",
+   "ra": 114.8245,
+   "dec": 5.2241111,
+   "names": {
+    "common": "Procyon B",
+    "gj": "GJ 280 B"
+   }
+  },
+  {
+   "name": "HD 173739",
+   "system": "BD+59 1915",
+   "sys": 17,
+   "type": "LM",
+   "plx": 283.8401,
+   "plx_err": 0.022,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 280.694601609,
+   "dec": 59.630391515,
+   "names": {
+    "gj": "GJ 725 A",
+    "hip": "HIP 91768",
+    "gaia": "Gaia DR3 2154880616774131840"
+   }
+  },
+  {
+   "name": "HD 173740",
+   "system": "BD+59 1915",
+   "sys": 17,
+   "type": "LM",
+   "plx": 283.8378,
+   "plx_err": 0.0287,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 280.69539446,
+   "dec": 59.626866989,
+   "names": {
+    "gj": "GJ 725 B",
+    "hip": "HIP 91772",
+    "gaia": "Gaia DR3 2154880616774131712"
+   }
+  },
+  {
+   "name": "GJ 15 A",
+   "system": "IRAS 00156+4344",
+   "sys": 18,
+   "type": "LM",
+   "plx": 280.7068,
+   "plx_err": 0.0203,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 4.595354084,
+   "dec": 44.022954987,
+   "names": {
+    "common": "GX And",
+    "hd": "HD 1326 A",
+    "gaia": "Gaia DR3 385334230892516480"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 15 B",
+   "system": "IRAS 00156+4344",
+   "sys": 18,
+   "type": "LM",
+   "plx": 280.6947,
+   "plx_err": 0.0278,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 4.607604751,
+   "dec": 44.027247899,
+   "names": {
+    "common": "GQ And",
+    "hd": "HD 1326 B",
+    "gaia": "Gaia DR3 385334196532776576"
+   }
+  },
+  {
+   "name": "G 51-15",
+   "system": "DX Cnc",
+   "sys": 19,
+   "type": "LM",
+   "plx": 279.2496,
+   "plx_err": 0.0637,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 127.455636634,
+   "dec": 26.776006706,
+   "names": {
+    "common": "DX Cnc",
+    "gj": "GJ 1111",
+    "gaia": "Gaia DR3 703790044252850688"
+   }
+  },
+  {
+   "name": "eps Ind A",
+   "system": "eps Ind",
+   "sys": 20,
+   "type": "*",
+   "plx": 274.8431,
+   "plx_err": 0.0956,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K5",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 330.840223446,
+   "dec": -56.785978554,
+   "names": {
+    "simbad": "GJ 845 A",
+    "gj": "GJ 845 A",
+    "hd": "HD 209100",
+    "hip": "HIP 108870",
+    "gaia": "Gaia DR3 6412595290592307840"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "eps Ind B",
+   "system": "eps Ind",
+   "sys": 20,
+   "type": "BD",
+   "plx": 270.658,
+   "plx_err": 0.6896,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T1",
+   "sp_ref": "2006ApJ...637.1067B",
+   "ra": 331.044146592,
+   "dec": -56.782844196,
+   "names": {
+    "common": "eps Ind Ba",
+    "simbad": "GJ 845 B",
+    "gj": "GJ 845 B",
+    "gaia": "Gaia DR3 6412596012146801152"
+   }
+  },
+  {
+   "name": "eps Ind C",
+   "system": "eps Ind",
+   "sys": 20,
+   "type": "BD",
+   "plx": 270.658,
+   "plx_err": 0.6896,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "eps Ind B",
+   "sp": "T6",
+   "sp_ref": "2006ApJ...637.1067B",
+   "ra": 331.044146592,
+   "dec": -56.782844196,
+   "names": {
+    "common": "eps Ind Bb",
+    "simbad": "GJ 845 C",
+    "gj": "GJ 845 C"
+   }
+  },
+  {
+   "name": "tau Cet",
+   "system": "tau Cet",
+   "sys": 21,
+   "type": "*",
+   "plx": 273.8097,
+   "plx_err": 0.1701,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G8.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 26.017013071,
+   "dec": -15.937479891,
+   "names": {
+    "gj": "GJ 71",
+    "hd": "HD 10700",
+    "hip": "HIP 8102",
+    "gaia": "Gaia DR3 2452378776434477184"
+   }
+  },
+  {
+   "name": "GJ 1061",
+   "system": "L 372-58",
+   "sys": 22,
+   "type": "LM",
+   "plx": 272.1615,
+   "plx_err": 0.0316,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 53.998746503,
+   "dec": -44.512703007,
+   "names": {
+    "simbad": "L 372-58",
+    "gaia": "Gaia DR3 4848140361962951552"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "YZ Cet",
+   "system": "YZ Cet",
+   "sys": 23,
+   "type": "LM",
+   "plx": 269.0573,
+   "plx_err": 0.0337,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 18.127653678,
+   "dec": -16.998988336,
+   "names": {
+    "gj": "GJ 54.1",
+    "hip": "HIP 5643",
+    "gaia": "Gaia DR3 2358524597030794112"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "GJ 273",
+   "system": "Luyten's Star",
+   "sys": 24,
+   "type": "LM",
+   "plx": 264.1269,
+   "plx_err": 0.0413,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 111.852079036,
+   "dec": 5.225789303,
+   "names": {
+    "common": "Luyten's Star",
+    "simbad": "BD+05 1668",
+    "hip": "HIP 36208",
+    "gaia": "Gaia DR3 3139847906307949696"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "Teegarden's Star",
+   "system": "Teegarden's Star",
+   "sys": 25,
+   "type": "LM",
+   "plx": 260.9884,
+   "plx_err": 0.0934,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 43.253715805,
+   "dec": 16.88128672,
+   "names": {
+    "gaia": "Gaia DR3 35227046884571776"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "Kapteyn's Star",
+   "system": "Kapteyn's Star",
+   "sys": 26,
+   "type": "LM",
+   "plx": 254.1986,
+   "plx_err": 0.0168,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "sdM1",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 77.919124329,
+   "dec": -45.018433814,
+   "names": {
+    "gj": "GJ 191",
+    "hd": "HD 33793",
+    "hip": "HIP 24186",
+    "gaia": "Gaia DR3 4810594479418041856"
+   }
+  },
+  {
+   "name": "AX Mic",
+   "system": "AX Mic",
+   "sys": 27,
+   "type": "LM",
+   "plx": 251.9124,
+   "plx_err": 0.0352,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 319.313621118,
+   "dec": -38.867362204,
+   "names": {
+    "common": "Lacaille 8760",
+    "gj": "GJ 825",
+    "hd": "HD 202560",
+    "hip": "HIP 105090",
+    "gaia": "Gaia DR3 6583272171336048640"
+   }
+  },
+  {
+   "name": "HD 239960 A",
+   "system": "HD 239960",
+   "sys": 28,
+   "type": "LM",
+   "plx": 249.3926,
+   "plx_err": 0.1653,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M3",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 336.998144111,
+   "dec": 57.69502507,
+   "names": {
+    "common": "Kruger 60 A",
+    "simbad": "HD 239960A",
+    "gj": "GJ 860 A",
+    "gaia": "Gaia DR3 2007876324466455040"
+   }
+  },
+  {
+   "name": "HD 239960 B",
+   "system": "HD 239960",
+   "sys": 28,
+   "type": "LM",
+   "plx": 249.9668,
+   "plx_err": 0.7414,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M4",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 336.999154786,
+   "dec": 57.697150515,
+   "names": {
+    "common": "DO Cep",
+    "simbad": "HD 239960B",
+    "gj": "GJ 860 B",
+    "gaia": "Gaia DR3 2007876324472098432"
+   }
+  },
+  {
+   "name": "SCR J1845-6357 A",
+   "system": "SCR J1845-6357",
+   "sys": 29,
+   "type": "LM",
+   "plx": 249.6651,
+   "plx_err": 0.133,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M8",
+   "sp_ref": "2012A&A...540A.131V",
+   "ra": 281.271888539,
+   "dec": -63.963180586,
+   "names": {
+    "simbad": "SCR J1845-6357",
+    "gaia": "Gaia DR3 6439125097427143808"
+   }
+  },
+  {
+   "name": "SCR J1845-6357 B",
+   "system": "SCR J1845-6357",
+   "sys": 29,
+   "type": "BD",
+   "plx": 249.6651,
+   "plx_err": 0.133,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "SCR J1845-6357 A",
+   "sp": "T6",
+   "sp_ref": "2012A&A...540A.131V",
+   "ra": 281.271549235,
+   "dec": -63.962783825,
+   "names": {
+    "simbad": "SCR J1845-6357B"
+   }
+  },
+  {
+   "name": "DENIS J104814.6-395606",
+   "system": "DENIS J104814.6-395606",
+   "sys": 30,
+   "type": "LM",
+   "plx": 247.2156,
+   "plx_err": 0.0512,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M9",
+   "sp_ref": "2013A&A...556A..15R",
+   "ra": 162.060723377,
+   "dec": -39.935234095,
+   "names": {
+    "gaia": "Gaia DR3 5393446658454453632"
+   }
+  },
+  {
+   "name": "Ross 614 A",
+   "system": "Ross 614",
+   "sys": 31,
+   "type": "LM",
+   "plx": 242.9659,
+   "plx_err": 0.8833,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M4.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 97.347456795,
+   "dec": -2.81356206,
+   "names": {
+    "common": "V577 Mon A",
+    "gj": "GJ 234 A",
+    "hip": "HIP 30920",
+    "gaia": "Gaia DR3 3117120863523946368"
+   }
+  },
+  {
+   "name": "Ross 614 B",
+   "system": "Ross 614",
+   "sys": 31,
+   "type": "LM",
+   "plx": 242.9659,
+   "plx_err": 0.8833,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "Ross 614 A",
+   "ra": 97.347456795,
+   "dec": -2.81356206,
+   "names": {
+    "common": "V577 Mon B",
+    "gj": "GJ 234 B"
+   }
+  },
+  {
+   "name": "UGPS J072227.51-054031.2",
+   "system": "UGPS J072227.51-054031.2",
+   "sys": 32,
+   "type": "BD",
+   "plx": 242.8,
+   "plx_err": 2.4,
+   "plx_ref": "2012ApJ...748...74L",
+   "sp": "> T9",
+   "sp_ref": "2010MNRAS.408L..56L",
+   "ra": 110.614629,
+   "dec": -5.675336,
+   "names": {}
+  },
+  {
+   "name": "Wolf 1061",
+   "system": "V2306 Oph",
+   "sys": 33,
+   "type": "LM",
+   "plx": 232.139,
+   "plx_err": 0.0268,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 247.575243309,
+   "dec": -12.662589227,
+   "names": {
+    "simbad": "BD-12 4523",
+    "gj": "GJ 628",
+    "hip": "HIP 80824",
+    "gaia": "Gaia DR3 4330690742322011520"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "Wolf 28",
+   "system": "Wolf 28",
+   "sys": 34,
+   "type": "WD",
+   "plx": 231.78,
+   "plx_err": 0.0183,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DZ",
+   "sp_ref": "2017AJ....154...32S",
+   "ra": 12.29124307,
+   "dec": 5.388609394,
+   "names": {
+    "common": "van Maanen's Star",
+    "gj": "GJ 35",
+    "hip": "HIP 3829",
+    "gaia": "Gaia DR3 2552928187080872832"
+   }
+  },
+  {
+   "name": "Wolf 424 A",
+   "system": "Wolf 424",
+   "sys": 35,
+   "type": "LM",
+   "plx": 231.1185,
+   "plx_err": 0.5119,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 188.32257347,
+   "dec": 9.021123588,
+   "names": {
+    "common": "FL Vir A",
+    "simbad": "Wolf 424",
+    "gj": "GJ 473 A",
+    "gaia": "Gaia DR3 3902874650602495232"
+   }
+  },
+  {
+   "name": "Wolf 424 B",
+   "system": "Wolf 424",
+   "sys": 35,
+   "type": "LM",
+   "plx": 223.4775,
+   "plx_err": 0.4665,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M7",
+   "sp_ref": "1997AJ....113.2246R",
+   "ra": 188.322374061,
+   "dec": 9.020926471,
+   "names": {
+    "common": "FL Vir B",
+    "simbad": "Wolf 424",
+    "gj": "GJ 473 B",
+    "gaia": "Gaia DR3 3902874650601954816"
+   }
+  },
+  {
+   "name": "HD 225213",
+   "system": "HD 225213",
+   "sys": 36,
+   "type": "LM",
+   "plx": 230.097,
+   "plx_err": 0.0362,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 1.351785146,
+   "dec": -37.357363313,
+   "names": {
+    "gj": "GJ 1",
+    "hip": "HIP 439",
+    "gaia": "Gaia DR3 2306965202564744064"
+   }
+  },
+  {
+   "name": "GJ 9066",
+   "system": "TZ Ari",
+   "sys": 37,
+   "type": "LM",
+   "plx": 223.7321,
+   "plx_err": 0.0699,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 30.053984666,
+   "dec": 13.051944602,
+   "names": {
+    "simbad": "TZ Ari",
+    "gj": "GJ 83.1",
+    "gaia": "Gaia DR3 76868614540049408"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 687",
+   "system": "BD+68 946",
+   "sys": 38,
+   "type": "LM",
+   "plx": 219.7898,
+   "plx_err": 0.021,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 264.107913789,
+   "dec": 68.339141564,
+   "names": {
+    "simbad": "BD+68 946",
+    "hip": "HIP 86162",
+    "gaia": "Gaia DR3 1637645127018395776"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "GJ 674",
+   "system": "CD-46 11540",
+   "sys": 39,
+   "type": "LM",
+   "plx": 219.6463,
+   "plx_err": 0.0262,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 262.166439909,
+   "dec": -46.895191138,
+   "names": {
+    "simbad": "CD-46 11540",
+    "hip": "HIP 85523",
+    "gaia": "Gaia DR3 5951824121022278144"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "WISE J163940.83-684738.6",
+   "system": "WISE J163940.83-684738.6",
+   "sys": 40,
+   "type": "BD",
+   "plx": 219.6,
+   "plx_err": 2.3,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0pec",
+   "sp_ref": "2015ApJ...804...92S",
+   "ra": 249.915526137,
+   "dec": -68.785178062,
+   "names": {}
+  },
+  {
+   "name": "LP 731-58",
+   "system": "LP 731-58",
+   "sys": 41,
+   "type": "LM",
+   "plx": 219.3302,
+   "plx_err": 0.0602,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 162.05255938,
+   "dec": -11.336002969,
+   "names": {
+    "gj": "GJ 3622",
+    "gaia": "Gaia DR3 3757613049856225792"
+   }
+  },
+  {
+   "name": "LAWD 37",
+   "system": "LAWD 37",
+   "sys": 42,
+   "type": "WD",
+   "plx": 215.6753,
+   "plx_err": 0.0181,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DQ",
+   "sp_ref": "2017AJ....154...32S",
+   "ra": 176.428820565,
+   "dec": -64.841517213,
+   "names": {
+    "gj": "GJ 440",
+    "hip": "HIP 57367",
+    "gaia": "Gaia DR3 5332606522595645952"
+   }
+  },
+  {
+   "name": "GJ 1245 A",
+   "system": "GJ 1245",
+   "sys": 43,
+   "type": "LM",
+   "plx": 213.1329,
+   "plx_err": 0.5737,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 298.477011645,
+   "dec": 44.41426007,
+   "names": {
+    "gaia": "Gaia DR3 2079074130463898624"
+   }
+  },
+  {
+   "name": "GJ 1245 C",
+   "system": "GJ 1245",
+   "sys": 43,
+   "type": "LM",
+   "plx": 213.1329,
+   "plx_err": 0.5737,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "GJ 1245 A",
+   "sp": "M8",
+   "sp_ref": "2015ApJ...800...95L",
+   "ra": 298.477011645,
+   "dec": 44.41426007,
+   "names": {}
+  },
+  {
+   "name": "GJ 1245 B",
+   "system": "GJ 1245",
+   "sys": 43,
+   "type": "LM",
+   "plx": 214.5745,
+   "plx_err": 0.0476,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 298.479752098,
+   "dec": 44.415040904,
+   "names": {
+    "gaia": "Gaia DR3 2079073928612821760"
+   }
+  },
+  {
+   "name": "WISEP J174124.25+255319.5",
+   "system": "WISEP J174124.25+255319.5",
+   "sys": 44,
+   "type": "BD",
+   "plx": 214.3,
+   "plx_err": 2.8,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T9",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 265.352586,
+   "dec": 25.892878,
+   "names": {}
+  },
+  {
+   "name": "GJ 876",
+   "system": "IL Aqr",
+   "sys": 45,
+   "type": "LM",
+   "plx": 213.7873,
+   "plx_err": 0.0739,
+   "plx_ref": "2022yCat.1355....0G",
+   "sp": "M4",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 343.319718613,
+   "dec": -14.263695714,
+   "names": {
+    "common": "IL Aqr",
+    "simbad": "BD-15 6290",
+    "hip": "HIP 113020",
+    "gaia": "Gaia DR3 2603090003484152064"
+   },
+   "planets_in_source": 4
+  },
+  {
+   "name": "L 143-23",
+   "system": "L 143-23",
+   "sys": 46,
+   "type": "LM",
+   "plx": 206.9698,
+   "plx_err": 0.0448,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2013A&A...556A..15R",
+   "ra": 161.088470464,
+   "dec": -61.209798712,
+   "names": {
+    "gj": "GJ 3618",
+    "gaia": "Gaia DR3 5254061535106490112"
+   }
+  },
+  {
+   "name": "G 158-27",
+   "system": "G 158-27",
+   "sys": 47,
+   "type": "LM",
+   "plx": 206.35,
+   "plx_err": 0.0474,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 1.679988829,
+   "dec": -7.538060862,
+   "names": {
+    "gj": "GJ 1002",
+    "gaia": "Gaia DR3 2441630500517079808"
+   }
+  },
+  {
+   "name": "DENIS J025503.3-470049",
+   "system": "DENIS J025503.3-470049",
+   "sys": 48,
+   "type": "BD",
+   "plx": 205.4251,
+   "plx_err": 0.1857,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L9",
+   "sp_ref": "2014AJ....147...34S",
+   "ra": 43.765386277,
+   "dec": -47.014265807,
+   "names": {
+    "common": "DENIS 0255-4700",
+    "gaia": "Gaia DR3 4752399493622045696"
+   }
+  },
+  {
+   "name": "HD 88230",
+   "system": "HD 88230",
+   "sys": 49,
+   "type": "*",
+   "plx": 205.3148,
+   "plx_err": 0.0224,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K7.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 152.842249788,
+   "dec": 49.454236391,
+   "names": {
+    "gj": "GJ 380",
+    "hip": "HIP 49908",
+    "gaia": "Gaia DR3 823773494718931968"
+   }
+  },
+  {
+   "name": "BD+44 2051 A",
+   "system": "BD+44 2051",
+   "sys": 50,
+   "type": "LM",
+   "plx": 203.8876,
+   "plx_err": 0.0332,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 166.369070621,
+   "dec": 43.526774152,
+   "names": {
+    "simbad": "BD+44 2051",
+    "gj": "GJ 412 A",
+    "hip": "HIP 54211",
+    "gaia": "Gaia DR3 778947814402602752"
+   }
+  },
+  {
+   "name": "BD+44 2051 B",
+   "system": "BD+44 2051",
+   "sys": 50,
+   "type": "LM",
+   "plx": 203.8323,
+   "plx_err": 0.05,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 166.378689923,
+   "dec": 43.521634776,
+   "names": {
+    "common": "WX UMa",
+    "simbad": "BD+44 2051B",
+    "gj": "GJ 412 B",
+    "gaia": "Gaia DR3 778947608243864320"
+   }
+  },
+  {
+   "name": "BD+20 2465",
+   "system": "BD+20 2465",
+   "sys": 51,
+   "type": "LM",
+   "plx": 201.4064,
+   "plx_err": 0.0296,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 154.901170075,
+   "dec": 19.870002901,
+   "names": {
+    "common": "AD Leo",
+    "gj": "GJ 388",
+    "gaia": "Gaia DR3 625453654702751872"
+   }
+  },
+  {
+   "name": "GJ 832",
+   "system": "HD 204961",
+   "sys": 52,
+   "type": "LM",
+   "plx": 201.3252,
+   "plx_err": 0.0237,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 323.391562995,
+   "dec": -49.008999841,
+   "names": {
+    "simbad": "HD 204961",
+    "hd": "HD 204961",
+    "hip": "HIP 106440",
+    "gaia": "Gaia DR3 6562924609150908416"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 682",
+   "system": "CD-44 11909",
+   "sys": 53,
+   "type": "LM",
+   "plx": 199.6944,
+   "plx_err": 0.0312,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 264.265272737,
+   "dec": -44.319212915,
+   "names": {
+    "simbad": "CD-44 11909",
+    "hip": "HIP 86214",
+    "gaia": "Gaia DR3 5955305209191546112"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 166 A",
+   "system": "omi02 Eri",
+   "sys": 54,
+   "type": "*",
+   "plx": 199.608,
+   "plx_err": 0.1208,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K0.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 63.817998412,
+   "dec": -7.652869661,
+   "names": {
+    "common": "Keid",
+    "hd": "HD 26965",
+    "hip": "HIP 19849",
+    "gaia": "Gaia DR3 3195919528989223040"
+   }
+  },
+  {
+   "name": "GJ 166 B",
+   "system": "omi02 Eri",
+   "sys": 54,
+   "type": "WD",
+   "plx": 199.6911,
+   "plx_err": 0.0512,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DA2.9",
+   "sp_ref": "2011ApJ...743..138G",
+   "ra": 63.840815492,
+   "dec": -7.658112218,
+   "names": {
+    "hd": "HD 26976",
+    "gaia": "Gaia DR3 3195919254111315712"
+   }
+  },
+  {
+   "name": "GJ 166 C",
+   "system": "omi02 Eri",
+   "sys": 54,
+   "type": "LM",
+   "plx": 199.4516,
+   "plx_err": 0.0692,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 63.839733325,
+   "dec": -7.655748494,
+   "names": {
+    "common": "DY Eri",
+    "gaia": "Gaia DR3 3195919254111314816"
+   }
+  },
+  {
+   "name": "EV Lac",
+   "system": "EV Lac",
+   "sys": 55,
+   "type": "LM",
+   "plx": 197.9573,
+   "plx_err": 0.022,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 341.707213586,
+   "dec": 44.333992882,
+   "names": {
+    "gj": "GJ 873",
+    "hip": "HIP 112460",
+    "gaia": "Gaia DR3 1934263333784036736"
+   }
+  },
+  {
+   "name": "G 9-38 A",
+   "system": "G 9-38",
+   "sys": 56,
+   "type": "LM",
+   "plx": 194.1443,
+   "plx_err": 0.1228,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M7",
+   "sp_ref": "2014AJ....147...20N",
+   "ra": 134.562812215,
+   "dec": 19.763405035,
+   "names": {
+    "common": "EI Cnc A",
+    "gj": "GJ 1116 A",
+    "gaia": "Gaia DR3 660597997696173440"
+   }
+  },
+  {
+   "name": "G 9-38 B",
+   "system": "G 9-38",
+   "sys": 56,
+   "type": "LM",
+   "plx": 196.2619,
+   "plx_err": 0.1976,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M7",
+   "sp_ref": "2014AJ....147...20N",
+   "ra": 134.563117216,
+   "dec": 19.762732423,
+   "names": {
+    "common": "EI Cnc B",
+    "gj": "GJ 1116 B",
+    "gaia": "Gaia DR3 660597997697274752"
+   }
+  },
+  {
+   "name": "70 Oph A",
+   "system": "70 Oph",
+   "sys": 57,
+   "type": "*",
+   "plx": 195.5674,
+   "plx_err": 0.1964,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K0",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 271.363535055,
+   "dec": 2.500146282,
+   "names": {
+    "gj": "GJ 702 A",
+    "hd": "HD 165341 A",
+    "hip": "HIP 88601",
+    "gaia": "Gaia DR3 4468557611984384512"
+   }
+  },
+  {
+   "name": "70 Oph B",
+   "system": "70 Oph",
+   "sys": 57,
+   "type": "*",
+   "plx": 195.8563,
+   "plx_err": 0.2535,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K4",
+   "sp_ref": "1967AJ.....72.1334C",
+   "ra": 271.364428901,
+   "dec": 2.498946997,
+   "names": {
+    "gj": "GJ 702 B",
+    "hd": "HD 165341 B",
+    "gaia": "Gaia DR3 4468557611977674496"
+   }
+  },
+  {
+   "name": "alf Aql",
+   "system": "alf Aql",
+   "sys": 58,
+   "type": "*",
+   "plx": 194.95,
+   "plx_err": 0.57,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "A7",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 297.695827296,
+   "dec": 8.868321196,
+   "names": {
+    "common": "Altair",
+    "gj": "GJ 768",
+    "hd": "HD 187642",
+    "hip": "HIP 97649"
+   }
+  },
+  {
+   "name": "2MASS J15065257+7027247",
+   "system": "2MASS J15065257+7027247",
+   "sys": 59,
+   "type": "BD",
+   "plx": 193.9412,
+   "plx_err": 0.6277,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T6",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 226.718502318,
+   "dec": 70.456986467,
+   "names": {
+    "gaia": "Gaia DR3 1695191332232990720"
+   }
+  },
+  {
+   "name": "G 99-49",
+   "system": "G 99-49",
+   "sys": 60,
+   "type": "LM",
+   "plx": 192.0135,
+   "plx_err": 0.031,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 90.014600924,
+   "dec": 2.706553494,
+   "names": {
+    "gj": "GJ 3379",
+    "gaia": "Gaia DR3 3316364602541746048"
+   }
+  },
+  {
+   "name": "2MASS J08173001-6155158",
+   "system": "2MASS J08173001-6155158",
+   "sys": 61,
+   "type": "BD",
+   "plx": 191.8362,
+   "plx_err": 0.4186,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T6",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 124.374995336,
+   "dec": -61.921016285,
+   "names": {
+    "gaia": "Gaia DR3 5278042880077383040"
+   }
+  },
+  {
+   "name": "G 254-29",
+   "system": "G 254-29",
+   "sys": 62,
+   "type": "LM",
+   "plx": 190.3251,
+   "plx_err": 0.0194,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 176.922445477,
+   "dec": 78.691160062,
+   "names": {
+    "gj": "GJ 445",
+    "hip": "HIP 57544",
+    "gaia": "Gaia DR3 1129149723913123456"
+   }
+  },
+  {
+   "name": "WISEA J154045.67-510139.3",
+   "system": "WISEA J154045.67-510139.3",
+   "sys": 63,
+   "type": "LM",
+   "plx": 187.729,
+   "plx_err": 0.0496,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6.5",
+   "sp_ref": "2016ApJS..224...36K",
+   "ra": 235.18140188,
+   "dec": -51.02665699,
+   "names": {
+    "gaia": "Gaia DR3 5985290231327158144"
+   }
+  },
+  {
+   "name": "2MASS J09393548-2448279",
+   "system": "2MASS J09393548-2448279",
+   "sys": 64,
+   "type": "BD",
+   "plx": 187.3,
+   "plx_err": 4.6,
+   "plx_ref": "2008ApJ...689L..53B",
+   "sp": "T8",
+   "sp_ref": "2006APJ...639.1095B",
+   "ra": 144.897874,
+   "dec": -24.807762,
+   "names": {}
+  },
+  {
+   "name": "GJ 3323",
+   "system": "LP 656-38",
+   "sys": 65,
+   "type": "LM",
+   "plx": 186.0466,
+   "plx_err": 0.0277,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 75.489275551,
+   "dec": -6.946215633,
+   "names": {
+    "simbad": "LP 656-38",
+    "gaia": "Gaia DR3 3187115498866675456"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "HD 119850",
+   "system": "HD 119850",
+   "sys": 66,
+   "type": "LM",
+   "plx": 183.9962,
+   "plx_err": 0.0253,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 206.432398166,
+   "dec": 14.891519919,
+   "names": {
+    "gj": "GJ 526",
+    "hip": "HIP 67155",
+    "gaia": "Gaia DR3 3741297293732404352"
+   }
+  },
+  {
+   "name": "GJ 169.1 A",
+   "system": "G 175-34",
+   "sys": 67,
+   "type": "LM",
+   "plx": 181.2438,
+   "plx_err": 0.0499,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 67.797976791,
+   "dec": 58.97707329,
+   "names": {
+    "common": "Stein 2051 A",
+    "gaia": "Gaia DR3 470826482637310080"
+   }
+  },
+  {
+   "name": "GJ 169.1 B",
+   "system": "G 175-34",
+   "sys": 67,
+   "type": "WD",
+   "plx": 181.273,
+   "plx_err": 0.0203,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DC",
+   "sp_ref": "2015ApJS..219...19L",
+   "ra": 67.802381002,
+   "dec": 58.978136864,
+   "names": {
+    "common": "Stein 2051 B",
+    "gaia": "Gaia DR3 470826482637310848"
+   }
+  },
+  {
+   "name": "2MASS J11145133-2618235",
+   "system": "2MASS J11145133-2618235",
+   "sys": 68,
+   "type": "BD",
+   "plx": 179.2,
+   "plx_err": 1.4,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T7.5",
+   "sp_ref": "2006APJ...639.1095B",
+   "ra": 168.713905,
+   "dec": -26.306545,
+   "names": {}
+  },
+  {
+   "name": "GJ 251",
+   "system": "HD 265866",
+   "sys": 69,
+   "type": "LM",
+   "plx": 179.0629,
+   "plx_err": 0.028,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 103.703991931,
+   "dec": 33.268177302,
+   "names": {
+    "common": "Wolf 294",
+    "simbad": "HD 265866",
+    "hd": "HD 265866",
+    "hip": "HIP 33226",
+    "gaia": "Gaia DR3 939072613334579328"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "LP 816-60",
+   "system": "LP 816-60",
+   "sys": 70,
+   "type": "LM",
+   "plx": 177.9312,
+   "plx_err": 0.0365,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 313.137569184,
+   "dec": -16.974723134,
+   "names": {
+    "hip": "HIP 103039",
+    "gaia": "Gaia DR3 6882963066420161664"
+   }
+  },
+  {
+   "name": "WISE J035000.32-565830.2",
+   "system": "WISE J035000.32-565830.2",
+   "sys": 71,
+   "type": "BD",
+   "plx": 176.4,
+   "plx_err": 2.3,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y1",
+   "sp_ref": "2012ApJ...753..156K",
+   "ra": 57.502495392,
+   "dec": -56.973385539,
+   "names": {}
+  },
+  {
+   "name": "2MASSI J1835379+325954",
+   "system": "2MASSI J1835379+325954",
+   "sys": 72,
+   "type": "LM",
+   "plx": 175.793,
+   "plx_err": 0.0468,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M8.5",
+   "sp_ref": "2012AJ....144...99D",
+   "ra": 278.907833845,
+   "dec": 32.998143361,
+   "names": {
+    "gaia": "Gaia DR3 2091177593123254016"
+   }
+  },
+  {
+   "name": "HD 36395",
+   "system": "HD 36395",
+   "sys": 73,
+   "type": "LM",
+   "plx": 175.3131,
+   "plx_err": 0.0204,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 82.864149105,
+   "dec": -3.67722889,
+   "names": {
+    "gj": "GJ 205",
+    "hip": "HIP 25878",
+    "gaia": "Gaia DR3 3209938366665770752"
+   }
+  },
+  {
+   "name": "2MASSI J0415195-093506",
+   "system": "2MASSI J0415195-093506",
+   "sys": 74,
+   "type": "BD",
+   "plx": 175.2,
+   "plx_err": 1.7,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T8",
+   "sp_ref": "2003AJ....126.2487B",
+   "ra": 63.831432,
+   "dec": -9.585187,
+   "names": {}
+  },
+  {
+   "name": "GJ 229 A",
+   "system": "HD 42581",
+   "sys": 75,
+   "type": "LM",
+   "plx": 173.574,
+   "plx_err": 0.017,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 92.6442289,
+   "dec": -21.864626764,
+   "names": {
+    "simbad": "HD 42581",
+    "hd": "HD 42581 A",
+    "hip": "HIP 29295",
+    "gaia": "Gaia DR3 2940856402123426176"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 229 B",
+   "system": "HD 42581",
+   "sys": 75,
+   "type": "BD",
+   "plx": 173.19,
+   "plx_err": 1.12,
+   "plx_ref": "2012ApJ...752...56F",
+   "sp": "T7pec",
+   "sp_ref": "2006APJ...639.1095B",
+   "ra": 92.645,
+   "dec": -21.866666667,
+   "names": {
+    "simbad": "HD 42581B",
+    "hd": "HD 42581 B"
+   }
+  },
+  {
+   "name": "sig Dra",
+   "system": "sig Dra",
+   "sys": 76,
+   "type": "*",
+   "plx": 173.4939,
+   "plx_err": 0.0748,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G9",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 293.089959208,
+   "dec": 69.661176613,
+   "names": {
+    "common": "Alsafi",
+    "gj": "GJ 764",
+    "hd": "HD 185144",
+    "hip": "HIP 96100",
+    "gaia": "Gaia DR3 2261614264931057664"
+   }
+  },
+  {
+   "name": "Ross 47",
+   "system": "Ross 47",
+   "sys": 77,
+   "type": "LM",
+   "plx": 172.6762,
+   "plx_err": 0.0286,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 85.538615364,
+   "dec": 12.489334677,
+   "names": {
+    "common": "V1352 Ori",
+    "gj": "GJ 213",
+    "hip": "HIP 26857",
+    "gaia": "Gaia DR3 3340477717172813568"
+   }
+  },
+  {
+   "name": "GJ 570 A",
+   "system": "GJ 570",
+   "sys": 78,
+   "type": "*",
+   "plx": 169.8843,
+   "plx_err": 0.0653,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K4",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 224.366669966,
+   "dec": -21.415479796,
+   "names": {
+    "common": "KX Lib",
+    "hd": "HD 131977",
+    "hip": "HIP 73184",
+    "gaia": "Gaia DR3 6232511606838403968"
+   }
+  },
+  {
+   "name": "GJ 570 B",
+   "system": "GJ 570",
+   "sys": 78,
+   "type": "LM",
+   "plx": 168.77,
+   "plx_err": 21.54,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "M1",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 224.360831897,
+   "dec": -21.411416119,
+   "names": {
+    "hd": "HD 131976",
+    "hip": "HIP 73182",
+    "gaia": "Gaia DR3 6232511675556408320"
+   }
+  },
+  {
+   "name": "GJ 570 C",
+   "system": "GJ 570",
+   "sys": 78,
+   "type": "LM?",
+   "plx": 168.77,
+   "plx_err": 21.54,
+   "plx_ref": "2007A&A...474..653V",
+   "plx_from": "GJ 570 B",
+   "ra": 224.360831897,
+   "dec": -21.411416119,
+   "names": {}
+  },
+  {
+   "name": "GJ 570 D",
+   "system": "GJ 570",
+   "sys": 78,
+   "type": "BD",
+   "plx": 169.3,
+   "plx_err": 1.7,
+   "plx_ref": "2012ApJ...752...56F",
+   "sp": "T7",
+   "sp_ref": "2003AJ....126.2487B",
+   "ra": 224.312344,
+   "dec": -21.363264,
+   "names": {}
+  },
+  {
+   "name": "L 205-128",
+   "system": "L 205-128",
+   "sys": 79,
+   "type": "LM",
+   "plx": 169.8042,
+   "plx_err": 0.0465,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 266.642637815,
+   "dec": -57.319044011,
+   "names": {
+    "gj": "GJ 693",
+    "hip": "HIP 86990",
+    "gaia": "Gaia DR3 5918660719983560192"
+   }
+  },
+  {
+   "name": "L 347-14",
+   "system": "L 347-14",
+   "sys": 80,
+   "type": "LM",
+   "plx": 169.2351,
+   "plx_err": 0.0588,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 290.199934665,
+   "dec": -45.558234318,
+   "names": {
+    "gj": "GJ 754",
+    "gaia": "Gaia DR3 6663600360560306560"
+   }
+  },
+  {
+   "name": "BR Psc",
+   "system": "BR Psc",
+   "sys": 81,
+   "type": "LM",
+   "plx": 169.2163,
+   "plx_err": 0.0281,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 357.302187855,
+   "dec": 2.401223743,
+   "names": {
+    "gj": "GJ 908",
+    "hip": "HIP 117473",
+    "gaia": "Gaia DR3 2739689239311660672"
+   }
+  },
+  {
+   "name": "GJ 752 A",
+   "system": "HD 180617",
+   "sys": 82,
+   "type": "LM",
+   "plx": 169.0615,
+   "plx_err": 0.0239,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 289.230235704,
+   "dec": 5.168900154,
+   "names": {
+    "common": "V1428 Aql",
+    "hd": "HD 180617",
+    "hip": "HIP 94761",
+    "gaia": "Gaia DR3 4293318823182081408"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "GJ 752 B",
+   "system": "HD 180617",
+   "sys": 82,
+   "type": "LM",
+   "plx": 168.9537,
+   "plx_err": 0.0668,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M8",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 289.240045646,
+   "dec": 5.150444703,
+   "names": {
+    "common": "vB 10",
+    "gaia": "Gaia DR3 4293315765165489536"
+   }
+  },
+  {
+   "name": "CD-40 9712",
+   "system": "CD-40 9712",
+   "sys": 83,
+   "type": "LM",
+   "plx": 168.9965,
+   "plx_err": 0.027,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 233.053884629,
+   "dec": -41.275591787,
+   "names": {
+    "gj": "GJ 588",
+    "hip": "HIP 76074",
+    "gaia": "Gaia DR3 6002807341299977216"
+   }
+  },
+  {
+   "name": "eta Cas A",
+   "system": "eta Cas",
+   "sys": 84,
+   "type": "*",
+   "plx": 168.8322,
+   "plx_err": 0.1663,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "F9.0",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 12.276227477,
+   "dec": 57.815177289,
+   "names": {
+    "common": "Achird",
+    "gj": "GJ 34 A",
+    "hd": "HD 4614 A",
+    "hip": "HIP 3821",
+    "gaia": "Gaia DR3 425040000962559616"
+   }
+  },
+  {
+   "name": "eta Cas B",
+   "system": "eta Cas",
+   "sys": 84,
+   "type": "*",
+   "plx": 168.7186,
+   "plx_err": 0.0216,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K7e",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 12.271632751,
+   "dec": 57.817826242,
+   "names": {
+    "gj": "GJ 34 B",
+    "hd": "HD 4614 B",
+    "gaia": "Gaia DR3 425040000962497792"
+   }
+  },
+  {
+   "name": "36 Oph A",
+   "system": "36 Oph",
+   "sys": 85,
+   "type": "*",
+   "plx": 168.1303,
+   "plx_err": 0.1081,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 258.83743261,
+   "dec": -26.602825957,
+   "names": {
+    "common": "Guniibuu",
+    "gj": "GJ 663 A",
+    "hd": "HD 155886",
+    "gaia": "Gaia DR3 4109030160308317312"
+   }
+  },
+  {
+   "name": "36 Oph B",
+   "system": "36 Oph",
+   "sys": 85,
+   "type": "*",
+   "plx": 168.0031,
+   "plx_err": 0.1343,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K1",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 258.836598535,
+   "dec": -26.601699224,
+   "names": {
+    "gj": "GJ 663 B",
+    "hd": "HD 155885",
+    "hip": "HIP 84405",
+    "gaia": "Gaia DR3 4109030160308320128"
+   }
+  },
+  {
+   "name": "36 Oph C",
+   "system": "36 Oph",
+   "sys": 85,
+   "type": "*",
+   "plx": 167.9617,
+   "plx_err": 0.0311,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K5",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 259.055676726,
+   "dec": -26.546149046,
+   "names": {
+    "gj": "GJ 664",
+    "hd": "HD 156026",
+    "hip": "HIP 84478",
+    "gaia": "Gaia DR3 4109034455276324608"
+   }
+  },
+  {
+   "name": "Legget A",
+   "system": "HD 155876",
+   "sys": 86,
+   "type": "LM",
+   "plx": 167.29,
+   "plx_err": 5.2,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "M3",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 258.031999029,
+   "dec": 45.666281227,
+   "names": {
+    "common": "Furuhjelm 46 A",
+    "simbad": "GJ 661",
+    "gj": "GJ 661 A",
+    "hd": "HD 155876 A",
+    "hip": "HIP 84140",
+    "gaia": "Gaia DR3 1364668825433448704"
+   }
+  },
+  {
+   "name": "GJ 661 B",
+   "system": "HD 155876",
+   "sys": 86,
+   "type": "LM?",
+   "plx": 167.29,
+   "plx_err": 5.2,
+   "plx_ref": "2007A&A...474..653V",
+   "plx_from": "Legget A",
+   "ra": 258.031999029,
+   "dec": 45.666281227,
+   "names": {
+    "common": "Furuhjelm 46 B",
+    "simbad": "GJ 661",
+    "hd": "HD 155876 B",
+    "gaia": "Gaia DR3 1364668825433435776"
+   }
+  },
+  {
+   "name": "YZ CMi",
+   "system": "YZ CMi",
+   "sys": 87,
+   "type": "LM",
+   "plx": 166.9769,
+   "plx_err": 0.0343,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 116.167384603,
+   "dec": 3.552465341,
+   "names": {
+    "gj": "GJ 285",
+    "hip": "HIP 37766",
+    "gaia": "Gaia DR3 3136952686035250688"
+   }
+  },
+  {
+   "name": "WISE J154151.65-225024.9",
+   "system": "WISE J154151.65-225024.9",
+   "sys": 88,
+   "type": "BD",
+   "plx": 166.9,
+   "plx_err": 2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0.5",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 235.467882555,
+   "dec": -22.840194956,
+   "names": {}
+  },
+  {
+   "name": "G 158-50 A",
+   "system": "G 158-50",
+   "sys": 89,
+   "type": "LM",
+   "plx": 166.6,
+   "plx_err": 0.3,
+   "plx_ref": "2016AJ....152..141B",
+   "sp": "M4",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 3.866494336,
+   "dec": -16.133870602,
+   "names": {
+    "simbad": "G 158-50",
+    "gj": "GJ 1005 A",
+    "hip": "HIP 1242",
+    "gaia": "Gaia DR3 2368293487261055488"
+   }
+  },
+  {
+   "name": "G 158-50 B",
+   "system": "G 158-50",
+   "sys": 89,
+   "type": "LM",
+   "plx": 166.6,
+   "plx_err": 0.3,
+   "plx_ref": "2016AJ....152..141B",
+   "plx_from": "G 158-50 A",
+   "sp": "M4",
+   "sp_ref": "1997AJ....113.2246R",
+   "ra": 3.866494336,
+   "dec": -16.133870602,
+   "names": {
+    "simbad": "G 158-50",
+    "gj": "GJ 1005 B"
+   }
+  },
+  {
+   "name": "GJ 783 A",
+   "system": "IRAS 20079-3614",
+   "sys": 90,
+   "type": "*",
+   "plx": 166.3272,
+   "plx_err": 0.1065,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 302.799744871,
+   "dec": -36.101208812,
+   "names": {
+    "hd": "HD 191408 A",
+    "hip": "HIP 99461",
+    "gaia": "Gaia DR3 6697578465310949376"
+   }
+  },
+  {
+   "name": "GJ 783 B",
+   "system": "IRAS 20079-3614",
+   "sys": 90,
+   "type": "LM",
+   "plx": 166.3272,
+   "plx_err": 0.1065,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 783 A",
+   "sp": "M3.5",
+   "sp_ref": "1985ApJS...59..197B",
+   "ra": 302.799744871,
+   "dec": -36.101208812,
+   "names": {
+    "hd": "HD 191408 B"
+   }
+  },
+  {
+   "name": "HD 20794",
+   "system": "e Eri",
+   "sys": 91,
+   "type": "*",
+   "plx": 165.5242,
+   "plx_err": 0.0784,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G8",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 49.981878801,
+   "dec": -43.069781997,
+   "names": {
+    "simbad": "e Eri",
+    "gj": "GJ 139",
+    "hip": "HIP 15510",
+    "gaia": "Gaia DR3 4847957293278177024"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 268 A",
+   "system": "QY Aur",
+   "sys": 92,
+   "type": "LM",
+   "plx": 165.2147,
+   "plx_err": 0.0636,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5e",
+   "sp_ref": "1986AJ.....92.1424T",
+   "ra": 107.507639902,
+   "dec": 38.529468476,
+   "names": {
+    "common": "QY Aur A",
+    "hip": "HIP 34603",
+    "gaia": "Gaia DR3 946632924007399936"
+   }
+  },
+  {
+   "name": "GJ 268 B",
+   "system": "QY Aur",
+   "sys": 92,
+   "type": "LM",
+   "plx": 165.2147,
+   "plx_err": 0.0636,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 268 A",
+   "sp": "M5e",
+   "sp_ref": "1986AJ.....92.1424T",
+   "ra": 107.507639902,
+   "dec": 38.529468476,
+   "names": {
+    "common": "QY Aur B"
+   }
+  },
+  {
+   "name": "del Pav",
+   "system": "del Pav",
+   "sys": 93,
+   "type": "*",
+   "plx": 163.9544,
+   "plx_err": 0.1222,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G8",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 302.181703631,
+   "dec": -66.182067435,
+   "names": {
+    "gj": "GJ 780",
+    "hd": "HD 190248",
+    "hip": "HIP 99240",
+    "gaia": "Gaia DR3 6427464123776727168"
+   }
+  },
+  {
+   "name": "SIMP J013656.5+093347.3",
+   "system": "SIMP J013656.5+093347.3",
+   "sys": 94,
+   "type": "BD",
+   "plx": 163.4478,
+   "plx_err": 0.4629,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T2",
+   "sp_ref": "2010ApJ...710.1142B",
+   "ra": 24.235668925,
+   "dec": 9.563142213,
+   "names": {
+    "gaia": "Gaia DR3 2572901021957789568"
+   }
+  },
+  {
+   "name": "2MASSI J0937347+293142",
+   "system": "2MASSI J0937347+293142",
+   "sys": 95,
+   "type": "BD",
+   "plx": 162.85,
+   "plx_err": 3.88,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T7",
+   "sp_ref": "2003AJ....126.2487B",
+   "ra": 144.395332,
+   "dec": 29.528053,
+   "names": {}
+  },
+  {
+   "name": "HD 191849",
+   "system": "HD 191849",
+   "sys": 96,
+   "type": "LM",
+   "plx": 162.2171,
+   "plx_err": 0.0225,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 303.472484375,
+   "dec": -45.164019598,
+   "names": {
+    "gj": "GJ 784",
+    "hip": "HIP 99701",
+    "gaia": "Gaia DR3 6673000841376349696"
+   }
+  },
+  {
+   "name": "WISE J220905.73+271143.9",
+   "system": "WISE J220905.73+271143.9",
+   "sys": 97,
+   "type": "BD",
+   "plx": 161.7,
+   "plx_err": 2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2014AJ....147..113C",
+   "ra": 332.270022871,
+   "dec": 27.199481759,
+   "names": {}
+  },
+  {
+   "name": "EGGR 372",
+   "system": "EGGR 372",
+   "sys": 98,
+   "type": "WD",
+   "plx": 160.9952,
+   "plx_err": 0.0119,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DQ9P",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 267.033303415,
+   "dec": 70.876645014,
+   "names": {
+    "gj": "GJ 1221",
+    "gaia": "Gaia DR3 1638979384378696704"
+   }
+  },
+  {
+   "name": "BD-11 3759",
+   "system": "HN Lib",
+   "sys": 99,
+   "type": "LM",
+   "plx": 159.9225,
+   "plx_err": 0.0546,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 218.570048594,
+   "dec": -12.519559583,
+   "names": {
+    "common": "HN Lib",
+    "gj": "GJ 555",
+    "hip": "HIP 71253",
+    "gaia": "Gaia DR3 6324325225803432320"
+   }
+  },
+  {
+   "name": "BD+19 5116 A",
+   "system": "EQ Peg",
+   "sys": 100,
+   "type": "LM",
+   "plx": 159.6634,
+   "plx_err": 0.0341,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 352.967391047,
+   "dec": 19.937258444,
+   "names": {
+    "common": "EQ Peg A",
+    "gj": "GJ 896",
+    "hip": "HIP 116132",
+    "gaia": "Gaia DR3 2824770686019003904"
+   }
+  },
+  {
+   "name": "BD+19 5116 B",
+   "system": "EQ Peg",
+   "sys": 100,
+   "type": "LM",
+   "plx": 159.9085,
+   "plx_err": 0.0513,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 352.969063907,
+   "dec": 19.937223619,
+   "names": {
+    "common": "EQ Peg B",
+    "gj": "GJ 896 B",
+    "gaia": "Gaia DR3 2824770686019004032"
+   }
+  },
+  {
+   "name": "GJ 581",
+   "system": "HO Lib",
+   "sys": 101,
+   "type": "LM",
+   "plx": 158.7183,
+   "plx_err": 0.0301,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 229.86177891,
+   "dec": -7.722274859,
+   "names": {
+    "common": "HO Lib",
+    "simbad": "BD-07 4003",
+    "hip": "HIP 74995",
+    "gaia": "Gaia DR3 6322070093095493504"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "WISE J140518.39+553421.3",
+   "system": "WISE J140518.39+553421.3",
+   "sys": 102,
+   "type": "BD",
+   "plx": 158.2,
+   "plx_err": 2.6,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0(pec?)",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 211.338629967,
+   "dec": 55.57190558,
+   "names": {}
+  },
+  {
+   "name": "GJ 338 A",
+   "system": "MCC 541",
+   "sys": 103,
+   "type": "LM",
+   "plx": 157.8879,
+   "plx_err": 0.0197,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 138.594895263,
+   "dec": 52.68660875,
+   "names": {
+    "simbad": "HD 79210",
+    "hd": "HD 79210",
+    "gaia": "Gaia DR3 1022456139210632064"
+   }
+  },
+  {
+   "name": "GJ 338 B",
+   "system": "MCC 541",
+   "sys": 103,
+   "type": "LM",
+   "plx": 157.8825,
+   "plx_err": 0.0211,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 138.602845196,
+   "dec": 52.686361798,
+   "names": {
+    "simbad": "HD 79211",
+    "hd": "HD 79211",
+    "hip": "HIP 120005",
+    "gaia": "Gaia DR3 1022456104850892928"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "LP 368-128",
+   "system": "LP 368-128",
+   "sys": 104,
+   "type": "LM",
+   "plx": 157.2686,
+   "plx_err": 0.0535,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 135.098108828,
+   "dec": 21.834694816,
+   "names": {
+    "gaia": "Gaia DR3 685103912857072640"
+   }
+  },
+  {
+   "name": "2MASS J15031961+2525196",
+   "system": "2MASS J15031961+2525196",
+   "sys": 105,
+   "type": "BD",
+   "plx": 155.7758,
+   "plx_err": 0.7557,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T5.5",
+   "sp_ref": "2003AJ....125..850B",
+   "ra": 225.831712098,
+   "dec": 25.422165467,
+   "names": {
+    "gaia": "Gaia DR3 1267906854386665088"
+   }
+  },
+  {
+   "name": "LP 944-20",
+   "system": "LP 944-20",
+   "sys": 106,
+   "type": "LM",
+   "plx": 155.5982,
+   "plx_err": 0.0522,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M9",
+   "sp_ref": "2002AJ....124..519R",
+   "ra": 54.896884792,
+   "dec": -35.428789444,
+   "names": {
+    "gaia": "Gaia DR3 4860376345833699840"
+   }
+  },
+  {
+   "name": "EGGR 45",
+   "system": "EGGR 45",
+   "sys": 107,
+   "type": "WD",
+   "plx": 155.2373,
+   "plx_err": 0.0175,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DZ11",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 88.789710365,
+   "dec": -4.16862926,
+   "names": {
+    "common": "HL 4",
+    "gj": "GJ 9193",
+    "gaia": "Gaia DR3 3022956969731332096"
+   }
+  },
+  {
+   "name": "GL Vir",
+   "system": "GL Vir",
+   "sys": 108,
+   "type": "LM",
+   "plx": 154.6999,
+   "plx_err": 0.0445,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 184.74749887,
+   "dec": 11.126048121,
+   "names": {
+    "gj": "GJ 1156",
+    "gaia": "Gaia DR3 3907283967108054528"
+   }
+  },
+  {
+   "name": "GJ 625",
+   "system": "G 202-48",
+   "sys": 109,
+   "type": "LM",
+   "plx": 154.3503,
+   "plx_err": 0.0161,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 246.352595995,
+   "dec": 54.304101519,
+   "names": {
+    "simbad": "G 202-48",
+    "hip": "HIP 80459",
+    "gaia": "Gaia DR3 1428427236986209024"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "GJ 644 A",
+   "system": "HD 152751",
+   "sys": 110,
+   "type": "LM",
+   "plx": 153.9659,
+   "plx_err": 0.057,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3e",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 253.869864305,
+   "dec": -8.336456437,
+   "names": {
+    "common": "V1054 Oph",
+    "hd": "HD 152751 A",
+    "hip": "HIP 82817",
+    "gaia": "Gaia DR3 4339465085630200960"
+   }
+  },
+  {
+   "name": "GJ 644 Ba",
+   "system": "HD 152751",
+   "sys": 110,
+   "type": "LM?",
+   "plx": 153.9659,
+   "plx_err": 0.057,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 644 A",
+   "ra": 253.869864305,
+   "dec": -8.336456437,
+   "names": {
+    "simbad": "GJ 644 B",
+    "gj": "GJ 644 B",
+    "hd": "HD 152751 Ba"
+   }
+  },
+  {
+   "name": "GJ 644 Bb",
+   "system": "HD 152751",
+   "sys": 110,
+   "type": "LM?",
+   "plx": 153.9659,
+   "plx_err": 0.057,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 644 A",
+   "ra": 253.869864305,
+   "dec": -8.336456437,
+   "names": {
+    "simbad": "GJ 644 B",
+    "gj": "GJ 644 B",
+    "hd": "HD 152751 Bb"
+   }
+  },
+  {
+   "name": "GJ 644 C",
+   "system": "HD 152751",
+   "sys": 110,
+   "type": "LM",
+   "plx": 153.9659,
+   "plx_err": 0.057,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M7",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 253.896898905,
+   "dec": -8.394653631,
+   "names": {
+    "common": "VB 8",
+    "gaia": "Gaia DR3 4339417394313320192"
+   }
+  },
+  {
+   "name": "GJ 643",
+   "system": "HD 152751",
+   "sys": 110,
+   "type": "LM",
+   "plx": 153.8754,
+   "plx_err": 0.0474,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 253.85509269,
+   "dec": -8.322582492,
+   "names": {
+    "simbad": "Wolf 629",
+    "hip": "HIP 82809",
+    "gaia": "Gaia DR3 4339465360510320128"
+   }
+  },
+  {
+   "name": "L 100-115",
+   "system": "L 100-115",
+   "sys": 111,
+   "type": "LM",
+   "plx": 153.7593,
+   "plx_err": 0.0249,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2014AJ....148...91L",
+   "ra": 145.693095649,
+   "dec": -68.885002482,
+   "names": {
+    "gj": "GJ 1128",
+    "gaia": "Gaia DR3 5243594081269535872"
+   }
+  },
+  {
+   "name": "HD 219134",
+   "system": "HD 219134",
+   "sys": 112,
+   "type": "*",
+   "plx": 152.864,
+   "plx_err": 0.0494,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K3",
+   "sp_ref": "2018ApJS..238...29P",
+   "ra": 348.320729002,
+   "dec": 57.168356618,
+   "names": {
+    "gj": "GJ 892",
+    "hip": "HIP 114622",
+    "gaia": "Gaia DR3 2009481748875806976"
+   },
+   "planets_in_source": 4
+  },
+  {
+   "name": "WISEA J082507.37+280548.2",
+   "system": "WISEA J082507.37+280548.2",
+   "sys": 113,
+   "type": "BD",
+   "plx": 152.6,
+   "plx_err": 2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0.5",
+   "sp_ref": "2015ApJ...804...92S",
+   "ra": 126.280852647,
+   "dec": 28.0974668,
+   "names": {}
+  },
+  {
+   "name": "WISE J041022.71+150248.4",
+   "system": "WISE J041022.71+150248.4",
+   "sys": 114,
+   "type": "BD",
+   "plx": 151.3,
+   "plx_err": 2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 62.591987949,
+   "dec": 15.053042112,
+   "names": {}
+  },
+  {
+   "name": "2MASS J05212615+1025328",
+   "system": "2MASS J05212615+1025328",
+   "sys": 115,
+   "type": "BD",
+   "plx": 150.2,
+   "plx_err": 3,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T7.5",
+   "sp_ref": "2013A&A...557A..43B",
+   "ra": 80.358935542,
+   "dec": 10.425863398,
+   "names": {}
+  },
+  {
+   "name": "L 471-42",
+   "system": "L 471-42",
+   "sys": 116,
+   "type": "LM",
+   "plx": 150.0781,
+   "plx_err": 0.0322,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2006AJ....132.2360H",
+   "ra": 189.704576719,
+   "dec": -38.381575115,
+   "names": {
+    "gj": "GJ 3737",
+    "gaia": "Gaia DR3 6153483658836320384"
+   }
+  },
+  {
+   "name": "Ross 104",
+   "system": "Ross 104",
+   "sys": 117,
+   "type": "LM",
+   "plx": 148.1986,
+   "plx_err": 0.0253,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 165.017737529,
+   "dec": 22.832956949,
+   "names": {
+    "gj": "GJ 408",
+    "hip": "HIP 53767",
+    "gaia": "Gaia DR3 3988987164339438208"
+   }
+  },
+  {
+   "name": "ksi Boo A",
+   "system": "ksi Boo",
+   "sys": 118,
+   "type": "*",
+   "plx": 148.0695,
+   "plx_err": 0.1317,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G7",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 222.847451944,
+   "dec": 19.100449944,
+   "names": {
+    "gj": "GJ 566 A",
+    "hd": "HD 131156 A",
+    "gaia": "Gaia DR3 1237090738916392704"
+   }
+  },
+  {
+   "name": "ksi Boo B",
+   "system": "ksi Boo",
+   "sys": 118,
+   "type": "*",
+   "plx": 148.1793,
+   "plx_err": 0.0546,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K5",
+   "sp_ref": "1985ApJS...59..197B",
+   "ra": 222.846015341,
+   "dec": 19.101913259,
+   "names": {
+    "gj": "GJ 566 B",
+    "hd": "HD 131156 B",
+    "gaia": "Gaia DR3 1237090738916392832"
+   }
+  },
+  {
+   "name": "Ross 619",
+   "system": "Ross 619",
+   "sys": 119,
+   "type": "LM",
+   "plx": 147.7218,
+   "plx_err": 0.095,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 122.989871555,
+   "dec": 8.773042469,
+   "names": {
+    "gj": "GJ 299",
+    "gaia": "Gaia DR3 3098328182579892096"
+   }
+  },
+  {
+   "name": "G 41-14 A",
+   "system": "G 41-14",
+   "sys": 120,
+   "type": "LM",
+   "plx": 147.66,
+   "plx_err": 1.98,
+   "plx_ref": "2006AJ....132.2360H",
+   "sp": "M4e",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 134.734682013,
+   "dec": 8.473888522,
+   "names": {
+    "gj": "GJ 3522 A",
+    "gaia": "Gaia DR3 585250252550906624"
+   }
+  },
+  {
+   "name": "G 41-14 B",
+   "system": "G 41-14",
+   "sys": 120,
+   "type": "LM?",
+   "plx": 147.66,
+   "plx_err": 1.98,
+   "plx_ref": "2006AJ....132.2360H",
+   "plx_from": "G 41-14 A",
+   "ra": 134.734813253,
+   "dec": 8.473906433,
+   "names": {
+    "gaia": "Gaia DR3 585250248258396416"
+   }
+  },
+  {
+   "name": "G 41-14 C",
+   "system": "G 41-14",
+   "sys": 120,
+   "type": "LM?",
+   "plx": 147.66,
+   "plx_err": 1.98,
+   "plx_ref": "2006AJ....132.2360H",
+   "plx_from": "G 41-14 A",
+   "ra": 134.734682013,
+   "dec": 8.473888522,
+   "names": {}
+  },
+  {
+   "name": "GJ 829 A",
+   "system": "GJ 829",
+   "sys": 121,
+   "type": "LM",
+   "plx": 147.4958,
+   "plx_err": 0.0257,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 322.403383229,
+   "dec": 17.64329597,
+   "names": {
+    "common": "Ross 775 A",
+    "hip": "HIP 106106",
+    "gaia": "Gaia DR3 1784473016438653056"
+   }
+  },
+  {
+   "name": "GJ 829 B",
+   "system": "GJ 829",
+   "sys": 121,
+   "type": "LM?",
+   "plx": 147.4958,
+   "plx_err": 0.0257,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 829 A",
+   "ra": 322.403383229,
+   "dec": 17.64329597,
+   "names": {
+    "common": "Ross 775 B"
+   }
+  },
+  {
+   "name": "Scholtz's Star A",
+   "system": "Scholz's Star",
+   "sys": 122,
+   "type": "LM",
+   "plx": 147.1,
+   "plx_err": 1.2,
+   "plx_ref": "2019AJ....158..174D",
+   "sp": "M9.5",
+   "sp_ref": "2015AJ....149..104B",
+   "ra": 110.013568509,
+   "dec": -8.780555495,
+   "names": {
+    "common": "Scholz's Star A",
+    "simbad": "2MASS J07200325-0846499",
+    "gaia": "Gaia DR3 3048443305671969152"
+   }
+  },
+  {
+   "name": "Scholtz's Star B",
+   "system": "Scholz's Star",
+   "sys": 122,
+   "type": "BD",
+   "plx": 147.1,
+   "plx_err": 1.2,
+   "plx_ref": "2019AJ....158..174D",
+   "plx_from": "Scholtz's Star A",
+   "sp": "T5",
+   "sp_ref": "2015AJ....149..104B",
+   "ra": 110.013568509,
+   "dec": -8.780555495,
+   "names": {
+    "common": "Scholz's Star B",
+    "simbad": "2MASS J07200325-0846499"
+   }
+  },
+  {
+   "name": "2MASS J19284155+2356016",
+   "system": "2MASS J19284155+2356016",
+   "sys": 123,
+   "type": "BD",
+   "plx": 146.4067,
+   "plx_err": 1.2001,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T6",
+   "sp_ref": "2014yCat.5144....0M",
+   "ra": 292.172954307,
+   "dec": 23.933936217,
+   "names": {
+    "gaia": "Gaia DR3 2019802555283940608"
+   }
+  },
+  {
+   "name": "WISEPA J025409.45+022359.1",
+   "system": "WISEPA J025409.45+022359.1",
+   "sys": 124,
+   "type": "BD",
+   "plx": 146.1,
+   "plx_err": 1.5,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T8",
+   "sp_ref": "2012A&A...541A.163S",
+   "ra": 43.53286,
+   "dec": 2.398985,
+   "names": {}
+  },
+  {
+   "name": "BD-17 588 A",
+   "system": "BD-17 588",
+   "sys": 125,
+   "type": "LM",
+   "plx": 145.6922,
+   "plx_err": 0.0244,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2004AJ....128..463R",
+   "ra": 45.464140283,
+   "dec": -16.593341993,
+   "names": {
+    "simbad": "BD-17 588A",
+    "gj": "GJ 3193 A",
+    "hip": "HIP 14101",
+    "gaia": "Gaia DR3 5153091836072107136"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "BD-17 588 B",
+   "system": "BD-17 588",
+   "sys": 125,
+   "type": "LM",
+   "plx": 145.6922,
+   "plx_err": 0.0244,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "BD-17 588 A",
+   "sp": "M2.5",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 45.464140283,
+   "dec": -16.593341993,
+   "names": {
+    "simbad": "BD-17 588BC",
+    "gj": "GJ 3192 A",
+    "gaia": "Gaia DR3 5153091836072107008"
+   }
+  },
+  {
+   "name": "BD-17 588 C",
+   "system": "BD-17 588",
+   "sys": 125,
+   "type": "LM?",
+   "plx": 145.6922,
+   "plx_err": 0.0244,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "BD-17 588 A",
+   "ra": 45.464140283,
+   "dec": -16.593341993,
+   "names": {
+    "simbad": "BD-17 588BC",
+    "gj": "GJ 3192 B"
+   }
+  },
+  {
+   "name": "HD 216899",
+   "system": "HD 216899",
+   "sys": 126,
+   "type": "LM",
+   "plx": 145.6234,
+   "plx_err": 0.0255,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 344.145019388,
+   "dec": 16.553432121,
+   "names": {
+    "gj": "GJ 880",
+    "hip": "HIP 113296",
+    "gaia": "Gaia DR3 2828928008202069376"
+   }
+  },
+  {
+   "name": "CWISE J105512.11+544328.3",
+   "system": "CWISE J105512.11+544328.3",
+   "sys": 127,
+   "type": "BD",
+   "plx": 145,
+   "plx_err": 14.7,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "sdT8?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 163.811670359,
+   "dec": 54.725553289,
+   "names": {}
+  },
+  {
+   "name": "Wolf 358",
+   "system": "Wolf 358",
+   "sys": 128,
+   "type": "LM",
+   "plx": 143.5391,
+   "plx_err": 0.0286,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 162.716796825,
+   "dec": 6.808127671,
+   "names": {
+    "common": "EE Leo",
+    "gj": "GJ 402",
+    "hip": "HIP 53020",
+    "gaia": "Gaia DR3 3864615459886222464"
+   }
+  },
+  {
+   "name": "BD+01 2447",
+   "system": "BD+01 2447",
+   "sys": 129,
+   "type": "LM",
+   "plx": 142.0951,
+   "plx_err": 0.0212,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 157.231463679,
+   "dec": 0.840999696,
+   "names": {
+    "gj": "GJ 393",
+    "hip": "HIP 51317",
+    "gaia": "Gaia DR3 3855208897392952192"
+   }
+  },
+  {
+   "name": "HD 199305",
+   "system": "HD 199305",
+   "sys": 130,
+   "type": "LM",
+   "plx": 142.0543,
+   "plx_err": 0.016,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 313.332453837,
+   "dec": 62.154393683,
+   "names": {
+    "gj": "GJ 809",
+    "hip": "HIP 103096",
+    "gaia": "Gaia DR3 2195886971653527168"
+   }
+  },
+  {
+   "name": "UCAC4 642-113039",
+   "system": "UCAC4 642-113039",
+   "sys": 131,
+   "type": "LM",
+   "plx": 141.8946,
+   "plx_err": 0.0212,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 326.591968608,
+   "dec": 38.218049253,
+   "names": {
+    "gaia": "Gaia DR3 1952802469918554368"
+   }
+  },
+  {
+   "name": "LP 914-54",
+   "system": "LP 914-54",
+   "sys": 132,
+   "type": "LM",
+   "plx": 141.7891,
+   "plx_err": 0.0617,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M7e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 224.159431133,
+   "dec": -28.16350532,
+   "names": {
+    "gj": "GJ 3877",
+    "gaia": "Gaia DR3 6224387727748521344"
+   }
+  },
+  {
+   "name": "WISE J205628.91+145953.2",
+   "system": "WISE J205628.91+145953.2",
+   "sys": 133,
+   "type": "BD",
+   "plx": 140.8,
+   "plx_err": 2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2011APJ...743...50C",
+   "ra": 314.117959601,
+   "dec": 14.996610571,
+   "names": {}
+  },
+  {
+   "name": "L 230-188",
+   "system": "L 230-188",
+   "sys": 134,
+   "type": "LM",
+   "plx": 140.6961,
+   "plx_err": 0.0214,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 62.617180816,
+   "dec": -53.602260712,
+   "names": {
+    "gj": "GJ 1068",
+    "gaia": "Gaia DR3 4780100658292046592"
+   }
+  },
+  {
+   "name": "WISE J004945.61+215120.0",
+   "system": "WISE J004945.61+215120.0",
+   "sys": 135,
+   "type": "BD",
+   "plx": 140.4,
+   "plx_err": 2.1,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T8.5",
+   "sp_ref": "2014yCat.5144....0M",
+   "ra": 12.441757928,
+   "dec": 21.855609485,
+   "names": {}
+  },
+  {
+   "name": "G 157-77",
+   "system": "G 157-77",
+   "sys": 136,
+   "type": "LM",
+   "plx": 139.3389,
+   "plx_err": 0.0441,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 353.793593445,
+   "dec": -2.389059318,
+   "names": {
+    "gj": "GJ 1286",
+    "gaia": "Gaia DR3 2640434056928150400"
+   }
+  },
+  {
+   "name": "GJ 105 A",
+   "system": "HD 16160",
+   "sys": 137,
+   "type": "*",
+   "plx": 138.34,
+   "plx_err": 0.3177,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K3",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 39.020422235,
+   "dec": 6.886773237,
+   "names": {
+    "hd": "HD 16160 A",
+    "hip": "HIP 12114",
+    "gaia": "Gaia DR3 19316224572460416"
+   }
+  },
+  {
+   "name": "GJ 105 B",
+   "system": "HD 16160",
+   "sys": 137,
+   "type": "LM",
+   "plx": 138.4371,
+   "plx_err": 0.042,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 39.063611968,
+   "dec": 6.871643222,
+   "names": {
+    "common": "BX Cet",
+    "hd": "HD 16160 B",
+    "gaia": "Gaia DR3 18565464288396416"
+   }
+  },
+  {
+   "name": "GJ 105 C",
+   "system": "HD 16160",
+   "sys": 137,
+   "type": "LM",
+   "plx": 138.34,
+   "plx_err": 0.3177,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 105 A",
+   "sp": "M7",
+   "sp_ref": "2000AJ....120.2082G",
+   "ra": 39.020422235,
+   "dec": 6.886773237,
+   "names": {
+    "hd": "HD 16160 B"
+   }
+  },
+  {
+   "name": "2MASS J08354256-0819237",
+   "system": "V488 Hya",
+   "sys": 138,
+   "type": "BD",
+   "plx": 138.3147,
+   "plx_err": 0.2145,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L6.5",
+   "sp_ref": "2014AJ....147...34S",
+   "ra": 128.927214343,
+   "dec": -8.323158925,
+   "names": {
+    "gaia": "Gaia DR3 5753687109122994048"
+   }
+  },
+  {
+   "name": "L 788-34",
+   "system": "L 788-34",
+   "sys": 139,
+   "type": "LM",
+   "plx": 138.228,
+   "plx_err": 0.0482,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 335.779153355,
+   "dec": -17.607314734,
+   "names": {
+    "gj": "GJ 4274",
+    "gaia": "Gaia DR3 2595284016771502080"
+   }
+  },
+  {
+   "name": "GJ 667 A",
+   "system": "HD 156384",
+   "sys": 140,
+   "type": "*",
+   "plx": 138.0663,
+   "plx_err": 0.0283,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 667 C",
+   "sp": "K3",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 259.745113749,
+   "dec": -34.996836855,
+   "names": {
+    "simbad": "HD 156384A",
+    "hd": "HD 156384 A",
+    "hip": "HIP 84709"
+   }
+  },
+  {
+   "name": "GJ 667 B",
+   "system": "HD 156384",
+   "sys": 140,
+   "type": "*",
+   "plx": 138.0663,
+   "plx_err": 0.0283,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 667 C",
+   "sp": "K5",
+   "sp_ref": "1985ApJS...59..197B",
+   "ra": 259.745113749,
+   "dec": -34.996836855,
+   "names": {
+    "simbad": "HD 156384B",
+    "hd": "HD 156384 B"
+   }
+  },
+  {
+   "name": "GJ 667 C",
+   "system": "HD 156384",
+   "sys": 140,
+   "type": "LM",
+   "plx": 138.0663,
+   "plx_err": 0.0283,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2002ApJ...564..466G",
+   "ra": 259.745113749,
+   "dec": -34.996836855,
+   "names": {
+    "simbad": "HD 156384C",
+    "hd": "HD 156384 C",
+    "gaia": "Gaia DR3 5975663354131618304"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "2MASS J06073908+2429574",
+   "system": "2MASS J06073908+2429574",
+   "sys": 141,
+   "type": "BD",
+   "plx": 138.0616,
+   "plx_err": 0.5185,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L9",
+   "sp_ref": "2013ApJ...776..126C",
+   "ra": 91.912583051,
+   "dec": 24.499109468,
+   "names": {
+    "gaia": "Gaia DR3 3426333598021539840"
+   }
+  },
+  {
+   "name": "WISEP J031325.96+780744.2",
+   "system": "WISEP J031325.96+780744.2",
+   "sys": 142,
+   "type": "BD",
+   "plx": 135.6,
+   "plx_err": 2.8,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T8.5",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 48.357522437,
+   "dec": 78.128843401,
+   "names": {}
+  },
+  {
+   "name": "2MASSW J1507476-162738",
+   "system": "2MASSW J1507476-162738",
+   "sys": 143,
+   "type": "BD",
+   "plx": 134.9474,
+   "plx_err": 0.2611,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L5.5",
+   "sp_ref": "2019AJ....157..101M",
+   "ra": 226.948649273,
+   "dec": -16.461142773,
+   "names": {
+    "gaia": "Gaia DR3 6306068659857135232"
+   }
+  },
+  {
+   "name": "HD 4628",
+   "system": "HD 4628",
+   "sys": 144,
+   "type": "*",
+   "plx": 134.4948,
+   "plx_err": 0.0578,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 12.095733229,
+   "dec": 5.280613746,
+   "names": {
+    "gj": "GJ 33",
+    "hip": "HIP 3765",
+    "gaia": "Gaia DR3 2552925644460225152"
+   }
+  },
+  {
+   "name": "bet Hyi",
+   "system": "bet Hyi",
+   "sys": 145,
+   "type": "*",
+   "plx": 133.7194,
+   "plx_err": 0.272,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G2",
+   "sp_ref": "1957MNRAS.117..534E",
+   "ra": 6.437804048,
+   "dec": -77.25424258,
+   "names": {
+    "gj": "GJ 19",
+    "hd": "HD 2151",
+    "hip": "HIP 2021",
+    "gaia": "Gaia DR3 4683897617110115200"
+   }
+  },
+  {
+   "name": "WISE J200050.19+362950.1",
+   "system": "WISE J200050.19+362950.1",
+   "sys": 146,
+   "type": "BD",
+   "plx": 133.4,
+   "plx_err": 2.2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T8",
+   "sp_ref": "2014AJ....147..113C",
+   "ra": 300.209060908,
+   "dec": 36.496170178,
+   "names": {}
+  },
+  {
+   "name": "G 203-47 A",
+   "system": "G 203-47",
+   "sys": 147,
+   "type": "LM",
+   "plx": 131.5996,
+   "plx_err": 0.4285,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 257.381431585,
+   "dec": 43.681325795,
+   "names": {
+    "simbad": "G 203-47",
+    "gj": "GJ 3991",
+    "hip": "HIP 83945",
+    "gaia": "Gaia DR3 1355264565043431040"
+   }
+  },
+  {
+   "name": "G 203-47 B",
+   "system": "G 203-47",
+   "sys": 147,
+   "type": "WD?",
+   "plx": 131.5996,
+   "plx_err": 0.4285,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "G 203-47 A",
+   "ra": 257.381431585,
+   "dec": 43.681325795,
+   "names": {
+    "simbad": "G 203-47"
+   }
+  },
+  {
+   "name": "alf PsA A",
+   "system": "alf PsA",
+   "sys": 148,
+   "type": "*",
+   "plx": 129.81,
+   "plx_err": 0.47,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "A4",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 344.412692721,
+   "dec": -29.622237033,
+   "names": {
+    "common": "Fomalhaut A",
+    "simbad": "alf PsA",
+    "gj": "GJ 881",
+    "hd": "HD 216956",
+    "hip": "HIP 113368"
+   }
+  },
+  {
+   "name": "alf PsA B",
+   "system": "alf PsA",
+   "sys": 148,
+   "type": "*",
+   "plx": 131.5525,
+   "plx_err": 0.0275,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K4",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 344.100218986,
+   "dec": -31.565564051,
+   "names": {
+    "common": "Fomalhaut B",
+    "gj": "GJ 879",
+    "hd": "HD 216803",
+    "hip": "HIP 113283",
+    "gaia": "Gaia DR3 6604147121141267712"
+   }
+  },
+  {
+   "name": "alf PsA C",
+   "system": "alf PsA",
+   "sys": 148,
+   "type": "LM",
+   "plx": 130.2707,
+   "plx_err": 0.0325,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 342.018720209,
+   "dec": -24.368810499,
+   "names": {
+    "common": "Fomalhaut C",
+    "gaia": "Gaia DR3 6623351805412369024"
+   }
+  },
+  {
+   "name": "GJ 53 A",
+   "system": "mu. Cas",
+   "sys": 149,
+   "type": "*",
+   "plx": 130.2881,
+   "plx_err": 0.4348,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G5",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 17.067928939,
+   "dec": 54.92015589,
+   "names": {
+    "hd": "HD 6582 A",
+    "hip": "HIP 5336",
+    "gaia": "Gaia DR3 411413822074322432"
+   }
+  },
+  {
+   "name": "GJ 53 B",
+   "system": "mu. Cas",
+   "sys": 149,
+   "type": "LM",
+   "plx": 130.2881,
+   "plx_err": 0.4348,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 53 A",
+   "sp": "M4?",
+   "sp_ref": "2020ApJ...904..112B",
+   "ra": 17.067928939,
+   "dec": 54.92015589,
+   "names": {
+    "hd": "HD 6582 B"
+   }
+  },
+  {
+   "name": "VX Ari",
+   "system": "VX Ari",
+   "sys": 150,
+   "type": "LM",
+   "plx": 130.1956,
+   "plx_err": 0.0281,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 41.06462392,
+   "dec": 25.523365235,
+   "names": {
+    "gj": "GJ 109",
+    "hip": "HIP 12781",
+    "gaia": "Gaia DR3 114207651462714880"
+   }
+  },
+  {
+   "name": "G 141-36",
+   "system": "G 141-36",
+   "sys": 151,
+   "type": "LM",
+   "plx": 131.279,
+   "plx_err": 0.0398,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 282.073072282,
+   "dec": 7.689218473,
+   "names": {
+    "gaia": "Gaia DR3 4286249341336984576"
+   }
+  },
+  {
+   "name": "BD+11 2576",
+   "system": "BD+11 2576",
+   "sys": 152,
+   "type": "LM",
+   "plx": 131.1013,
+   "plx_err": 0.027,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 202.499107914,
+   "dec": 10.37716237,
+   "names": {
+    "gj": "GJ 514",
+    "hip": "HIP 65859",
+    "gaia": "Gaia DR3 3738099879558957952"
+   }
+  },
+  {
+   "name": "WISE J173835.53+273259.0",
+   "system": "WISE J173835.53+273259.0",
+   "sys": 153,
+   "type": "BD",
+   "plx": 130.9,
+   "plx_err": 2.1,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 264.646962645,
+   "dec": 27.550652902,
+   "names": {}
+  },
+  {
+   "name": "G 258-33",
+   "system": "G 258-33",
+   "sys": 154,
+   "type": "LM",
+   "plx": 130.8531,
+   "plx_err": 0.0217,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 274.738469091,
+   "dec": 66.192584535,
+   "names": {
+    "gj": "GJ 4053",
+    "gaia": "Gaia DR3 2257597439718033536"
+   }
+  },
+  {
+   "name": "107 Psc",
+   "system": "107 Psc",
+   "sys": 155,
+   "type": "*",
+   "plx": 130.8234,
+   "plx_err": 0.1532,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K0",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 25.624010521,
+   "dec": 20.268512682,
+   "names": {
+    "gj": "GJ 68",
+    "hd": "HD 10476",
+    "hip": "HIP 7981",
+    "gaia": "Gaia DR3 96331172942614528"
+   }
+  },
+  {
+   "name": "WISEA J235402.79+024014.1",
+   "system": "WISEA J235402.79+024014.1",
+   "sys": 156,
+   "type": "BD",
+   "plx": 130.6,
+   "plx_err": 3.3,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y1",
+   "sp_ref": "2015ApJ...804...92S",
+   "ra": 358.51007577,
+   "dec": 2.671817817,
+   "names": {}
+  },
+  {
+   "name": "L 499-56",
+   "system": "L 499-56",
+   "sys": 157,
+   "type": "LM",
+   "plx": 130.4186,
+   "plx_err": 0.0534,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2006AJ....132.2360H",
+   "ra": 330.622434576,
+   "dec": -37.08091798,
+   "names": {
+    "gj": "GJ 4248",
+    "gaia": "Gaia DR3 6575069780231675264"
+   }
+  },
+  {
+   "name": "alf Lyr",
+   "system": "alf Lyr",
+   "sys": 158,
+   "type": "*",
+   "plx": 130.23,
+   "plx_err": 0.36,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "A0",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 279.234734787,
+   "dec": 38.783688956,
+   "names": {
+    "common": "Vega",
+    "gj": "GJ 721",
+    "hd": "HD 172167",
+    "hip": "HIP 91262"
+   }
+  },
+  {
+   "name": "AN Sex",
+   "system": "AN Sex",
+   "sys": 159,
+   "type": "LM",
+   "plx": 129.7544,
+   "plx_err": 0.0252,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 153.073617698,
+   "dec": -3.745664473,
+   "names": {
+    "gj": "GJ 382",
+    "hip": "HIP 49986",
+    "gaia": "Gaia DR3 3828238392559860992"
+   }
+  },
+  {
+   "name": "HD 157881",
+   "system": "HD 157881",
+   "sys": 160,
+   "type": "*",
+   "plx": 129.6459,
+   "plx_err": 0.0175,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K7",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 261.43846846,
+   "dec": 2.111423259,
+   "names": {
+    "gj": "GJ 673",
+    "hip": "HIP 85295",
+    "gaia": "Gaia DR3 4375233191015944192"
+   }
+  },
+  {
+   "name": "SIPS J1259-4336",
+   "system": "SIPS J1259-4336",
+   "sys": 161,
+   "type": "LM",
+   "plx": 129.4288,
+   "plx_err": 0.062,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M8",
+   "sp_ref": "2015AJ....149..104B",
+   "ra": 194.769874866,
+   "dec": -43.606787646,
+   "names": {
+    "gaia": "Gaia DR3 6135947032490329472"
+   }
+  },
+  {
+   "name": "LP 881-64 A",
+   "system": "LP 881-64",
+   "sys": 162,
+   "type": "LM",
+   "plx": 129.3167,
+   "plx_err": 0.1256,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2012A&A...545A..85R",
+   "ra": 6.184072879,
+   "dec": -27.140350898,
+   "names": {
+    "simbad": "LP 881-64",
+    "gj": "GJ 2005",
+    "gaia": "Gaia DR3 2322561156529549440"
+   }
+  },
+  {
+   "name": "LP 881-64 B",
+   "system": "LP 881-64",
+   "sys": 162,
+   "type": "LM",
+   "plx": 129.3167,
+   "plx_err": 0.1256,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "LP 881-64 A",
+   "sp": "M9.5",
+   "sp_ref": "2012A&A...545A..85R",
+   "ra": 6.184072879,
+   "dec": -27.140350898,
+   "names": {
+    "simbad": "LP 881-64"
+   }
+  },
+  {
+   "name": "LP 881-64 C",
+   "system": "LP 881-64",
+   "sys": 162,
+   "type": "LM",
+   "plx": 129.3167,
+   "plx_err": 0.1256,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "LP 881-64 A",
+   "sp": "L0",
+   "sp_ref": "2012A&A...545A..85R",
+   "ra": 6.184072879,
+   "dec": -27.140350898,
+   "names": {
+    "simbad": "LP 881-64"
+   }
+  },
+  {
+   "name": "G 192-13",
+   "system": "G 192-13",
+   "sys": 163,
+   "type": "LM",
+   "plx": 129.3014,
+   "plx_err": 0.0283,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 90.296022977,
+   "dec": 59.597190018,
+   "names": {
+    "gj": "GJ 3378",
+    "gaia": "Gaia DR3 999747822484300800"
+   }
+  },
+  {
+   "name": "HD 165222",
+   "system": "HD 165222",
+   "sys": 164,
+   "type": "LM",
+   "plx": 129.2184,
+   "plx_err": 0.0256,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 271.281578133,
+   "dec": -3.031319218,
+   "names": {
+    "gj": "GJ 701",
+    "hip": "HIP 88574",
+    "gaia": "Gaia DR3 4177731838628465408"
+   }
+  },
+  {
+   "name": "G 109-35",
+   "system": "G 109-35",
+   "sys": 165,
+   "type": "LM",
+   "plx": 128.9866,
+   "plx_err": 0.0607,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 104.870068747,
+   "dec": 19.34884941,
+   "names": {
+    "gj": "GJ 1093",
+    "gaia": "Gaia DR3 3365063724883180288"
+   }
+  },
+  {
+   "name": "G 227-22",
+   "system": "G 227-22",
+   "sys": 166,
+   "type": "LM",
+   "plx": 128.3057,
+   "plx_err": 0.0319,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 270.569182781,
+   "dec": 64.262289333,
+   "names": {
+    "gaia": "Gaia DR3 2161121135533953536"
+   }
+  },
+  {
+   "name": "WISEP J180026.60+013453.1",
+   "system": "WISEP J180026.60+013453.1",
+   "sys": 167,
+   "type": "BD",
+   "plx": 128.0546,
+   "plx_err": 0.5101,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L7.5",
+   "sp_ref": "2011AJ....142..171G",
+   "ra": 270.110327724,
+   "dec": 1.582470847,
+   "names": {
+    "gaia": "Gaia DR3 4468009917744160000"
+   }
+  },
+  {
+   "name": "GJ 623 A",
+   "system": "G 202-45",
+   "sys": 168,
+   "type": "LM",
+   "plx": 127.4785,
+   "plx_err": 0.4818,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M3e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 246.038810122,
+   "dec": 48.35308727,
+   "names": {
+    "gj": "GJ 623",
+    "hip": "HIP 80346",
+    "gaia": "Gaia DR3 1411178510887026048"
+   }
+  },
+  {
+   "name": "GJ 623 B",
+   "system": "G 202-45",
+   "sys": 168,
+   "type": "LM?",
+   "plx": 127.4785,
+   "plx_err": 0.4818,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "GJ 623 A",
+   "ra": 246.038810122,
+   "dec": 48.35308727,
+   "names": {}
+  },
+  {
+   "name": "CD-68 47 A",
+   "system": "CD-68 47",
+   "sys": 169,
+   "type": "LM",
+   "plx": 126.9,
+   "plx_err": 0.4,
+   "plx_ref": "2016AJ....152..141B",
+   "sp": "M2.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 17.595337954,
+   "dec": -67.444986541,
+   "names": {
+    "simbad": "CD-68 47",
+    "gj": "GJ 54",
+    "hip": "HIP 5496",
+    "gaia": "Gaia DR3 4704272495284592512"
+   }
+  },
+  {
+   "name": "CD-68 47 B",
+   "system": "CD-68 47",
+   "sys": 169,
+   "type": "LM?",
+   "plx": 126.9,
+   "plx_err": 0.4,
+   "plx_ref": "2016AJ....152..141B",
+   "plx_from": "CD-68 47 A",
+   "ra": 17.595337954,
+   "dec": -67.444986541,
+   "names": {
+    "simbad": "CD-68 47"
+   }
+  },
+  {
+   "name": "WISE J000517.48+373720.5",
+   "system": "WISE J000517.48+373720.5",
+   "sys": 170,
+   "type": "BD",
+   "plx": 126.9,
+   "plx_err": 2.1,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T9",
+   "sp_ref": "2014yCat.5144....0M",
+   "ra": 1.319245667,
+   "dec": 37.623120265,
+   "names": {}
+  },
+  {
+   "name": "2MASS J07290002-3954043",
+   "system": "2MASS J07290002-3954043",
+   "sys": 171,
+   "type": "BD",
+   "plx": 126.3,
+   "plx_err": 8.3,
+   "plx_ref": "2012ApJ...752...56F",
+   "sp": "T8pec",
+   "sp_ref": "2007AJ....134.1162L",
+   "ra": 112.250104,
+   "dec": -39.901222,
+   "names": {}
+  },
+  {
+   "name": "G 154-44",
+   "system": "G 154-44",
+   "sys": 172,
+   "type": "LM",
+   "plx": 125.4509,
+   "plx_err": 0.0306,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 271.886823794,
+   "dec": -15.963074555,
+   "names": {
+    "gj": "GJ 1224",
+    "gaia": "Gaia DR3 4145870293808914688"
+   }
+  },
+  {
+   "name": "SCR J0740-4257",
+   "system": "SCR J0740-4257",
+   "sys": 173,
+   "type": "LM",
+   "plx": 125.3028,
+   "plx_err": 0.0215,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2006AJ....132..866R",
+   "ra": 115.049196551,
+   "dec": -42.961192216,
+   "names": {
+    "gaia": "Gaia DR3 5535361753834861312"
+   }
+  },
+  {
+   "name": "GJ 831 A",
+   "system": "Wolf 922",
+   "sys": 174,
+   "type": "LM",
+   "plx": 125.3,
+   "plx_err": 0.3,
+   "plx_ref": "2016AJ....152..141B",
+   "sp": "M4.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 322.827359334,
+   "dec": -9.790693895,
+   "names": {
+    "common": "BB Cap A",
+    "hip": "HIP 106255",
+    "gaia": "Gaia DR3 6894054664842632448"
+   }
+  },
+  {
+   "name": "GJ 831 B",
+   "system": "Wolf 922",
+   "sys": 174,
+   "type": "LM?",
+   "plx": 125.3,
+   "plx_err": 0.3,
+   "plx_ref": "2016AJ....152..141B",
+   "plx_from": "GJ 831 A",
+   "ra": 322.827359334,
+   "dec": -9.790693895,
+   "names": {
+    "common": "BB Cap B"
+   }
+  },
+  {
+   "name": "pi.03 Ori",
+   "system": "pi.03 Ori",
+   "sys": 175,
+   "type": "*",
+   "plx": 124.6198,
+   "plx_err": 0.2246,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "F6.0",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 72.460046688,
+   "dec": 6.961277951,
+   "names": {
+    "common": "Tabit",
+    "gj": "GJ 178",
+    "hd": "HD 30652",
+    "hip": "HIP 22449",
+    "gaia": "Gaia DR3 3288921720025503360"
+   }
+  },
+  {
+   "name": "CD-44 3045 A",
+   "system": "CD-44 3045",
+   "sys": 176,
+   "type": "LM",
+   "plx": 124.5695,
+   "plx_err": 0.0495,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 104.444271727,
+   "dec": -44.291178357,
+   "names": {
+    "gj": "GJ 257 A",
+    "hip": "HIP 33499",
+    "gaia": "Gaia DR3 5559035514779971456"
+   }
+  },
+  {
+   "name": "CD-44 3045 B",
+   "system": "CD-44 3045",
+   "sys": 176,
+   "type": "LM",
+   "plx": 124.3569,
+   "plx_err": 0.0399,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "1985ApJS...59..197B",
+   "ra": 104.443750086,
+   "dec": -44.291093883,
+   "names": {
+    "gj": "GJ 257 B",
+    "gaia": "Gaia DR3 5559035514776717312"
+   }
+  },
+  {
+   "name": "GJ 1151",
+   "system": "G 122-49",
+   "sys": 177,
+   "type": "LM",
+   "plx": 124.3378,
+   "plx_err": 0.0549,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 177.740502191,
+   "dec": 48.377378107,
+   "names": {
+    "simbad": "G 122-49",
+    "gaia": "Gaia DR3 786834302080370304"
+   }
+  },
+  {
+   "name": "L 399-68",
+   "system": "L 399-68",
+   "sys": 178,
+   "type": "LM",
+   "plx": 124.1851,
+   "plx_err": 0.0295,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 190.192872494,
+   "dec": -43.566386594,
+   "names": {
+    "gj": "GJ 480.1",
+    "hip": "HIP 61874",
+    "gaia": "Gaia DR3 6133474952391837824"
+   }
+  },
+  {
+   "name": "chi Dra A",
+   "system": "chi Dra",
+   "sys": 179,
+   "type": "*",
+   "plx": 124.11,
+   "plx_err": 0.87,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "F7.0",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 275.264079168,
+   "dec": 72.732831914,
+   "names": {
+    "gj": "GJ 713 A",
+    "hd": "HD 170153 A",
+    "hip": "HIP 89937",
+    "gaia": "Gaia DR3 2266693630693936512"
+   }
+  },
+  {
+   "name": "chi Dra B",
+   "system": "chi Dra",
+   "sys": 179,
+   "type": "*",
+   "plx": 124.11,
+   "plx_err": 0.87,
+   "plx_ref": "2007A&A...474..653V",
+   "plx_from": "chi Dra A",
+   "sp": "K0",
+   "sp_ref": "1987AJ.....93.1236T",
+   "ra": 275.264079168,
+   "dec": 72.732831914,
+   "names": {
+    "gj": "GJ 713 B",
+    "hd": "HD 170153 B"
+   }
+  },
+  {
+   "name": "GJ 486",
+   "system": "Wolf 437",
+   "sys": 180,
+   "type": "LM",
+   "plx": 123.7756,
+   "plx_err": 0.0329,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 191.985935706,
+   "dec": 9.751398796,
+   "names": {
+    "simbad": "Wolf 437",
+    "hip": "HIP 62452",
+    "gaia": "Gaia DR3 3735000631158990976"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "2MASSW J2148162+400359",
+   "system": "2MASSW J2148162+400359",
+   "sys": 181,
+   "type": "BD",
+   "plx": 123.6752,
+   "plx_err": 0.3595,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L7",
+   "sp_ref": "2014AJ....147...34S",
+   "ra": 327.067911079,
+   "dec": 40.06648107,
+   "names": {
+    "gaia": "Gaia DR3 1954170404122975232"
+   }
+  },
+  {
+   "name": "G 262-15",
+   "system": "G 262-15",
+   "sys": 182,
+   "type": "LM",
+   "plx": 123.6547,
+   "plx_err": 0.0148,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 307.633522487,
+   "dec": 65.44955871,
+   "names": {
+    "gj": "GJ 793",
+    "hip": "HIP 101180",
+    "gaia": "Gaia DR3 2246206567973292160"
+   }
+  },
+  {
+   "name": "G 13-22",
+   "system": "G 13-22",
+   "sys": 183,
+   "type": "LM",
+   "plx": 123.643,
+   "plx_err": 0.0449,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 183.568954009,
+   "dec": 0.623989569,
+   "names": {
+    "gj": "GJ 1154",
+    "gaia": "Gaia DR3 3698534434669937024"
+   }
+  },
+  {
+   "name": "L 674-15",
+   "system": "L 674-15",
+   "sys": 184,
+   "type": "LM",
+   "plx": 123.2033,
+   "plx_err": 0.0236,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 123.17037072,
+   "dec": -21.5519396,
+   "names": {
+    "gj": "GJ 300",
+    "gaia": "Gaia DR3 5700706729031126656"
+   }
+  },
+  {
+   "name": "EGGR 290",
+   "system": "EGGR 290",
+   "sys": 185,
+   "type": "WD",
+   "plx": 123.1989,
+   "plx_err": 0.017,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DA8P",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 89.106083287,
+   "dec": 5.363456438,
+   "names": {
+    "gj": "GJ 1087",
+    "gaia": "Gaia DR3 3320184202856435840"
+   }
+  },
+  {
+   "name": "IRAS 21500+5903",
+   "system": "TYC 3980-1081-1",
+   "sys": 186,
+   "type": "LM",
+   "plx": 123.0568,
+   "plx_err": 0.5944,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M2?",
+   "sp_ref": "2018A&A...613A..26S",
+   "ra": 327.909659501,
+   "dec": 59.294399876,
+   "names": {
+    "gaia": "Gaia DR3 2202703050388170880"
+   }
+  },
+  {
+   "name": "UCAC4 747-070768",
+   "system": "TYC 3980-1081-1",
+   "sys": 186,
+   "type": "WD",
+   "plx": 118.1551,
+   "plx_err": 0.0155,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DAH",
+   "sp_ref": "2020MNRAS.497..130T",
+   "ra": 327.917115384,
+   "dec": 59.293015277,
+   "names": {
+    "gaia": "Gaia DR3 2202703050401536000"
+   }
+  },
+  {
+   "name": "GJ 686",
+   "system": "BD+18 3421",
+   "sys": 187,
+   "type": "LM",
+   "plx": 122.5546,
+   "plx_err": 0.0176,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 264.472278507,
+   "dec": 18.591712248,
+   "names": {
+    "simbad": "BD+18 3421",
+    "hip": "HIP 86287",
+    "gaia": "Gaia DR3 4550763526539955712"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "LAWD 26",
+   "system": "LAWD 26",
+   "sys": 188,
+   "type": "WD",
+   "plx": 122.413,
+   "plx_err": 0.0114,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DA",
+   "sp_ref": "2017AJ....154...32S",
+   "ra": 118.283932925,
+   "dec": -67.792050559,
+   "names": {
+    "gj": "GJ 293",
+    "gaia": "Gaia DR3 5273943488410008832"
+   }
+  },
+  {
+   "name": "UGPS J052127.27+364048.6",
+   "system": "UGPS J052127.27+364048.6",
+   "sys": 189,
+   "type": "BD",
+   "plx": 122.2,
+   "plx_err": 1.6,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T8.5",
+   "sp_ref": "2011MNRAS.414L..90B",
+   "ra": 80.362239001,
+   "dec": 36.683432159,
+   "names": {}
+  },
+  {
+   "name": "GJ 66 A",
+   "system": "p Eri",
+   "sys": 190,
+   "type": "*",
+   "plx": 122.0035,
+   "plx_err": 0.0319,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 24.948186305,
+   "dec": -56.196448109,
+   "names": {
+    "hd": "HD 10361",
+    "gaia": "Gaia DR3 4911306239828325760"
+   }
+  },
+  {
+   "name": "GJ 66 B",
+   "system": "p Eri",
+   "sys": 190,
+   "type": "*",
+   "plx": 122.1088,
+   "plx_err": 0.0365,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 24.949219657,
+   "dec": -56.193317862,
+   "names": {
+    "hd": "HD 10360",
+    "gaia": "Gaia DR3 4911306239828325632"
+   }
+  },
+  {
+   "name": "L 173-19",
+   "system": "L 173-19",
+   "sys": 191,
+   "type": "LM",
+   "plx": 121.7084,
+   "plx_err": 0.0319,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2018AJ....155..265H",
+   "ra": 30.159534584,
+   "dec": -55.967951358,
+   "names": {
+    "gaia": "Gaia DR3 4719430087707860736"
+   }
+  },
+  {
+   "name": "HD 217357",
+   "system": "HD 217357",
+   "sys": 192,
+   "type": "*",
+   "plx": 121.4724,
+   "plx_err": 0.0249,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K7",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 345.067175626,
+   "dec": -22.524347132,
+   "names": {
+    "gj": "GJ 884",
+    "hip": "HIP 113576",
+    "gaia": "Gaia DR3 2396530698208685312"
+   }
+  },
+  {
+   "name": "Ross 318",
+   "system": "Ross 318",
+   "sys": 193,
+   "type": "LM",
+   "plx": 121.4598,
+   "plx_err": 0.0158,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 15.63431429,
+   "dec": 71.679815628,
+   "names": {
+    "gj": "GJ 48",
+    "hip": "HIP 4856",
+    "gaia": "Gaia DR3 533621859441169920"
+   }
+  },
+  {
+   "name": "WISE J115013.85+630241.5",
+   "system": "WISE J115013.85+630241.5",
+   "sys": 194,
+   "type": "BD",
+   "plx": 121.4,
+   "plx_err": 2.7,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T8",
+   "sp_ref": "2011APJS..197...19K",
+   "ra": 177.555121999,
+   "dec": 63.046423659,
+   "names": {}
+  },
+  {
+   "name": "LAWD 96",
+   "system": "LAWD 96",
+   "sys": 195,
+   "type": "WD",
+   "plx": 120.0143,
+   "plx_err": 0.0215,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DAP",
+   "sp_ref": "2017AJ....154...32S",
+   "ra": 0.544684156,
+   "dec": -43.165386272,
+   "names": {
+    "gj": "GJ 915",
+    "gaia": "Gaia DR3 4994877094997259264"
+   }
+  },
+  {
+   "name": "mu. Her Aa",
+   "system": "mu. Her",
+   "sys": 196,
+   "type": "*",
+   "plx": 119.9248,
+   "plx_err": 0.1543,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G5",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 266.6147804,
+   "dec": 27.720711384,
+   "names": {
+    "simbad": "mu. Her A",
+    "gj": "GJ 695 A",
+    "hd": "HD 161797 Aa",
+    "hip": "HIP 86974",
+    "gaia": "Gaia DR3 4594497769766809216"
+   }
+  },
+  {
+   "name": "mu. Her Ab",
+   "system": "mu. Her",
+   "sys": 196,
+   "type": "LM",
+   "plx": 120.3979,
+   "plx_err": 0.2785,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2016AJ....151..169R",
+   "ra": 266.603995877,
+   "dec": 27.716802859,
+   "names": {
+    "simbad": "mu. Her A",
+    "gj": "GJ 695 A",
+    "hd": "HD 161797 Ab",
+    "gaia": "Gaia DR3 4594497838483177984"
+   }
+  },
+  {
+   "name": "mu. Her B",
+   "system": "mu. Her",
+   "sys": 196,
+   "type": "LM",
+   "plx": 119.8871,
+   "plx_err": 0.2055,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 266.604939815,
+   "dec": 27.717286315,
+   "names": {
+    "gj": "GJ 695 B",
+    "hd": "HD 161797 B",
+    "gaia": "Gaia DR3 4594497834189213184"
+   }
+  },
+  {
+   "name": "mu. Her C",
+   "system": "mu. Her",
+   "sys": 196,
+   "type": "LM?",
+   "plx": 119.8871,
+   "plx_err": 0.2055,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "mu. Her B",
+   "ra": 266.604939815,
+   "dec": 27.717286315,
+   "names": {
+    "gj": "GJ 695 C"
+   }
+  },
+  {
+   "name": "GJ 747 A",
+   "system": "G 207-16",
+   "sys": 197,
+   "type": "LM",
+   "plx": 120.2,
+   "plx_err": 0.2,
+   "plx_ref": "2010A&ARv..18...67T",
+   "sp": "M3.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 286.929070059,
+   "dec": 32.544732375,
+   "names": {
+    "gaia": "Gaia DR3 2042937585610945536"
+   }
+  },
+  {
+   "name": "GJ 747 B",
+   "system": "G 207-16",
+   "sys": 197,
+   "type": "LM?",
+   "plx": 120.2,
+   "plx_err": 0.2,
+   "plx_ref": "2010A&ARv..18...67T",
+   "plx_from": "GJ 747 A",
+   "ra": 286.929070059,
+   "dec": 32.544732375,
+   "names": {}
+  },
+  {
+   "name": "2MASS J03480772-6022270",
+   "system": "2MASS J03480772-6022270",
+   "sys": 198,
+   "type": "BD",
+   "plx": 120.1,
+   "plx_err": 1.8,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T7",
+   "sp_ref": "2006APJ...639.1095B",
+   "ra": 57.03213872,
+   "dec": -60.374179837,
+   "names": {}
+  },
+  {
+   "name": "Wolf 489",
+   "system": "Wolf 489",
+   "sys": 199,
+   "type": "WD",
+   "plx": 119.7566,
+   "plx_err": 0.0304,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DA",
+   "sp_ref": "2015ApJS..219...19L",
+   "ra": 204.132717433,
+   "dec": 3.679428382,
+   "names": {
+    "gj": "GJ 518",
+    "gaia": "Gaia DR3 3713594960831605760"
+   }
+  },
+  {
+   "name": "G 227-29",
+   "system": "G 227-29",
+   "sys": 200,
+   "type": "LM",
+   "plx": 119.7519,
+   "plx_err": 0.0341,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 275.612894831,
+   "dec": 62.050485174,
+   "names": {
+    "gj": "GJ 1227",
+    "gaia": "Gaia DR3 2159844052779000064"
+   }
+  },
+  {
+   "name": "G 130-4",
+   "system": "G 130-4",
+   "sys": 201,
+   "type": "LM",
+   "plx": 119.5794,
+   "plx_err": 0.0563,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 355.776299323,
+   "dec": 36.536982582,
+   "names": {
+    "gj": "GJ 1289",
+    "gaia": "Gaia DR3 2879455480942629248"
+   }
+  },
+  {
+   "name": "SCR J1546-5534 A",
+   "system": "SCR J1546-5534",
+   "sys": 202,
+   "type": "LM",
+   "plx": 119.0962,
+   "plx_err": 0.7032,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M8",
+   "sp_ref": "2017A&A...600A..19P",
+   "ra": 236.673720096,
+   "dec": -55.579862609,
+   "names": {
+    "simbad": "SCR J1546-5534",
+    "gaia": "Gaia DR3 5884382654716110848"
+   }
+  },
+  {
+   "name": "SCR J1546-5534 B",
+   "system": "SCR J1546-5534",
+   "sys": 202,
+   "type": "BD",
+   "plx": 119.0962,
+   "plx_err": 0.7032,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "SCR J1546-5534 A",
+   "sp": "T6",
+   "sp_ref": "2012A&A...540A.131V",
+   "ra": 236.673720096,
+   "dec": -55.579862609,
+   "names": {
+    "simbad": "SCR J1546-5534"
+   }
+  },
+  {
+   "name": "HD 32450 A",
+   "system": "HD 32450",
+   "sys": 203,
+   "type": "LM",
+   "plx": 119.5737,
+   "plx_err": 0.042,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 75.618626856,
+   "dec": -21.256681956,
+   "names": {
+    "gj": "GJ 185 A",
+    "hip": "HIP 23452",
+    "gaia": "Gaia DR3 2974726131970829952"
+   }
+  },
+  {
+   "name": "HD 32450 B",
+   "system": "HD 32450",
+   "sys": 203,
+   "type": "LM?",
+   "plx": 118.825,
+   "plx_err": 0.0795,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 75.618298437,
+   "dec": -21.256591053,
+   "names": {
+    "gj": "GJ 185 B",
+    "gaia": "Gaia DR3 2974726136265625088"
+   }
+  },
+  {
+   "name": "2MASS J00345157+0523050",
+   "system": "2MASS J00345157+0523050",
+   "sys": 204,
+   "type": "BD",
+   "plx": 118.8,
+   "plx_err": 2.7,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T6.5",
+   "sp_ref": "2006AJ....131.2722C",
+   "ra": 8.714765923,
+   "dec": 5.384708743,
+   "names": {}
+  },
+  {
+   "name": "SCR J1138-7721",
+   "system": "SCR J1138-7721",
+   "sys": 205,
+   "type": "LM",
+   "plx": 119.3419,
+   "plx_err": 0.0305,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2014AJ....148...91L",
+   "ra": 174.569893907,
+   "dec": -77.363496084,
+   "names": {
+    "gaia": "Gaia DR3 5224460173763882496"
+   }
+  },
+  {
+   "name": "bet CVn",
+   "system": "bet CVn",
+   "sys": 206,
+   "type": "*",
+   "plx": 118.0266,
+   "plx_err": 0.153,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G0",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 188.435601048,
+   "dec": 41.357478153,
+   "names": {
+    "common": "Chara",
+    "gj": "GJ 475",
+    "hd": "HD 109358",
+    "hip": "HIP 61317",
+    "gaia": "Gaia DR3 1534011998572555776"
+   }
+  },
+  {
+   "name": "Ross 64",
+   "system": "Ross 64",
+   "sys": 207,
+   "type": "LM",
+   "plx": 117.7263,
+   "plx_err": 0.0278,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 96.172020292,
+   "dec": 23.433037805,
+   "names": {
+    "gj": "GJ 232",
+    "gaia": "Gaia DR3 3377365057060447616"
+   }
+  },
+  {
+   "name": "CD-37 10765 A",
+   "system": "CD-37 10765",
+   "sys": 208,
+   "type": "LM",
+   "plx": 117.4716,
+   "plx_err": 0.0291,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 245.014614305,
+   "dec": -37.529001944,
+   "names": {
+    "gj": "GJ 618 A",
+    "gaia": "Gaia DR3 6021430250773348736"
+   }
+  },
+  {
+   "name": "CD-37 10765 B",
+   "system": "CD-37 10765",
+   "sys": 208,
+   "type": "LM",
+   "plx": 117.6791,
+   "plx_err": 0.1071,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "1985ApJS...59..197B",
+   "ra": 245.01316938,
+   "dec": -37.530075995,
+   "names": {
+    "gj": "GJ 618 B",
+    "gaia": "Gaia DR3 6021430250773733632"
+   }
+  },
+  {
+   "name": "CD-32 5613",
+   "system": "CD-32 5613",
+   "sys": 209,
+   "type": "WD",
+   "plx": 117.3961,
+   "plx_err": 0.0205,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DA5.5",
+   "sp_ref": "2011ApJ...743..138G",
+   "ra": 130.385121186,
+   "dec": -32.942476618,
+   "names": {
+    "gj": "GJ 318",
+    "gaia": "Gaia DR3 5639391810273308416"
+   }
+  },
+  {
+   "name": "61 Vir",
+   "system": "61 Vir",
+   "sys": 210,
+   "type": "*",
+   "plx": 117.1726,
+   "plx_err": 0.1456,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G7",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 199.601308277,
+   "dec": -18.311193819,
+   "names": {
+    "gj": "GJ 506",
+    "hd": "HD 115617",
+    "hip": "HIP 64924",
+    "gaia": "Gaia DR3 3507879565090229888"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "EGGR 453",
+   "system": "EGGR 453",
+   "sys": 211,
+   "type": "WD",
+   "plx": 117.1388,
+   "plx_err": 0.0341,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DZ13",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 343.472438223,
+   "dec": -6.781802286,
+   "names": {
+    "gj": "GJ 1276",
+    "gaia": "Gaia DR3 2611561706216413696"
+   }
+  },
+  {
+   "name": "Wolf 461",
+   "system": "Wolf 461",
+   "sys": 212,
+   "type": "LM",
+   "plx": 117.0327,
+   "plx_err": 0.0613,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 195.139675751,
+   "dec": 5.685554618,
+   "names": {
+    "common": "FN Vir",
+    "gj": "GJ 493.1",
+    "gaia": "Gaia DR3 3705324881045028992"
+   }
+  },
+  {
+   "name": "G 89-32 A",
+   "system": "G 89-32",
+   "sys": 213,
+   "type": "LM",
+   "plx": 116.6,
+   "plx_err": 0.97,
+   "plx_ref": "2006AJ....132.2360H",
+   "sp": "M4.5",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 114.104634715,
+   "dec": 7.078602326,
+   "names": {
+    "gj": "GJ 3454",
+    "gaia": "Gaia DR3 3142052633276822144"
+   }
+  },
+  {
+   "name": "G 89-32 B",
+   "system": "G 89-32",
+   "sys": 213,
+   "type": "LM",
+   "plx": 116.6,
+   "plx_err": 0.97,
+   "plx_ref": "2006AJ....132.2360H",
+   "plx_from": "G 89-32 A",
+   "sp": "M5",
+   "sp_ref": "2008MNRAS.384..150L",
+   "ra": 114.104634715,
+   "dec": 7.078602326,
+   "names": {
+    "gj": "GJ 3454"
+   }
+  },
+  {
+   "name": "CWISEP J040235.55-265145.4",
+   "system": "CWISEP J040235.55-265145.4",
+   "sys": 214,
+   "type": "BD",
+   "plx": 116.4,
+   "plx_err": 20.5,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">Y1?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 60.644959366,
+   "dec": -26.860727059,
+   "names": {}
+  },
+  {
+   "name": "L 49-19",
+   "system": "L 49-19",
+   "sys": 215,
+   "type": "LM",
+   "plx": 116.3134,
+   "plx_err": 0.0168,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 343.939636499,
+   "dec": -75.458667676,
+   "names": {
+    "gj": "GJ 877",
+    "hip": "HIP 113229",
+    "gaia": "Gaia DR3 6378584028690858496"
+   }
+  },
+  {
+   "name": "CD Cet",
+   "system": "CD Cet",
+   "sys": 216,
+   "type": "LM",
+   "plx": 116.2678,
+   "plx_err": 0.0427,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 48.345489612,
+   "dec": 4.774815708,
+   "names": {
+    "gj": "GJ 1057",
+    "gaia": "Gaia DR3 3179036008830848"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "zet Tuc",
+   "system": "zet Tuc",
+   "sys": 217,
+   "type": "*",
+   "plx": 116.1826,
+   "plx_err": 0.1334,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "F9.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 5.017744306,
+   "dec": -64.874793664,
+   "names": {
+    "gj": "GJ 17",
+    "hd": "HD 1581",
+    "hip": "HIP 1599",
+    "gaia": "Gaia DR3 4900108950849461248"
+   }
+  },
+  {
+   "name": "NLTT 40406",
+   "system": "NLTT 40406",
+   "sys": 218,
+   "type": "LM",
+   "plx": 116.0425,
+   "plx_err": 0.0435,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 232.626365805,
+   "dec": 9.43373406,
+   "names": {
+    "gaia": "Gaia DR3 1165479168642900992"
+   }
+  },
+  {
+   "name": "LP 666-9",
+   "system": "LP 666-9",
+   "sys": 219,
+   "type": "LM",
+   "plx": 115.4876,
+   "plx_err": 0.0726,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M9",
+   "sp_ref": "2009ApJ...704..975J",
+   "ra": 133.400668666,
+   "dec": -3.492277085,
+   "names": {
+    "gj": "GJ 3517",
+    "gaia": "Gaia DR3 5761985432616501376"
+   }
+  },
+  {
+   "name": "AP Col",
+   "system": "AP Col",
+   "sys": 220,
+   "type": "LM",
+   "plx": 115.3982,
+   "plx_err": 0.0298,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2006AJ....132..866R",
+   "ra": 91.217286083,
+   "dec": -34.559937345,
+   "names": {
+    "gaia": "Gaia DR3 2886233695250041216"
+   }
+  },
+  {
+   "name": "PM J11413-3624",
+   "system": "PM J11413-3624",
+   "sys": 221,
+   "type": "LM",
+   "plx": 115.0835,
+   "plx_err": 0.0359,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 175.339671003,
+   "dec": -36.409600674,
+   "names": {
+    "gaia": "Gaia DR3 3464485826872541440"
+   }
+  },
+  {
+   "name": "chi01 Ori A",
+   "system": "chi01 Ori",
+   "sys": 222,
+   "type": "*",
+   "plx": 114.9497,
+   "plx_err": 0.528,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G0",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 88.59567237,
+   "dec": 20.27625539,
+   "names": {
+    "simbad": "chi01 Ori",
+    "gj": "GJ 222",
+    "hd": "HD 39587",
+    "hip": "HIP 27913",
+    "gaia": "Gaia DR3 3399063235755057792"
+   }
+  },
+  {
+   "name": "chi01 Ori B",
+   "system": "chi01 Ori",
+   "sys": 222,
+   "type": "LM?",
+   "plx": 114.9497,
+   "plx_err": 0.528,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "chi01 Ori A",
+   "ra": 88.59567237,
+   "dec": 20.27625539,
+   "names": {
+    "simbad": "chi01 Ori"
+   }
+  },
+  {
+   "name": "G 19-7",
+   "system": "G 19-7",
+   "sys": 223,
+   "type": "LM",
+   "plx": 114.9158,
+   "plx_err": 0.0252,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2019AJ....157...63K",
+   "ra": 254.273900927,
+   "dec": -4.348977234,
+   "names": {
+    "gj": "GJ 1207",
+    "gaia": "Gaia DR3 4365609170043180416"
+   }
+  },
+  {
+   "name": "LP 991-84",
+   "system": "LP 991-84",
+   "sys": 224,
+   "type": "LM",
+   "plx": 114.604,
+   "plx_err": 0.0402,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2007PhDT.........2B",
+   "ra": 24.840538273,
+   "dec": -39.60249154,
+   "names": {
+    "gaia": "Gaia DR3 4960651016012601856"
+   }
+  },
+  {
+   "name": "ksi UMa Aa",
+   "system": "ksi UMa",
+   "sys": 225,
+   "type": "*",
+   "plx": 114.4867,
+   "plx_err": 0.4316,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "ksi UMa Ba",
+   "sp": "F8.5",
+   "sp_ref": "1989ApJS...71..245K",
+   "ra": 169.545149802,
+   "dec": 31.52911663,
+   "names": {
+    "common": "Alula Australis",
+    "simbad": "ksi UMa A",
+    "gj": "GJ 423 A",
+    "hd": "HD 98231 Aa",
+    "hip": "HIP 55203"
+   }
+  },
+  {
+   "name": "ksi UMa Ab",
+   "system": "ksi UMa",
+   "sys": 225,
+   "type": "LM",
+   "plx": 114.4867,
+   "plx_err": 0.4316,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "ksi UMa Ba",
+   "sp": "M3",
+   "sp_ref": "2005ApJ...634.1336B",
+   "ra": 169.545149802,
+   "dec": 31.52911663,
+   "names": {
+    "simbad": "ksi UMa A",
+    "gj": "GJ 423 A",
+    "hd": "HD 98231 Ab"
+   }
+  },
+  {
+   "name": "ksi UMa Ba",
+   "system": "ksi UMa",
+   "sys": 225,
+   "type": "*",
+   "plx": 114.4867,
+   "plx_err": 0.4316,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "G2",
+   "sp_ref": "1989ApJS...71..245K",
+   "ra": 169.545149802,
+   "dec": 31.52911663,
+   "names": {
+    "simbad": "ksi UMa B",
+    "gj": "GJ 423 B",
+    "hd": "HD 98230 A",
+    "gaia": "Gaia DR3 756853643637996160"
+   }
+  },
+  {
+   "name": "ksi UMa Bb",
+   "system": "ksi UMa",
+   "sys": 225,
+   "type": "*",
+   "plx": 114.4867,
+   "plx_err": 0.4316,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "ksi UMa Ba",
+   "sp": "K2-3",
+   "sp_ref": "1995AJ....109..332M",
+   "ra": 169.545149802,
+   "dec": 31.52911663,
+   "names": {
+    "simbad": "ksi UMa B",
+    "gj": "GJ 423 D",
+    "hd": "HD 98230 B"
+   }
+  },
+  {
+   "name": "WISE J111838.70+312537.9",
+   "system": "ksi UMa",
+   "sys": 225,
+   "type": "BD",
+   "plx": 114.4867,
+   "plx_err": 0.4316,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "ksi UMa Ba",
+   "sp": "T8.5",
+   "sp_ref": "2013AJ....145...84W",
+   "ra": 169.545149802,
+   "dec": 31.52911663,
+   "names": {}
+  },
+  {
+   "name": "LSPM J0036+1821",
+   "system": "LSPM J0036+1821",
+   "sys": 226,
+   "type": "BD",
+   "plx": 114.4735,
+   "plx_err": 0.1381,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L3.5",
+   "sp_ref": "2000AJ....119..369R",
+   "ra": 9.067132871,
+   "dec": 18.352857408,
+   "names": {
+    "gaia": "Gaia DR3 2794735086363871360"
+   }
+  },
+  {
+   "name": "HD 50281 A",
+   "system": "HD 50281",
+   "sys": 227,
+   "type": "*",
+   "plx": 114.3547,
+   "plx_err": 0.0418,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K3.5",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 103.075210603,
+   "dec": -5.173712665,
+   "names": {
+    "simbad": "HD 50281",
+    "gj": "GJ 250 A",
+    "hip": "HIP 32984",
+    "gaia": "Gaia DR3 3101923001490347392"
+   }
+  },
+  {
+   "name": "HD 50281 Ba",
+   "system": "HD 50281",
+   "sys": 227,
+   "type": "LM",
+   "plx": 114.2911,
+   "plx_err": 0.0219,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 103.075172975,
+   "dec": -5.190011759,
+   "names": {
+    "simbad": "HD 50281B",
+    "gj": "GJ 250 B",
+    "gaia": "Gaia DR3 3101920046552857728"
+   }
+  },
+  {
+   "name": "HD 50281 Bb",
+   "system": "HD 50281",
+   "sys": 227,
+   "type": "LM?",
+   "plx": 114.2911,
+   "plx_err": 0.0219,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "HD 50281 Ba",
+   "ra": 103.075172975,
+   "dec": -5.190011759,
+   "names": {
+    "simbad": "HD 50281B",
+    "gj": "GJ 250 B"
+   }
+  },
+  {
+   "name": "MCC 135",
+   "system": "MCC 135",
+   "sys": 228,
+   "type": "LM",
+   "plx": 114.0854,
+   "plx_err": 0.0191,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 177.780568961,
+   "dec": 35.272013394,
+   "names": {
+    "gj": "GJ 450",
+    "hip": "HIP 57802",
+    "gaia": "Gaia DR3 4031586157514097024"
+   }
+  },
+  {
+   "name": "WISENF J193656.08+040801.2",
+   "system": "WISENF J193656.08+040801.2",
+   "sys": 229,
+   "type": "BD",
+   "plx": 113.9,
+   "plx_err": 3.8,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 294.234660662,
+   "dec": 4.137040883,
+   "names": {}
+  },
+  {
+   "name": "41 Ara A",
+   "system": "41 Ara",
+   "sys": 230,
+   "type": "*",
+   "plx": 113.7513,
+   "plx_err": 0.0725,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G9",
+   "sp_ref": "1984ApJS...55..657C",
+   "ra": 259.765989799,
+   "dec": -46.636233449,
+   "names": {
+    "gj": "GJ 666 A",
+    "hd": "HD 156274 Aa",
+    "hip": "HIP 84720",
+    "gaia": "Gaia DR3 5951165616611763456"
+   }
+  },
+  {
+   "name": "41 Ara Ba",
+   "system": "41 Ara",
+   "sys": 230,
+   "type": "LM",
+   "plx": 113.8552,
+   "plx_err": 0.0307,
+   "plx_ref": "2022yCat.1355....0G",
+   "sp": "M0",
+   "sp_ref": "1984ApJS...55..657C",
+   "ra": 259.762361183,
+   "dec": -46.636983473,
+   "names": {
+    "simbad": "41 Ara B",
+    "gj": "GJ 666 B",
+    "hd": "HD 156274 B",
+    "gaia": "Gaia DR3 5951165616635298816"
+   }
+  },
+  {
+   "name": "41 Ara Bb",
+   "system": "41 Ara",
+   "sys": 230,
+   "type": "LM?",
+   "plx": 113.8552,
+   "plx_err": 0.0307,
+   "plx_ref": "2022yCat.1355....0G",
+   "plx_from": "41 Ara Ba",
+   "ra": 259.762361183,
+   "dec": -46.636983473,
+   "names": {
+    "simbad": "41 Ara B",
+    "gj": "GJ 666 B",
+    "hd": "HD 156274 B"
+   }
+  },
+  {
+   "name": "GJ 791.2 A",
+   "system": "HU Del",
+   "sys": 231,
+   "type": "LM",
+   "plx": 113.4,
+   "plx_err": 0.2,
+   "plx_ref": "2016AJ....152..141B",
+   "sp": "M4.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 307.451319765,
+   "dec": 9.689053292,
+   "names": {
+    "common": "HU Del A",
+    "gaia": "Gaia DR3 1752805741531173632"
+   }
+  },
+  {
+   "name": "GJ 791.2 B",
+   "system": "HU Del",
+   "sys": 231,
+   "type": "LM?",
+   "plx": 113.4,
+   "plx_err": 0.2,
+   "plx_ref": "2016AJ....152..141B",
+   "plx_from": "GJ 791.2 A",
+   "ra": 307.451319765,
+   "dec": 9.689053292,
+   "names": {
+    "common": "HU Del B"
+   }
+  },
+  {
+   "name": "HD 192310",
+   "system": "HD 192310",
+   "sys": 232,
+   "type": "*",
+   "plx": 113.4872,
+   "plx_err": 0.0516,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 303.822464067,
+   "dec": -27.032975451,
+   "names": {
+    "gj": "GJ 785",
+    "hip": "HIP 99825",
+    "gaia": "Gaia DR3 6847167606385195648"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 849",
+   "system": "BD-05 5715",
+   "sys": 233,
+   "type": "LM",
+   "plx": 113.4447,
+   "plx_err": 0.03,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 332.418101306,
+   "dec": -4.64073632,
+   "names": {
+    "simbad": "BD-05 5715",
+    "hip": "HIP 109388",
+    "gaia": "Gaia DR3 2627117287488522240"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "GJ 745 A",
+   "system": "GJ 745",
+   "sys": 234,
+   "type": "LM",
+   "plx": 113.2521,
+   "plx_err": 0.0296,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 286.773185909,
+   "dec": 20.888039005,
+   "names": {
+    "common": "Ross 730",
+    "hip": "HIP 93873",
+    "gaia": "Gaia DR3 4519789321942643072"
+   }
+  },
+  {
+   "name": "GJ 745 B",
+   "system": "GJ 745",
+   "sys": 234,
+   "type": "LM",
+   "plx": 113.2228,
+   "plx_err": 0.0192,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 286.805016461,
+   "dec": 20.877016156,
+   "names": {
+    "hd": "HD 349726",
+    "hip": "HIP 93899",
+    "gaia": "Gaia DR3 4519789081415296128"
+   }
+  },
+  {
+   "name": "L 32-8",
+   "system": "IRAS 06355-7535",
+   "sys": 235,
+   "type": "LM",
+   "plx": 113.1318,
+   "plx_err": 0.0176,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 98.444855007,
+   "dec": -75.624973259,
+   "names": {
+    "hip": "HIP 31292",
+    "gaia": "Gaia DR3 5260759175761502976"
+   }
+  },
+  {
+   "name": "L 32-9",
+   "system": "IRAS 06355-7535",
+   "sys": 235,
+   "type": "LM",
+   "plx": 113.1304,
+   "plx_err": 0.0169,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 98.430322663,
+   "dec": -75.62998786,
+   "names": {
+    "hip": "HIP 31293",
+    "gaia": "Gaia DR3 5260759175761501696"
+   }
+  },
+  {
+   "name": "HD 32147",
+   "system": "HD 32147",
+   "sys": 236,
+   "type": "*",
+   "plx": 113.0715,
+   "plx_err": 0.0222,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K3",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 75.204163938,
+   "dec": -5.753673424,
+   "names": {
+    "gj": "GJ 183",
+    "hip": "HIP 23311",
+    "gaia": "Gaia DR3 3211461469444773376"
+   }
+  },
+  {
+   "name": "G 111-47",
+   "system": "G 111-47",
+   "sys": 237,
+   "type": "LM",
+   "plx": 112.9927,
+   "plx_err": 0.0259,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 119.552925274,
+   "dec": 41.303698563,
+   "names": {
+    "gj": "GJ 1105",
+    "hip": "HIP 38956",
+    "gaia": "Gaia DR3 922225002820369152"
+   }
+  },
+  {
+   "name": "Ross 695",
+   "system": "Ross 695",
+   "sys": 238,
+   "type": "LM",
+   "plx": 112.674,
+   "plx_err": 0.0241,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 186.218762529,
+   "dec": -18.242293649,
+   "names": {
+    "gj": "GJ 465",
+    "hip": "HIP 60559",
+    "gaia": "Gaia DR3 3519785523672576384"
+   }
+  },
+  {
+   "name": "LEHPM 3396",
+   "system": "LEHPM 3396",
+   "sys": 239,
+   "type": "LM",
+   "plx": 112.61,
+   "plx_err": 0.0557,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M9",
+   "sp_ref": "2006MNRAS.366L..40P",
+   "ra": 53.550910309,
+   "dec": -49.892229999,
+   "names": {
+    "gaia": "Gaia DR3 4736655036868019072"
+   }
+  },
+  {
+   "name": "SCR J0630-7643 A",
+   "system": "SCR J0630-7643",
+   "sys": 240,
+   "type": "LM?",
+   "plx": 112.6584,
+   "plx_err": 0.0934,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 97.693627424,
+   "dec": -76.719334556,
+   "names": {
+    "gaia": "Gaia DR3 5260451999700465536"
+   }
+  },
+  {
+   "name": "SCR J0630-7643 B",
+   "system": "SCR J0630-7643",
+   "sys": 240,
+   "type": "LM?",
+   "plx": 112.5988,
+   "plx_err": 0.1309,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 97.6947487,
+   "dec": -76.718900827,
+   "names": {
+    "gaia": "Gaia DR3 5260451999698559872"
+   }
+  },
+  {
+   "name": "2MASSI J0727182+171001",
+   "system": "2MASSI J0727182+171001",
+   "sys": 241,
+   "type": "BD",
+   "plx": 112.5,
+   "plx_err": 0.9,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T8",
+   "sp_ref": "2003AJ....126.2487B",
+   "ra": 111.826025,
+   "dec": 17.167002,
+   "names": {}
+  },
+  {
+   "name": "CWISEP J181006.00-101001.1",
+   "system": "CWISEP J181006.00-101001.1",
+   "sys": 242,
+   "type": "BD",
+   "plx": 112.5,
+   "plx_err": 8,
+   "plx_ref": "2022A&A...663A..84L",
+   "ra": 272.525745,
+   "dec": -10.166806,
+   "names": {}
+  },
+  {
+   "name": "GJ 216 A",
+   "system": "gam Lep",
+   "sys": 243,
+   "type": "*",
+   "plx": 112.296,
+   "plx_err": 0.1452,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "F6.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 86.115794238,
+   "dec": -22.448385488,
+   "names": {
+    "hd": "HD 38393",
+    "hip": "HIP 27072",
+    "gaia": "Gaia DR3 2964000159821218432"
+   }
+  },
+  {
+   "name": "GJ 216 B",
+   "system": "gam Lep",
+   "sys": 243,
+   "type": "*",
+   "plx": 112.4661,
+   "plx_err": 0.0225,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K2.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 86.110569682,
+   "dec": -22.421837363,
+   "names": {
+    "common": "AK Lep",
+    "hd": "HD 38392",
+    "gaia": "Gaia DR3 2964001014514075520"
+   }
+  },
+  {
+   "name": "GJ 867 A",
+   "system": "GJ 867",
+   "sys": 244,
+   "type": "LM",
+   "plx": 112.0344,
+   "plx_err": 0.0201,
+   "plx_ref": "2022yCat.1355....0G",
+   "sp": "M2e",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 339.689892799,
+   "dec": -20.621134671,
+   "names": {
+    "simbad": "FK Aqr",
+    "hd": "HD 214479",
+    "hip": "HIP 111802",
+    "gaia": "Gaia DR3 2400808142038361088"
+   }
+  },
+  {
+   "name": "GJ 867 B",
+   "system": "GJ 867",
+   "sys": 244,
+   "type": "LM",
+   "plx": 112.9867,
+   "plx_err": 0.0387,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2014AJ....147...26D",
+   "ra": 339.688671992,
+   "dec": -20.614391734,
+   "names": {
+    "simbad": "FL Aqr",
+    "gaia": "Gaia DR3 2400808245117576704"
+   }
+  },
+  {
+   "name": "GJ 867 C",
+   "system": "GJ 867",
+   "sys": 244,
+   "type": "LM",
+   "plx": 112.0344,
+   "plx_err": 0.0201,
+   "plx_ref": "2022yCat.1355....0G",
+   "plx_from": "GJ 867 A",
+   "ra": 339.689892799,
+   "dec": -20.621134671,
+   "names": {
+    "simbad": "FK Aqr"
+   }
+  },
+  {
+   "name": "GJ 867 D",
+   "system": "GJ 867",
+   "sys": 244,
+   "type": "BD?",
+   "plx": 112.9867,
+   "plx_err": 0.0387,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 867 B",
+   "ra": 339.688671992,
+   "dec": -20.614391734,
+   "names": {
+    "simbad": "FL Aqr"
+   }
+  },
+  {
+   "name": "G 113-20",
+   "system": "G 113-20",
+   "sys": 245,
+   "type": "LM",
+   "plx": 111.8698,
+   "plx_err": 0.0228,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 124.033255469,
+   "dec": 1.302573668,
+   "names": {
+    "gj": "GJ 2066",
+    "hip": "HIP 40501",
+    "gaia": "Gaia DR3 3089711447388931584"
+   }
+  },
+  {
+   "name": "G 193-27 A",
+   "system": "G 193-27",
+   "sys": 246,
+   "type": "LM",
+   "plx": 110.8263,
+   "plx_err": 0.6945,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 105.982206404,
+   "dec": 52.701824438,
+   "names": {
+    "simbad": "G 193-27",
+    "gj": "GJ 3421",
+    "gaia": "Gaia DR3 981548637301374336"
+   }
+  },
+  {
+   "name": "G 193-27 B",
+   "system": "G 193-27",
+   "sys": 246,
+   "type": "LM?",
+   "plx": 110.8263,
+   "plx_err": 0.6945,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "G 193-27 A",
+   "ra": 105.982206404,
+   "dec": 52.701824438,
+   "names": {
+    "simbad": "G 193-27"
+   }
+  },
+  {
+   "name": "SZ UMa",
+   "system": "SZ UMa",
+   "sys": 247,
+   "type": "LM",
+   "plx": 110.2305,
+   "plx_err": 0.0166,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 170.020110214,
+   "dec": 65.846485943,
+   "names": {
+    "gj": "GJ 424",
+    "hip": "HIP 55360",
+    "gaia": "Gaia DR3 1057318835428596096"
+   }
+  },
+  {
+   "name": "GJ 433",
+   "system": "CD-31 9113",
+   "sys": 248,
+   "type": "LM",
+   "plx": 110.1711,
+   "plx_err": 0.0204,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 173.862282363,
+   "dec": -32.539967838,
+   "names": {
+    "simbad": "CD-31 9113",
+    "hip": "HIP 56528",
+    "gaia": "Gaia DR3 3478160727866058368"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "del Eri",
+   "system": "del Eri",
+   "sys": 249,
+   "type": "*",
+   "plx": 110.0254,
+   "plx_err": 0.1944,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K0",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 55.812085575,
+   "dec": -9.763391932,
+   "names": {
+    "common": "Rana",
+    "gj": "GJ 150.0",
+    "hd": "HD 23249",
+    "hip": "HIP 17378",
+    "gaia": "Gaia DR3 5164120762333028736"
+   }
+  },
+  {
+   "name": "HD 115953 Aa",
+   "system": "HD 115953",
+   "sys": 250,
+   "type": "LM",
+   "plx": 109.9837,
+   "plx_err": 0.8292,
+   "plx_ref": "2018yCat.1345....0G",
+   "sp": "M2",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 199.939768987,
+   "dec": 47.778030466,
+   "names": {
+    "simbad": "HD 115953 A",
+    "gj": "GJ 508 A",
+    "hd": "HD 115953 A",
+    "hip": "HIP 65026",
+    "gaia": "Gaia DR3 1552921051659352960"
+   }
+  },
+  {
+   "name": "HD 115953 Ab",
+   "system": "HD 115953",
+   "sys": 250,
+   "type": "LM?",
+   "plx": 109.9837,
+   "plx_err": 0.8292,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "HD 115953 Aa",
+   "ra": 199.939768987,
+   "dec": 47.778030466,
+   "names": {
+    "simbad": "HD 115953 A"
+   }
+  },
+  {
+   "name": "HD 115953 B",
+   "system": "HD 115953",
+   "sys": 250,
+   "type": "LM?",
+   "plx": 109.9837,
+   "plx_err": 0.8292,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "HD 115953 Aa",
+   "ra": 199.939768987,
+   "dec": 47.778030466,
+   "names": {
+    "gj": "GJ 508 B",
+    "gaia": "Gaia DR3 1552921055949679616"
+   }
+  },
+  {
+   "name": "LP 469-206",
+   "system": "LP 469-206",
+   "sys": 251,
+   "type": "LM",
+   "plx": 109.95,
+   "plx_err": 0.0704,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 34.12438081,
+   "dec": 13.586884429,
+   "names": {
+    "gj": "GJ 3146",
+    "gaia": "Gaia DR3 74203982469858816"
+   }
+  },
+  {
+   "name": "EGGR 246",
+   "system": "EGGR 246",
+   "sys": 252,
+   "type": "WD",
+   "plx": 109.9276,
+   "plx_err": 0.0202,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DQ9",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 10.358445843,
+   "dec": -22.35063671,
+   "names": {
+    "gj": "GJ 2012",
+    "gaia": "Gaia DR3 2349916559152267008"
+   }
+  },
+  {
+   "name": "V374 Peg",
+   "system": "V374 Peg",
+   "sys": 253,
+   "type": "LM",
+   "plx": 109.8548,
+   "plx_err": 0.0259,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 330.304684163,
+   "dec": 28.306918698,
+   "names": {
+    "gj": "GJ 4247",
+    "hip": "HIP 108706",
+    "gaia": "Gaia DR3 1893189736896880640"
+   }
+  },
+  {
+   "name": "2MASS J06523073+4710348",
+   "system": "2MASS J06523073+4710348",
+   "sys": 254,
+   "type": "BD",
+   "plx": 109.7651,
+   "plx_err": 0.2782,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L4.5",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 103.127992798,
+   "dec": 47.176368498,
+   "names": {
+    "gaia": "Gaia DR3 954697944875755136"
+   }
+  },
+  {
+   "name": "WT 460 A",
+   "system": "WT 460",
+   "sys": 255,
+   "type": "LM",
+   "plx": 109.7323,
+   "plx_err": 0.2316,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5e",
+   "sp_ref": "2017A&A...600A..19P",
+   "ra": 212.999580452,
+   "dec": -41.539421257,
+   "names": {
+    "simbad": "WT 460",
+    "gaia": "Gaia DR3 6109949904687424640"
+   }
+  },
+  {
+   "name": "WT 460 B",
+   "system": "WT 460",
+   "sys": 255,
+   "type": "LM",
+   "plx": 109.7323,
+   "plx_err": 0.2316,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "WT 460 A",
+   "sp": "L1",
+   "sp_ref": "2006A&A...460L..19M",
+   "ra": 212.999580452,
+   "dec": -41.539421257,
+   "names": {
+    "simbad": "WT 460"
+   }
+  },
+  {
+   "name": "ULAS J141623.94+134836.3",
+   "system": "2MASS J14162408+1348263",
+   "sys": 256,
+   "type": "BD",
+   "plx": 109.7,
+   "plx_err": 1.3,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T7.5",
+   "sp_ref": "2010AJ....139.2448B",
+   "ra": 214.099759,
+   "dec": 13.810089,
+   "names": {}
+  },
+  {
+   "name": "2MASS J14162408+1348263",
+   "system": "2MASS J14162408+1348263",
+   "sys": 256,
+   "type": "BD",
+   "plx": 107.7375,
+   "plx_err": 0.2163,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L6",
+   "sp_ref": "2010APJ...710...45B",
+   "ra": 214.100308208,
+   "dec": 13.807275911,
+   "names": {
+    "gaia": "Gaia DR3 1227133699053734528"
+   }
+  },
+  {
+   "name": "GJ 283 A",
+   "system": "GJ 283",
+   "sys": 257,
+   "type": "WD",
+   "plx": 109.344,
+   "plx_err": 0.0181,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DZA",
+   "sp_ref": "2017AJ....154...32S",
+   "ra": 115.086619449,
+   "dec": -17.413654686,
+   "names": {
+    "simbad": "LAWD 25",
+    "gaia": "Gaia DR3 5717278911884258176"
+   }
+  },
+  {
+   "name": "GJ 283 B",
+   "system": "GJ 283",
+   "sys": 257,
+   "type": "LM",
+   "plx": 109.2545,
+   "plx_err": 0.0392,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 115.080715937,
+   "dec": -17.412753596,
+   "names": {
+    "gaia": "Gaia DR3 5717278911884264576"
+   }
+  },
+  {
+   "name": "WISE J071322.55-291751.9",
+   "system": "WISE J071322.55-291751.9",
+   "sys": 258,
+   "type": "BD",
+   "plx": 109.3,
+   "plx_err": 2.1,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2012ApJ...753..156K",
+   "ra": 108.342831249,
+   "dec": -29.296587624,
+   "names": {}
+  },
+  {
+   "name": "2MASS J03552337+1133437",
+   "system": "2MASS J03552337+1133437",
+   "sys": 259,
+   "type": "BD",
+   "plx": 109.1381,
+   "plx_err": 0.4833,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L5.5",
+   "sp_ref": "2019AJ....157..101M",
+   "ra": 58.847389963,
+   "dec": 11.562165842,
+   "names": {
+    "gaia": "Gaia DR3 3303349202364648320"
+   }
+  },
+  {
+   "name": "WISEP J213456.73-713743.6",
+   "system": "WISEP J213456.73-713743.6",
+   "sys": 260,
+   "type": "BD",
+   "plx": 109.1,
+   "plx_err": 3.7,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T9pec",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 323.736405,
+   "dec": -71.62905,
+   "names": {}
+  },
+  {
+   "name": "HD 103095",
+   "system": "CF UMa",
+   "sys": 261,
+   "type": "*",
+   "plx": 109.0296,
+   "plx_err": 0.0197,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K1",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 178.244863913,
+   "dec": 37.718681699,
+   "names": {
+    "common": "CF UMa",
+    "gj": "GJ 451",
+    "hip": "HIP 57939",
+    "gaia": "Gaia DR3 4034171629042489088"
+   }
+  },
+  {
+   "name": "Ross 1015",
+   "system": "Ross 1015",
+   "sys": 262,
+   "type": "LM",
+   "plx": 108.7903,
+   "plx_err": 0.044,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 205.680287821,
+   "dec": 33.290090124,
+   "names": {
+    "gj": "GJ 3801",
+    "hip": "HIP 66906",
+    "gaia": "Gaia DR3 1470462322431834880"
+   }
+  },
+  {
+   "name": "bet Com",
+   "system": "bet Com",
+   "sys": 263,
+   "type": "*",
+   "plx": 108.725,
+   "plx_err": 0.1645,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G0",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 197.968307611,
+   "dec": 27.878183975,
+   "names": {
+    "gj": "GJ 502",
+    "hd": "HD 114710",
+    "hip": "HIP 64394",
+    "gaia": "Gaia DR3 1460229442589223424"
+   }
+  },
+  {
+   "name": "2MASS J17502484-0016151 A",
+   "system": "2MASS J17502484-0016151",
+   "sys": 264,
+   "type": "BD",
+   "plx": 108.5809,
+   "plx_err": 0.1985,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L5.5",
+   "sp_ref": "2010ApJ...710.1142B",
+   "ra": 267.603378724,
+   "dec": -0.270832066,
+   "names": {
+    "simbad": "2MASS J17502484-0016151",
+    "gaia": "Gaia DR3 4371611781971072768"
+   }
+  },
+  {
+   "name": "2MASS J17502484-0016151 B",
+   "system": "2MASS J17502484-0016151",
+   "sys": 264,
+   "type": "BD?",
+   "plx": 108.5809,
+   "plx_err": 0.1985,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "2MASS J17502484-0016151 A",
+   "ra": 267.603378724,
+   "dec": -0.270832066,
+   "names": {
+    "simbad": "2MASS J17502484-0016151"
+   }
+  },
+  {
+   "name": "WISEP J232519.54-410534.9",
+   "system": "WISEP J232519.54-410534.9",
+   "sys": 265,
+   "type": "BD",
+   "plx": 108.4,
+   "plx_err": 3.7,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T9pec",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 351.33141,
+   "dec": -41.093072,
+   "names": {}
+  },
+  {
+   "name": "L 737-9 A",
+   "system": "L 737-9",
+   "sys": 266,
+   "type": "LM",
+   "plx": 108.3254,
+   "plx_err": 0.0976,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 77.146018765,
+   "dec": -18.172052479,
+   "names": {
+    "simbad": "L 737-9",
+    "gj": "GJ 190",
+    "hip": "HIP 23932",
+    "gaia": "Gaia DR3 2976507997939000064"
+   }
+  },
+  {
+   "name": "L 737-9 B",
+   "system": "L 737-9",
+   "sys": 266,
+   "type": "LM?",
+   "plx": 108.3254,
+   "plx_err": 0.0976,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "L 737-9 A",
+   "ra": 77.146018765,
+   "dec": -18.172052479,
+   "names": {
+    "simbad": "L 737-9"
+   }
+  },
+  {
+   "name": "LP 776-46",
+   "system": "LP 776-46",
+   "sys": 267,
+   "type": "LM",
+   "plx": 108.2732,
+   "plx_err": 0.0398,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 75.833685345,
+   "dec": -17.373533705,
+   "names": {
+    "gj": "GJ 3325",
+    "hip": "HIP 23512",
+    "gaia": "Gaia DR3 2976850598890749824"
+   }
+  },
+  {
+   "name": "LP 469-67",
+   "system": "LP 469-67",
+   "sys": 268,
+   "type": "LM",
+   "plx": 108.2582,
+   "plx_err": 0.0578,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 30.567679165,
+   "dec": 10.337204931,
+   "names": {
+    "gj": "GJ 3128",
+    "gaia": "Gaia DR3 2571094283835172736"
+   }
+  },
+  {
+   "name": "gam Pav",
+   "system": "gam Pav",
+   "sys": 269,
+   "type": "*",
+   "plx": 108.0102,
+   "plx_err": 0.1061,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "F9.0",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 321.610854094,
+   "dec": -65.366198071,
+   "names": {
+    "gj": "GJ 827",
+    "hd": "HD 203608",
+    "hip": "HIP 105858",
+    "gaia": "Gaia DR3 6401464693867773568"
+   }
+  },
+  {
+   "name": "G 112-50",
+   "system": "G 112-50",
+   "sys": 270,
+   "type": "LM",
+   "plx": 107.8488,
+   "plx_err": 0.0421,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2014AJ....147...21J",
+   "ra": 117.977797069,
+   "dec": -0.003405284,
+   "names": {
+    "gj": "GJ 1103",
+    "gaia": "Gaia DR3 3085716990368639744"
+   }
+  },
+  {
+   "name": "kap01 Cet",
+   "system": "kap01 Cet",
+   "sys": 271,
+   "type": "*",
+   "plx": 107.8023,
+   "plx_err": 0.1838,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G5",
+   "sp_ref": "2001AJ....121.2148G",
+   "ra": 49.84040174,
+   "dec": 3.370198606,
+   "names": {
+    "gj": "GJ 137",
+    "hd": "HD 20630",
+    "hip": "HIP 15457",
+    "gaia": "Gaia DR3 3269362645115584640"
+   }
+  },
+  {
+   "name": "HD 102365 A",
+   "system": "HD 102365",
+   "sys": 272,
+   "type": "*",
+   "plx": 107.3024,
+   "plx_err": 0.0873,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G2",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 176.629468888,
+   "dec": -40.500357186,
+   "names": {
+    "simbad": "HD 102365",
+    "gj": "GJ 442 A",
+    "hip": "HIP 57443",
+    "gaia": "Gaia DR3 5381537023379295232"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "HD 102365 B",
+   "system": "HD 102365",
+   "sys": 272,
+   "type": "LM",
+   "plx": 107.4237,
+   "plx_err": 0.0351,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 176.636207813,
+   "dec": -40.496556877,
+   "names": {
+    "simbad": "HD 102365B",
+    "gj": "GJ 442 B",
+    "gaia": "Gaia DR3 5381537023379295744"
+   }
+  },
+  {
+   "name": "WISE J121756.90+162640.8 A",
+   "system": "WISE J121756.90+162640.8",
+   "sys": 273,
+   "type": "BD",
+   "plx": 107.4,
+   "plx_err": 3.5,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T9",
+   "sp_ref": "2012ApJ...758...57L",
+   "ra": 184.484796304,
+   "dec": 16.448271247,
+   "names": {
+    "simbad": "WISE J121756.90+162640.8"
+   }
+  },
+  {
+   "name": "WISE J121756.90+162640.8 B",
+   "system": "WISE J121756.90+162640.8",
+   "sys": 273,
+   "type": "BD",
+   "plx": 107.4,
+   "plx_err": 3.5,
+   "plx_ref": "2021ApJS..253....7K",
+   "plx_from": "WISE J121756.90+162640.8 A",
+   "sp": "Y0",
+   "sp_ref": "2012ApJ...758...57L",
+   "ra": 184.484796304,
+   "dec": 16.448271247,
+   "names": {
+    "simbad": "WISE J121756.90+162640.8"
+   }
+  },
+  {
+   "name": "2MASS J00113182+5908400",
+   "system": "2MASS J00113182+5908400",
+   "sys": 274,
+   "type": "LM",
+   "plx": 107.3873,
+   "plx_err": 0.0273,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 2.882583664,
+   "dec": 59.144412239,
+   "names": {
+    "gaia": "Gaia DR3 423027104407576576"
+   }
+  },
+  {
+   "name": "BD-18 359 A",
+   "system": "BD-18 359",
+   "sys": 275,
+   "type": "LM",
+   "plx": 107.2972,
+   "plx_err": 0.2307,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 31.270328795,
+   "dec": -17.614648749,
+   "names": {
+    "simbad": "BD-18 359",
+    "gj": "GJ 84",
+    "hip": "HIP 9724",
+    "gaia": "Gaia DR3 5138510181584617856"
+   }
+  },
+  {
+   "name": "BD-18 359 B",
+   "system": "BD-18 359",
+   "sys": 275,
+   "type": "LM?",
+   "plx": 107.2972,
+   "plx_err": 0.2307,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "BD-18 359 A",
+   "ra": 31.270328795,
+   "dec": -17.614648749,
+   "names": {
+    "simbad": "BD-18 359"
+   }
+  },
+  {
+   "name": "L 35-12",
+   "system": "L 35-12",
+   "sys": 292,
+   "type": "LM",
+   "plx": 105.0336,
+   "plx_err": 0.0265,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 139.272182545,
+   "dec": -77.823162077,
+   "names": {
+    "gj": "GJ 1123",
+    "gaia": "Gaia DR3 5203276810942065536"
+   }
+  },
+  {
+   "name": "2MASS J18212815+1414010",
+   "system": "2MASS J18212815+1414010",
+   "sys": 276,
+   "type": "BD",
+   "plx": 107.0339,
+   "plx_err": 0.1856,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L5",
+   "sp_ref": "2014AJ....147...34S",
+   "ra": 275.36732306,
+   "dec": 14.233572038,
+   "names": {
+    "gaia": "Gaia DR3 4485574134969389312"
+   }
+  },
+  {
+   "name": "2MASSI J0340094-672405",
+   "system": "2MASS J03400942-6724051",
+   "sys": 277,
+   "type": "BD",
+   "plx": 106.8602,
+   "plx_err": 0.4379,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L7",
+   "sp_ref": "2007AJ....133..439C",
+   "ra": 55.038964083,
+   "dec": -67.40123314,
+   "names": {
+    "gaia": "Gaia DR3 4667836363565989120"
+   }
+  },
+  {
+   "name": "Ross 837",
+   "system": "Ross 837",
+   "sys": 278,
+   "type": "LM",
+   "plx": 106.8404,
+   "plx_err": 0.0413,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 209.558007353,
+   "dec": 12.578861952,
+   "names": {
+    "gj": "GJ 3817",
+    "gaia": "Gaia DR3 3727748630418376704"
+   }
+  },
+  {
+   "name": "WISEPA J045853.89+643452.9 A",
+   "system": "WISEPA J045853.89+643452.9",
+   "sys": 279,
+   "type": "BD",
+   "plx": 106.7,
+   "plx_err": 2.8,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T8.5",
+   "sp_ref": "2012ApJ...745...26B",
+   "ra": 74.723240412,
+   "dec": 64.58043565,
+   "names": {
+    "simbad": "WISEPA J045853.89+643452.9"
+   }
+  },
+  {
+   "name": "WISEPA J045853.89+643452.9 B",
+   "system": "WISEPA J045853.89+643452.9",
+   "sys": 279,
+   "type": "BD",
+   "plx": 106.7,
+   "plx_err": 2.8,
+   "plx_ref": "2021ApJS..253....7K",
+   "plx_from": "WISEPA J045853.89+643452.9 A",
+   "sp": "T9.5",
+   "sp_ref": "2012ApJ...745...26B",
+   "ra": 74.723240412,
+   "dec": 64.58043565,
+   "names": {
+    "simbad": "WISEPA J045853.89+643452.9"
+   }
+  },
+  {
+   "name": "CD-30 731",
+   "system": "CD-30 731",
+   "sys": 280,
+   "type": "LM",
+   "plx": 106.6096,
+   "plx_err": 0.0273,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 31.452310432,
+   "dec": -30.17664037,
+   "names": {
+    "gj": "GJ 3135",
+    "hip": "HIP 9786",
+    "gaia": "Gaia DR3 5020179503252128768"
+   }
+  },
+  {
+   "name": "EGGR 41",
+   "system": "EGGR 41",
+   "sys": 281,
+   "type": "WD",
+   "plx": 106.339,
+   "plx_err": 0.0152,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DQ8",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 69.447530287,
+   "dec": -8.819616626,
+   "names": {
+    "gj": "GJ 3306",
+    "gaia": "Gaia DR3 3186021141200137472"
+   }
+  },
+  {
+   "name": "WISEA J193054.55-205949.4",
+   "system": "WISEA J193054.55-205949.4",
+   "sys": 282,
+   "type": "BD",
+   "plx": 106.3,
+   "plx_err": 4.9,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">Y1",
+   "sp_ref": "2020ApJ...899..123M",
+   "ra": 292.730634124,
+   "dec": -20.993931472,
+   "names": {}
+  },
+  {
+   "name": "CD-45 5378",
+   "system": "CD-45 5378",
+   "sys": 283,
+   "type": "LM",
+   "plx": 106.1727,
+   "plx_err": 0.0141,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 146.12431987,
+   "dec": -45.776507679,
+   "names": {
+    "gj": "GJ 367",
+    "hip": "HIP 47780",
+    "gaia": "Gaia DR3 5412250540681250560"
+   }
+  },
+  {
+   "name": "GJ 357",
+   "system": "L 678-39",
+   "sys": 284,
+   "type": "LM",
+   "plx": 105.9789,
+   "plx_err": 0.0227,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 144.006821737,
+   "dec": -21.660799335,
+   "names": {
+    "simbad": "L 678-39",
+    "hip": "HIP 47103",
+    "gaia": "Gaia DR3 5664814198431308288"
+   },
+   "planets_in_source": 3
+  },
+  {
+   "name": "1RXS J115928.5-524717",
+   "system": "1RXS J115928.5-524717",
+   "sys": 285,
+   "type": "LM",
+   "plx": 105.7052,
+   "plx_err": 0.0922,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M9e",
+   "sp_ref": "2004A&A...415..265H",
+   "ra": 179.864005228,
+   "dec": -52.788586478,
+   "names": {
+    "gaia": "Gaia DR3 5368479017141170304"
+   }
+  },
+  {
+   "name": "G 222-11",
+   "system": "G 222-11",
+   "sys": 286,
+   "type": "LM",
+   "plx": 105.6903,
+   "plx_err": 0.0142,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 92.582695041,
+   "dec": 82.10675516,
+   "names": {
+    "gj": "GJ 226",
+    "hip": "HIP 29277",
+    "gaia": "Gaia DR3 1143321672882274560"
+   }
+  },
+  {
+   "name": "UCAC4 379-100760",
+   "system": "UCAC4 379-100760",
+   "sys": 287,
+   "type": "LM",
+   "plx": 105.5229,
+   "plx_err": 0.0361,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 271.436056662,
+   "dec": -14.378468156,
+   "names": {
+    "gaia": "Gaia DR3 4147112604476417792"
+   }
+  },
+  {
+   "name": "GJ 176",
+   "system": "HD 285968",
+   "sys": 288,
+   "type": "LM",
+   "plx": 105.4275,
+   "plx_err": 0.021,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 70.73239592,
+   "dec": 18.958165538,
+   "names": {
+    "simbad": "HD 285968",
+    "hd": "HD 285968",
+    "hip": "HIP 21932",
+    "gaia": "Gaia DR3 3409711211681795584"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "CD-51 6859",
+   "system": "CD-51 6859",
+   "sys": 289,
+   "type": "LM",
+   "plx": 105.3467,
+   "plx_err": 0.0213,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3e",
+   "sp_ref": "2006A&A...460..695T",
+   "ra": 189.467567064,
+   "dec": -52.001478453,
+   "names": {
+    "gj": "GJ 479",
+    "hip": "HIP 61629",
+    "gaia": "Gaia DR3 6078114541943893888"
+   }
+  },
+  {
+   "name": "GJ 3512",
+   "system": "G 234-45",
+   "sys": 290,
+   "type": "LM",
+   "plx": 105.2935,
+   "plx_err": 0.0313,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5.5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 130.333869414,
+   "dec": 59.497345574,
+   "names": {
+    "simbad": "G 234-45",
+    "gaia": "Gaia DR3 1040827088726734976"
+   },
+   "planets_in_source": 2
+  },
+  {
+   "name": "BPS CS 22879-0089 A",
+   "system": "BPS CS 22879-0089",
+   "sys": 291,
+   "type": "LM?",
+   "plx": 105.1555,
+   "plx_err": 0.2656,
+   "plx_ref": "2018yCat.1345....0G",
+   "ra": 312.291510435,
+   "dec": -40.201670706,
+   "names": {
+    "simbad": "BPS CS 22879-0089",
+    "gaia": "Gaia DR3 6678510081826546048"
+   }
+  },
+  {
+   "name": "BPS CS 22879-0089 B",
+   "system": "BPS CS 22879-0089",
+   "sys": 291,
+   "type": "LM?",
+   "plx": 105.1555,
+   "plx_err": 0.2656,
+   "plx_ref": "2018yCat.1345....0G",
+   "plx_from": "BPS CS 22879-0089 A",
+   "ra": 312.291510435,
+   "dec": -40.201670706,
+   "names": {
+    "simbad": "BPS CS 22879-0089"
+   }
+  },
+  {
+   "name": "G 192-15",
+   "system": "G 192-15",
+   "sys": 293,
+   "type": "LM",
+   "plx": 104.959,
+   "plx_err": 0.0347,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 90.621642981,
+   "dec": 49.865598759,
+   "names": {
+    "gj": "GJ 3380",
+    "gaia": "Gaia DR3 970354749937140736"
+   }
+  },
+  {
+   "name": "G 144-25",
+   "system": "G 144-25",
+   "sys": 294,
+   "type": "LM",
+   "plx": 104.919,
+   "plx_err": 0.03,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 310.141096887,
+   "dec": 15.499647241,
+   "names": {
+    "gj": "GJ 1256",
+    "gaia": "Gaia DR3 1810616448010879488"
+   }
+  },
+  {
+   "name": "BD+43 2796",
+   "system": "BD+43 2796",
+   "sys": 295,
+   "type": "LM",
+   "plx": 104.9147,
+   "plx_err": 0.0177,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 265.983179099,
+   "dec": 43.378611119,
+   "names": {
+    "gj": "GJ 694",
+    "hip": "HIP 86776",
+    "gaia": "Gaia DR3 1349047857580994560"
+   }
+  },
+  {
+   "name": "G 42-24",
+   "system": "G 42-24",
+   "sys": 296,
+   "type": "LM",
+   "plx": 104.7638,
+   "plx_err": 0.0357,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 148.479886173,
+   "dec": 20.946331398,
+   "names": {
+    "gj": "GJ 3571",
+    "gaia": "Gaia DR3 628080246633611520"
+   }
+  },
+  {
+   "name": "HD 100623 A",
+   "system": "20 Crt",
+   "sys": 297,
+   "type": "*",
+   "plx": 104.6133,
+   "plx_err": 0.0277,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K0",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 173.622860185,
+   "dec": -32.831339665,
+   "names": {
+    "simbad": "HD 100623",
+    "gj": "GJ 432 A",
+    "hip": "HIP 56452",
+    "gaia": "Gaia DR3 3478127463341507072"
+   }
+  },
+  {
+   "name": "HD 100623 B",
+   "system": "20 Crt",
+   "sys": 297,
+   "type": "WD",
+   "plx": 104.657,
+   "plx_err": 0.0267,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "DC",
+   "sp_ref": "2009AJ....138.1681S",
+   "ra": 173.626990669,
+   "dec": -32.834001323,
+   "names": {
+    "simbad": "HD 100623B",
+    "gj": "GJ 432 B",
+    "gaia": "Gaia DR3 3478127467639543296"
+   }
+  },
+  {
+   "name": "Wolf 1069",
+   "system": "Wolf 1069",
+   "sys": 298,
+   "type": "LM",
+   "plx": 104.4415,
+   "plx_err": 0.0261,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 306.522092212,
+   "dec": 58.572966782,
+   "names": {
+    "gj": "GJ 1253",
+    "gaia": "Gaia DR3 2188318517720321664"
+   }
+  },
+  {
+   "name": "61 UMa",
+   "system": "61 UMa",
+   "sys": 299,
+   "type": "*",
+   "plx": 104.4252,
+   "plx_err": 0.1005,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "G8",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 175.262567794,
+   "dec": 34.201633779,
+   "names": {
+    "gj": "GJ 434",
+    "hd": "HD 101501",
+    "hip": "HIP 56997",
+    "gaia": "Gaia DR3 4025850731201819392"
+   }
+  },
+  {
+   "name": "PM J20502-3424",
+   "system": "PM J20502-3424",
+   "sys": 300,
+   "type": "LM",
+   "plx": 104.131,
+   "plx_err": 0.0346,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5e",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 312.567332816,
+   "dec": -34.411833002,
+   "names": {
+    "gaia": "Gaia DR3 6779821003058453120"
+   }
+  },
+  {
+   "name": "CD-40 5404",
+   "system": "CD-40 5404",
+   "sys": 301,
+   "type": "LM",
+   "plx": 104.0957,
+   "plx_err": 0.0176,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 144.943203318,
+   "dec": -41.067556784,
+   "names": {
+    "gj": "GJ 358",
+    "gaia": "Gaia DR3 5425628298649940608"
+   }
+  },
+  {
+   "name": "WISE J114156.71-332635.8",
+   "system": "WISE J114156.71-332635.8",
+   "sys": 302,
+   "type": "BD",
+   "plx": 104,
+   "plx_err": 2.9,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2017ApJ...842..118L",
+   "ra": 175.489482567,
+   "dec": -33.442936498,
+   "names": {}
+  },
+  {
+   "name": "Wolf 227 A",
+   "system": "Wolf 227",
+   "sys": 303,
+   "type": "LM",
+   "plx": 103.8794,
+   "plx_err": 0.023,
+   "plx_ref": "2022yCat.1355....0G",
+   "sp": "M5",
+   "sp_ref": "2014AJ....147...20N",
+   "ra": 58.173967897,
+   "dec": 17.017826013,
+   "names": {
+    "simbad": "Wolf 227",
+    "gj": "GJ 3253",
+    "gaia": "Gaia DR3 43574131143039104"
+   }
+  },
+  {
+   "name": "Wolf 227 B",
+   "system": "Wolf 227",
+   "sys": 303,
+   "type": "BD?",
+   "plx": 103.8794,
+   "plx_err": 0.023,
+   "plx_ref": "2022yCat.1355....0G",
+   "plx_from": "Wolf 227 A",
+   "ra": 58.173967897,
+   "dec": 17.017826013,
+   "names": {
+    "simbad": "Wolf 227"
+   }
+  },
+  {
+   "name": "2MASS J14053729+8350248",
+   "system": "2MASS J14053729+8350248",
+   "sys": 304,
+   "type": "BD",
+   "plx": 103.4474,
+   "plx_err": 0.4873,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L8",
+   "sp_ref": "2014A&A...567A..43S",
+   "ra": 211.405107688,
+   "dec": 83.840210274,
+   "names": {
+    "gaia": "Gaia DR3 1725759404752580736"
+   }
+  },
+  {
+   "name": "G 161-7 A",
+   "system": "G 161-7",
+   "sys": 305,
+   "type": "LM",
+   "plx": 103.33,
+   "plx_err": 1,
+   "plx_ref": "2017AJ....154..151B",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 138.901629927,
+   "dec": -10.596430502,
+   "names": {
+    "simbad": "G 161-7",
+    "gaia": "Gaia DR3 5742299050967060352"
+   }
+  },
+  {
+   "name": "G 161-7 B",
+   "system": "G 161-7",
+   "sys": 305,
+   "type": "LM",
+   "plx": 103.33,
+   "plx_err": 1,
+   "plx_ref": "2017AJ....154..151B",
+   "plx_from": "G 161-7 A",
+   "sp": "M5",
+   "sp_ref": "2006A&A...460L..19M",
+   "ra": 138.901629927,
+   "dec": -10.596430502,
+   "names": {
+    "simbad": "G 161-7"
+   }
+  },
+  {
+   "name": "CD-48 11837 A",
+   "system": "CD-48 11837",
+   "sys": 306,
+   "type": "LM",
+   "plx": 103.3081,
+   "plx_err": 0.0216,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 263.806738392,
+   "dec": -48.680867056,
+   "names": {
+    "simbad": "CD-48 11837",
+    "gj": "GJ 680",
+    "hip": "HIP 86057",
+    "gaia": "Gaia DR3 5946986063684477056"
+   }
+  },
+  {
+   "name": "CD-48 11837 B",
+   "system": "CD-48 11837",
+   "sys": 306,
+   "type": "LM?",
+   "plx": 103.2027,
+   "plx_err": 0.0462,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 263.806004944,
+   "dec": -48.680034015,
+   "names": {
+    "gaia": "Gaia DR3 5946986063671469824"
+   }
+  },
+  {
+   "name": "CFBDS J005910-011401",
+   "system": "CFBDS J005910-011401",
+   "sys": 307,
+   "type": "BD",
+   "plx": 103.2,
+   "plx_err": 2.1,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T9",
+   "sp_ref": "2011AJ....141..203A",
+   "ra": 14.793594375,
+   "dec": -1.233483444,
+   "names": {}
+  },
+  {
+   "name": "L 768-119 A",
+   "system": "L 768-119",
+   "sys": 308,
+   "type": "LM",
+   "plx": 103.1798,
+   "plx_err": 0.3159,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 235.527251107,
+   "dec": -19.47175337,
+   "names": {
+    "simbad": "L 768-119",
+    "gj": "GJ 595",
+    "hip": "HIP 76901",
+    "gaia": "Gaia DR3 6254033894121581952"
+   }
+  },
+  {
+   "name": "L 768-119 B",
+   "system": "L 768-119",
+   "sys": 308,
+   "type": "BD?",
+   "plx": 103.1798,
+   "plx_err": 0.3159,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "L 768-119 A",
+   "ra": 235.527251107,
+   "dec": -19.47175337,
+   "names": {
+    "simbad": "L 768-119"
+   }
+  },
+  {
+   "name": "AT Mic A",
+   "system": "AT Mic",
+   "sys": 309,
+   "type": "LM",
+   "plx": 100.7921,
+   "plx_err": 0.0726,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 310.463033721,
+   "dec": -32.435182578,
+   "names": {
+    "simbad": "AT Mic",
+    "gj": "GJ 799 A",
+    "hd": "HD 196982 A",
+    "gaia": "Gaia DR3 6792436799475128960"
+   }
+  },
+  {
+   "name": "AT Mic B",
+   "system": "AT Mic",
+   "sys": 309,
+   "type": "LM",
+   "plx": 101.9724,
+   "plx_err": 0.077,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 310.463167701,
+   "dec": -32.436175227,
+   "names": {
+    "simbad": "AT Mic",
+    "gj": "GJ 799 B",
+    "hd": "HD 196982 B",
+    "gaia": "Gaia DR3 6792436799477051904"
+   }
+  },
+  {
+   "name": "AU Mic",
+   "system": "AT Mic",
+   "sys": 309,
+   "type": "LM",
+   "plx": 102.9432,
+   "plx_err": 0.0231,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 311.289718739,
+   "dec": -31.340899415,
+   "names": {
+    "gj": "GJ 803",
+    "hd": "HD 197481",
+    "hip": "HIP 102409",
+    "gaia": "Gaia DR3 6794047652729201024"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "L 88-59",
+   "system": "L 88-59",
+   "sys": 310,
+   "type": "WD",
+   "plx": 102.8742,
+   "plx_err": 0.0128,
+   "plx_ref": "2022yCat.1355....0G",
+   "sp": "DA8.1",
+   "sp_ref": "2011ApJ...743..138G",
+   "ra": 25.754098207,
+   "dec": -67.308431279,
+   "names": {
+    "gj": "GJ 3112",
+    "gaia": "Gaia DR3 4698424845771339520"
+   }
+  },
+  {
+   "name": "WISE J223617.59+510551.9",
+   "system": "WISE J223617.59+510551.9",
+   "sys": 311,
+   "type": "BD",
+   "plx": 102.8,
+   "plx_err": 1.9,
+   "plx_ref": "2020AJ....159..257B",
+   "sp": "T5.5",
+   "sp_ref": "2013APJS..205....6M",
+   "ra": 339.07252,
+   "dec": 51.097653,
+   "names": {}
+  },
+  {
+   "name": "2MASS J20304235+0749358",
+   "system": "2MASS J20304235+0749358",
+   "sys": 312,
+   "type": "BD",
+   "plx": 102.7966,
+   "plx_err": 0.8009,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "T1.5",
+   "sp_ref": "2013ApJ...777...84B",
+   "ra": 307.676376355,
+   "dec": 7.826605329,
+   "names": {
+    "gaia": "Gaia DR3 1749030362195988096"
+   }
+  },
+  {
+   "name": "G 119-36 A",
+   "system": "G 119-36",
+   "sys": 313,
+   "type": "LM",
+   "plx": 102.7521,
+   "plx_err": 0.4059,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2014AJ....147...20N",
+   "ra": 162.440115784,
+   "dec": 35.547530262,
+   "names": {
+    "simbad": "G 119-36",
+    "gj": "GJ 1138",
+    "gaia": "Gaia DR3 750586216906847104"
+   }
+  },
+  {
+   "name": "G 119-36 B",
+   "system": "G 119-36",
+   "sys": 313,
+   "type": "LM?",
+   "plx": 102.7521,
+   "plx_err": 0.4059,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "G 119-36 A",
+   "ra": 162.440115784,
+   "dec": 35.547530262,
+   "names": {
+    "simbad": "G 119-36"
+   }
+  },
+  {
+   "name": "2MASS J02572581-3105523",
+   "system": "2MASS J02572581-3105523",
+   "sys": 314,
+   "type": "BD",
+   "plx": 102.6993,
+   "plx_err": 0.4759,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L8.5",
+   "sp_ref": "2014AJ....147...34S",
+   "ra": 44.357649188,
+   "dec": -31.09783216,
+   "names": {
+    "gaia": "Gaia DR3 5052876333365036928"
+   }
+  },
+  {
+   "name": "WISE J111239.24-385700.7",
+   "system": "WISE J111239.24-385700.7",
+   "sys": 315,
+   "type": "BD",
+   "plx": 102.6,
+   "plx_err": 3.7,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T9",
+   "sp_ref": "2018ApJS..236...28T",
+   "ra": 168.160911445,
+   "dec": -38.952205264,
+   "names": {}
+  },
+  {
+   "name": "LP 655-48",
+   "system": "LP 655-48",
+   "sys": 316,
+   "type": "LM",
+   "plx": 102.5942,
+   "plx_err": 0.0612,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 70.096977654,
+   "dec": -5.50225705,
+   "names": {
+    "gaia": "Gaia DR3 3200303384927512960"
+   }
+  },
+  {
+   "name": "GJ 436",
+   "system": "Ross 905",
+   "sys": 317,
+   "type": "LM",
+   "plx": 102.3014,
+   "plx_err": 0.0302,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 175.546222232,
+   "dec": 26.706569662,
+   "names": {
+    "simbad": "Ross 905",
+    "hip": "HIP 57087",
+    "gaia": "Gaia DR3 4017860992519744384"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "G 268-110",
+   "system": "G 268-110",
+   "sys": 318,
+   "type": "LM",
+   "plx": 102.2827,
+   "plx_err": 0.0358,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2019A&A...625A..68S",
+   "ra": 16.224179577,
+   "dec": -18.124618211,
+   "names": {
+    "gj": "GJ 1028",
+    "gaia": "Gaia DR3 2358022227591374336"
+   }
+  },
+  {
+   "name": "2MASSW J1515008+484742",
+   "system": "2MASSW J1515008+484742",
+   "sys": 319,
+   "type": "BD",
+   "plx": 101.9645,
+   "plx_err": 0.2567,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "L6",
+   "sp_ref": "2019AJ....157..101M",
+   "ra": 228.753554351,
+   "dec": 48.794802694,
+   "names": {
+    "gaia": "Gaia DR3 1589250088362827776"
+   }
+  },
+  {
+   "name": "CWISEP J225628.97+400227.3",
+   "system": "CWISEP J225628.97+400227.3",
+   "sys": 320,
+   "type": "BD",
+   "plx": 101.8,
+   "plx_err": 11.2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">=Y1",
+   "sp_ref": "2020ApJ...889...74M",
+   "ra": 344.117310479,
+   "dec": 40.041640418,
+   "names": {}
+  },
+  {
+   "name": "HD 151288",
+   "system": "HD 151288",
+   "sys": 321,
+   "type": "*",
+   "plx": 101.5615,
+   "plx_err": 0.015,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K5",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 251.276460588,
+   "dec": 33.50922606,
+   "names": {
+    "gj": "GJ 638",
+    "hip": "HIP 82003",
+    "gaia": "Gaia DR3 1314438839310796800"
+   }
+  },
+  {
+   "name": "BD+61 195",
+   "system": "BD+61 195",
+   "sys": 322,
+   "type": "LM",
+   "plx": 101.4238,
+   "plx_err": 0.0169,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1.5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 15.661950262,
+   "dec": 62.345048684,
+   "names": {
+    "common": "Wolf 46",
+    "gj": "GJ 49",
+    "hip": "HIP 4872",
+    "gaia": "Gaia DR3 522863309964987520"
+   },
+   "planets_in_source": 1
+  },
+  {
+   "name": "BD+61 195 B",
+   "system": "BD+61 195",
+   "sys": 322,
+   "type": "LM",
+   "plx": 101.3724,
+   "plx_err": 0.048,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 15.832645862,
+   "dec": 62.365510342,
+   "names": {
+    "common": "V388 Cas",
+    "gj": "GJ 51",
+    "gaia": "Gaia DR3 522864272041351296"
+   }
+  },
+  {
+   "name": "GJ 22 A",
+   "system": "BD+66 34",
+   "sys": 323,
+   "type": "LM",
+   "plx": 101.0864,
+   "plx_err": 0.4607,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M2",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 8.122949306,
+   "dec": 67.235871947,
+   "names": {
+    "common": "V547 Cas",
+    "hip": "HIP 2552",
+    "gaia": "Gaia DR3 527956488340229632"
+   }
+  },
+  {
+   "name": "GJ 22 B",
+   "system": "BD+66 34",
+   "sys": 323,
+   "type": "LM",
+   "plx": 100.3966,
+   "plx_err": 0.0374,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3",
+   "sp_ref": "2002AJ....123.2002H",
+   "ra": 8.123277714,
+   "dec": 67.234388411,
+   "names": {
+    "hip": "HIP 2552",
+    "gaia": "Gaia DR3 527956488339113600"
+   }
+  },
+  {
+   "name": "GJ 22 C",
+   "system": "BD+66 34",
+   "sys": 323,
+   "type": "LM",
+   "plx": 101.0864,
+   "plx_err": 0.4607,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 22 A",
+   "sp": "M4",
+   "sp_ref": "2021AJ....161..172D",
+   "ra": 8.122949306,
+   "dec": 67.235871947,
+   "names": {
+    "hip": "HIP 2552"
+   }
+  },
+  {
+   "name": "12 Oph",
+   "system": "12 Oph",
+   "sys": 324,
+   "type": "*",
+   "plx": 101.0719,
+   "plx_err": 0.0501,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "K1",
+   "sp_ref": "2006AJ....132..161G",
+   "ra": 249.089373706,
+   "dec": -2.324586951,
+   "names": {
+    "gj": "GJ 631",
+    "hd": "HD 149661",
+    "hip": "HIP 81300",
+    "gaia": "Gaia DR3 4358031335898505472"
+   }
+  },
+  {
+   "name": "UPM J0815-2344",
+   "system": "UPM J0815-2344",
+   "sys": 325,
+   "type": "LM?",
+   "plx": 101.0408,
+   "plx_err": 0.0269,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 123.796652909,
+   "dec": -23.737679565,
+   "names": {
+    "gaia": "Gaia DR3 5699418131466175488"
+   }
+  },
+  {
+   "name": "G 203-42",
+   "system": "G 203-42",
+   "sys": 326,
+   "type": "LM",
+   "plx": 100.9274,
+   "plx_err": 0.0219,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5",
+   "sp_ref": "2014AJ....147...21J",
+   "ra": 255.849516083,
+   "dec": 51.40635241,
+   "names": {
+    "gj": "GJ 3988",
+    "gaia": "Gaia DR3 1412645602995521920"
+   }
+  },
+  {
+   "name": "HD 232979",
+   "system": "HD 232979",
+   "sys": 327,
+   "type": "LM",
+   "plx": 100.9161,
+   "plx_err": 0.0266,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0",
+   "sp_ref": "2003AJ....126.2048G",
+   "ra": 69.420543401,
+   "dec": 52.893614711,
+   "names": {
+    "gj": "GJ 172",
+    "hip": "HIP 21553",
+    "gaia": "Gaia DR3 272855565763652480"
+   }
+  },
+  {
+   "name": "G 48-20",
+   "system": "G 48-20",
+   "sys": 328,
+   "type": "LM",
+   "plx": 100.9033,
+   "plx_err": 0.0265,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 142.685772465,
+   "dec": 0.32266496,
+   "names": {
+    "gj": "GJ 1125",
+    "hip": "HIP 46655",
+    "gaia": "Gaia DR3 3840711729206827520"
+   }
+  },
+  {
+   "name": "G 160-28",
+   "system": "G 160-28",
+   "sys": 329,
+   "type": "LM",
+   "plx": 100.7299,
+   "plx_err": 0.0409,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 57.684539157,
+   "dec": -6.09489683,
+   "names": {
+    "gj": "GJ 1065",
+    "gaia": "Gaia DR3 3243715604392800512"
+   }
+  },
+  {
+   "name": "GJ 1230 A",
+   "system": "G 184-19",
+   "sys": 330,
+   "type": "LM",
+   "plx": 100.685,
+   "plx_err": 0.0215,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5e",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 280.290659794,
+   "dec": 24.787341476,
+   "names": {
+    "gaia": "Gaia DR3 4535928365908540416"
+   }
+  },
+  {
+   "name": "GJ 1230 B",
+   "system": "G 184-19",
+   "sys": 330,
+   "type": "LM",
+   "plx": 100.5553,
+   "plx_err": 0.031,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M4.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 280.29083232,
+   "dec": 24.788780798,
+   "names": {
+    "gaia": "Gaia DR3 4535928365908541440"
+   }
+  },
+  {
+   "name": "GJ 1230 C",
+   "system": "G 184-19",
+   "sys": 330,
+   "type": "LM",
+   "plx": 100.685,
+   "plx_err": 0.0215,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "GJ 1230 A",
+   "ra": 280.290659794,
+   "dec": 24.787341476,
+   "names": {}
+  },
+  {
+   "name": "BD+16 2708 A",
+   "system": "BD+16 2708",
+   "sys": 331,
+   "type": "LM",
+   "plx": 100.5243,
+   "plx_err": 0.021,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M1",
+   "sp_ref": "2015A&A...577A.128A",
+   "ra": 223.621817434,
+   "dec": 16.101054997,
+   "names": {
+    "common": "CE Boo",
+    "gj": "GJ 569 A",
+    "hip": "HIP 72944",
+    "gaia": "Gaia DR3 1187851653287128576"
+   }
+  },
+  {
+   "name": "BD+16 2708 Ba",
+   "system": "BD+16 2708",
+   "sys": 331,
+   "type": "LM",
+   "plx": 100.5243,
+   "plx_err": 0.021,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "BD+16 2708 A",
+   "sp": "M8.5",
+   "sp_ref": "2001ApJ...560..390L",
+   "ra": 223.622744662,
+   "dec": 16.102087109,
+   "names": {
+    "simbad": "BD+16 2708 B",
+    "gj": "GJ 569 B",
+    "hip": "HIP 72944",
+    "gaia": "Gaia DR3 1187851653286799488"
+   }
+  },
+  {
+   "name": "BD+16 2708 Bb",
+   "system": "BD+16 2708",
+   "sys": 331,
+   "type": "BD",
+   "plx": 100.5243,
+   "plx_err": 0.021,
+   "plx_ref": "2020yCat.1350....0G",
+   "plx_from": "BD+16 2708 A",
+   "sp": "M9",
+   "sp_ref": "2001ApJ...560..390L",
+   "ra": 223.622744662,
+   "dec": 16.102087109,
+   "names": {
+    "simbad": "BD+16 2708 B"
+   }
+  },
+  {
+   "name": "L 403-31",
+   "system": "L 403-31",
+   "sys": 332,
+   "type": "LM",
+   "plx": 100.6025,
+   "plx_err": 0.0336,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M5e",
+   "sp_ref": "2014MNRAS.443.2561G",
+   "ra": 210.964774677,
+   "dec": -42.698055848,
+   "names": {
+    "gaia": "Gaia DR3 6109610086872510592"
+   }
+  },
+  {
+   "name": "LP 98-79",
+   "system": "LP 98-79",
+   "sys": 333,
+   "type": "LM",
+   "plx": 100.311,
+   "plx_err": 0.0437,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M6.5",
+   "sp_ref": "2009ApJ...704..975J",
+   "ra": 217.657460358,
+   "dec": 59.723574196,
+   "names": {
+    "gj": "GJ 3855",
+    "gaia": "Gaia DR3 1618010323247026560"
+   }
+  },
+  {
+   "name": "WISE J182831.08+265037.7",
+   "system": "WISE J182831.08+265037.7",
+   "sys": 334,
+   "type": "BD",
+   "plx": 100.3,
+   "plx_err": 2,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">= Y2",
+   "sp_ref": "2012APJ...753..156K",
+   "ra": 277.126285783,
+   "dec": 26.843354096,
+   "names": {}
+  },
+  {
+   "name": "G 36-24",
+   "system": "G 36-24",
+   "sys": 335,
+   "type": "LM",
+   "plx": 100.1465,
+   "plx_err": 0.0429,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M3.5e",
+   "sp_ref": "2015AJ....149..106D",
+   "ra": 38.404899493,
+   "dec": 24.927135387,
+   "names": {
+    "gj": "GJ 102",
+    "gaia": "Gaia DR3 102162639019033600"
+   }
+  },
+  {
+   "name": "HD 260655",
+   "system": "HD 260655",
+   "sys": 336,
+   "type": "LM",
+   "plx": 100.0232,
+   "plx_err": 0.0208,
+   "plx_ref": "2020yCat.1350....0G",
+   "sp": "M0e",
+   "sp_ref": "2013AJ....145..102L",
+   "ra": 99.294995007,
+   "dec": 17.564814783,
+   "names": {
+    "gj": "GJ 239",
+    "hip": "HIP 31635",
+    "gaia": "Gaia DR3 3359074685047632640"
+   }
+  },
+  {
+   "name": "Gaia EDR3 6305165514134625024",
+   "system": "Gaia EDR3 6305165514134625024",
+   "sys": 1001,
+   "type": "BD?",
+   "plx": 174.0253,
+   "plx_err": 1.9006,
+   "plx_ref": "2020yCat.1350....0G",
+   "ra": 224.976610972,
+   "dec": -18.537712553,
+   "names": {}
+  },
+  {
+   "name": "CWISE J061741.79+194512.8 A",
+   "system": "CWISE J061741.79+194512.8",
+   "sys": 1002,
+   "type": "BD",
+   "plx": 133,
+   "plx_err": null,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "L6.5?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 94.424626761,
+   "dec": 19.753824272,
+   "names": {}
+  },
+  {
+   "name": "CWISE J061741.79+194512.8 B",
+   "system": "CWISE J061741.79+194512.8",
+   "sys": 1002,
+   "type": "BD",
+   "plx": 133,
+   "plx_err": null,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T8?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 94.424626761,
+   "dec": 19.753824272,
+   "names": {}
+  },
+  {
+   "name": "ULAS J133553.45+113005.2",
+   "system": "ULAS J133553.45+113005.2",
+   "sys": 1003,
+   "type": "BD",
+   "plx": 99.9,
+   "plx_err": 1.6,
+   "plx_ref": "2012ApJS..201...19D",
+   "sp": "T9",
+   "sp_ref": "2010A&A...518A..39D",
+   "ra": 203.97255,
+   "dec": 11.501316,
+   "names": {}
+  },
+  {
+   "name": "Ross 440 A",
+   "system": "Ross 440",
+   "sys": 1004,
+   "type": "LM",
+   "plx": 99.88,
+   "plx_err": 3.6,
+   "plx_ref": "2007A&A...474..653V",
+   "sp": "M3",
+   "sp_ref": "1995AJ....110.1838R",
+   "ra": 142.831098413,
+   "dec": -13.489046899,
+   "names": {
+    "simbad": "Ross 440",
+    "gj": "GJ 352",
+    "hip": "HIP 46706",
+    "gaia": "Gaia DR3 5690031948585514368"
+   }
+  },
+  {
+   "name": "Ross 440 B",
+   "system": "Ross 440",
+   "sys": 1004,
+   "type": "LM",
+   "plx": 99.88,
+   "plx_err": 3.6,
+   "plx_ref": "2007A&A...474..653V",
+   "plx_from": "Ross 440 A",
+   "sp": "M4",
+   "sp_ref": "1955AJ.....60..144T",
+   "ra": 142.831241548,
+   "dec": -13.489046899,
+   "names": {
+    "simbad": "Ross 440",
+    "gaia": "Gaia DR3 5690033426054600320"
+   }
+  },
+  {
+   "name": "WISE J033605.05-014350.4",
+   "system": "WISE J033605.05-014350.4",
+   "sys": 1005,
+   "type": "BD",
+   "plx": 99.8,
+   "plx_err": 2.1,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y0",
+   "sp_ref": "2018ApJ...867..109M",
+   "ra": 54.02184434,
+   "dec": -1.727392014,
+   "names": {}
+  },
+  {
+   "name": "2MASS J13243559+6358284",
+   "system": "2MASS J13243559+6358284",
+   "sys": 1006,
+   "type": "BD",
+   "plx": 99.7,
+   "plx_err": 5.6,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T2pec",
+   "sp_ref": "2007AJ....134.1162L",
+   "ra": 201.148064395,
+   "dec": 63.974503773,
+   "names": {}
+  },
+  {
+   "name": "WISE J064723.23-623235.5",
+   "system": "WISE J064723.23-623235.5",
+   "sys": 1007,
+   "type": "BD",
+   "plx": 99.5,
+   "plx_err": 1.7,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "Y1",
+   "sp_ref": "2013ApJ...776..128K",
+   "ra": 101.846776865,
+   "dec": -62.544368258,
+   "names": {}
+  },
+  {
+   "name": "WISEPA J181210.85+272144.3",
+   "system": "WISEPA J181210.85+272144.3",
+   "sys": 1008,
+   "type": "BD",
+   "plx": 98.5,
+   "plx_err": 4.4,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T8.5",
+   "sp_ref": "2011APJS..197...19K",
+   "ra": 273.044542695,
+   "dec": 27.363452649,
+   "names": {}
+  },
+  {
+   "name": "WISE J081117.81-805141.3",
+   "system": "WISE J081117.81-805141.3",
+   "sys": 1009,
+   "type": "BD",
+   "plx": 98.5,
+   "plx_err": 7.7,
+   "plx_ref": "2014ApJ...796...39T",
+   "sp": "T9.5",
+   "sp_ref": "2013APJS..205....6M",
+   "ra": 122.824245,
+   "dec": -80.861496,
+   "names": {}
+  },
+  {
+   "name": "WISEU J050305.68-564834.0",
+   "system": "WISEU J050305.68-564834.0",
+   "sys": 1010,
+   "type": "BD",
+   "plx": 98.3,
+   "plx_err": 3.9,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">Y1",
+   "sp_ref": "2020ApJ...899..123M",
+   "ra": 75.770042379,
+   "dec": -56.810036769,
+   "names": {}
+  },
+  {
+   "name": "WISE J161441.46+173935.5",
+   "system": "WISE J161441.46+173935.5",
+   "sys": 1011,
+   "type": "BD",
+   "plx": 98.2,
+   "plx_err": 2.7,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T9",
+   "sp_ref": "2011ApJS..197...19K",
+   "ra": 243.671112639,
+   "dec": 17.661272438,
+   "names": {}
+  },
+  {
+   "name": "WISEPA J075108.79-763449.6",
+   "system": "WISEPA J075108.79-763449.6",
+   "sys": 1012,
+   "type": "BD",
+   "plx": 97.9,
+   "plx_err": 6.7,
+   "plx_ref": "2019ApJS..240...19K",
+   "sp": "T9",
+   "sp_ref": "2011APJS..197...19K",
+   "ra": 117.788105691,
+   "dec": -76.579942428,
+   "names": {}
+  },
+  {
+   "name": "G 100-28 A",
+   "system": "G 100-28",
+   "sys": 1013,
+   "type": "LM",
+   "plx": 97.6,
+   "plx_err": 2.8,
+   "plx_ref": "2014ApJ...784..156D",
+   "sp": "M7",
+   "sp_ref": "2014AJ....147...20N",
+   "ra": 85.107071532,
+   "dec": 24.802219397,
+   "names": {
+    "simbad": "G 100-28",
+    "gj": "GJ 1083 A",
+    "gaia": "Gaia DR3 3428755925216353280"
+   }
+  },
+  {
+   "name": "G 100-28 B",
+   "system": "G 100-28",
+   "sys": 1013,
+   "type": "LM",
+   "plx": 97.6,
+   "plx_err": 2.8,
+   "plx_ref": "2014ApJ...784..156D",
+   "plx_from": "G 100-28 A",
+   "ra": 85.107071532,
+   "dec": 24.802219397,
+   "names": {
+    "simbad": "G 100-28",
+    "gj": "GJ 1083 B"
+   }
+  },
+  {
+   "name": "WISE J094305.98+360723.5",
+   "system": "WISE J094305.98+360723.5",
+   "sys": 1014,
+   "type": "BD",
+   "plx": 97.1,
+   "plx_err": 2.9,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": "T9.5",
+   "sp_ref": "2014AJ....147..113C",
+   "ra": 145.772595321,
+   "dec": 36.12468497,
+   "names": {}
+  },
+  {
+   "name": "2MASS J12373919+6526148",
+   "system": "2MASS J12373919+6526148",
+   "sys": 1015,
+   "type": "BD",
+   "plx": 96.07,
+   "plx_err": 4.78,
+   "plx_ref": "2012ApJ...752...56F",
+   "sp": "T7",
+   "sp_ref": "2003AJ....126.2487B",
+   "ra": 189.413318,
+   "dec": 65.437447,
+   "names": {}
+  },
+  {
+   "name": "CWISEP J144606.62-231717.8",
+   "system": "CWISEP J144606.62-231717.8",
+   "sys": 1016,
+   "type": "BD",
+   "plx": 95.6,
+   "plx_err": 13.9,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">Y1?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 221.530965699,
+   "dec": -23.284534558,
+   "names": {}
+  },
+  {
+   "name": "WISEA J083011.95+283716.0",
+   "system": "WISEA J083011.95+283716.0",
+   "sys": 1017,
+   "type": "BD",
+   "plx": 90.6,
+   "plx_err": 13.7,
+   "plx_ref": "2020ApJ...895..145B",
+   "sp": ">Y1",
+   "sp_ref": "2020ApJ...899..123M",
+   "ra": 127.55084051,
+   "dec": 28.627201794,
+   "names": {}
+  },
+  {
+   "name": "CWISEP J023842.60-133210.7",
+   "system": "CWISEP J023842.60-133210.7",
+   "sys": 1018,
+   "type": "BD",
+   "plx": 85.8,
+   "plx_err": 21.4,
+   "plx_ref": "2021ApJS..253....7K",
+   "sp": ">Y1?",
+   "sp_ref": "2021ApJS..253....7K",
+   "ra": 39.677750825,
+   "dec": -13.533406014,
+   "names": {}
+  }
+ ],
+ "held": [
+  [
+   "Ross 614 B",
+   "spectral class",
+   "no source",
+   "M5.5"
+  ],
+  [
+   "AT Mic A",
+   "spectral class",
+   "no source",
+   "M4.5"
+  ],
+  [
+   "AU Mic",
+   "spectral class",
+   "no source",
+   "M0.5"
+  ]
+ ]
+}

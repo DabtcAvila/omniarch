@@ -12,7 +12,11 @@
     "stats": "curl -sf https://omniarch.space/api/v1/worlds/stats -o content/catalog-stats.json || true",
     "deploy": "npm run stats && node build.mjs && wrangler d1 migrations apply omniarch --remote && wrangler deploy && wrangler deploy --config www/wrangler.jsonc",
     "sync": "curl -sf -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/worlds/sync",
-    "backup": "node build.mjs && mkdir -p backups && cp dist/api/v1/export.json backups/omniarch-$(date +%F).json && wrangler d1 export omniarch --remote --output backups/catalogue-$(date +%F).sql"
+    "backup": "node build.mjs && mkdir -p backups && cp dist/api/v1/export.json backups/omniarch-$(date +%F).json && wrangler d1 export omniarch --remote --output backups/catalogue-$(date +%F).sql",
+    "neighbours": "node scripts/neighbours.mjs",
+    "sync-neighbours": "curl -sf -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/neighbours/sync"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
