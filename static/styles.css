@@ -95,6 +95,7 @@ h3 { font: 500 1rem/1.35 var(--sans); color: var(--moon); }
 .readout .level { font: 400 clamp(1.5rem, 2.4vw, 2.1rem)/1.1 var(--serif); color: var(--moon); margin: .35rem 0 .5rem; }
 .readout p { font-size: .875rem; color: var(--titanium); }
 .scalebar { display: inline-flex; flex-direction: column; align-items: flex-end; gap: .4rem; margin-top: 1rem; font: 400 .72rem/1 var(--mono); letter-spacing: .08em; color: var(--moon); }
+.scalebar span { white-space: nowrap; }
 .scalebar i { display: block; height: 5px; width: 120px; border: 1px solid var(--moon); border-top: 0; }
 .rail { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: rgba(4, 6, 10, .55); }
 .rail button { appearance: none; background: none; border: 0; border-right: 1px solid var(--line); color: var(--titanium); cursor: pointer; padding: 1rem .5rem 1.05rem; font: 400 .7rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; position: relative; transition: color .15s, background .15s; }

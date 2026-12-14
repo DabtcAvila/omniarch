@@ -263,7 +263,7 @@
     let text;
     if (unit === 'km') text = `${nf.format(n)} km`;
     else if (unit === 'au') text = `${nf.format(n)} ${n === 1 ? T.au1 : T.au}`;
-    else if (n >= 1e9) text = `${nf.format(n / 1e9)} ${T.gly}`;
+    else if (n >= 1e9 && T.gly) text = `${nf.format(n / 1e9)} ${T.gly}`; // Spanish counts in millions instead
     else if (n >= 1e6) text = `${nf.format(n / 1e6)} ${n === 1e6 ? T.mly1 : T.mly}`;
     else text = `${nf.format(n)} ${n === 1 ? T.ly1 : T.ly}`;
     barText.textContent = text;
