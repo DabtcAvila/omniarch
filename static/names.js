@@ -78,7 +78,8 @@
     view = rows.filter((r) => test(r) && (!q || r[NAME].includes(q) || (r[UNI] || '').toLowerCase().includes(q) || (r[MANAGER] || '').toLowerCase().includes(q)));
     const [key, dir] = state.sort;
     const val = (r) => (key === KIND ? T.kinds[r[KIND]] || '' : key === NAME ? shown(r) : r[key] ?? '');
-    view.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y, loc) : x - y) * dir || a[NAME].localeCompare(b[NAME]); });
+    const exact = (r) => (q && (r[NAME] === q || (r[UNI] || '').toLowerCase() === q) ? 0 : 1); // the name asked for goes first
+    view.sort((a, b) => { const x = val(a), y = val(b); return exact(a) - exact(b) || (typeof x === 'string' ? x.localeCompare(y, loc) : x - y) * dir || a[NAME].localeCompare(b[NAME]); });
     root.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.preset === state.preset));
     root.querySelectorAll('th').forEach((th) => { if (Number(th.dataset.key) === key) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
     $('[data-count]').textContent = `${int(view.length)} / ${int(rows.length)}`;
