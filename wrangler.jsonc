@@ -15,6 +15,7 @@
       "/api/v1/worlds/*",
       "/api/v1/neighbours/index.json",
       "/api/v1/neighbours/sync",
+      "/api/v1/names/*",
       "/api/v1/objects/OMN-OBJ-*",
       "/atlas/OMN-OBJ-*",
       "/es/atlas/OMN-OBJ-*",
@@ -26,7 +27,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "omniarch", "database_id": "fa540daf-1764-4a3e-babe-be022af38bcd", "migrations_dir": "migrations" }
   ],
-  // Every day at 09:17 UTC: ask NASA what changed.
+  // Every day at 09:17 UTC: ask NASA what changed, check the nearby-stars copy, check Earth's top-level names.
   "triggers": { "crons": ["17 9 * * *"] },
   "limits": { "cpu_ms": 60000 },
   "routes": [{ "pattern": "omniarch.space", "custom_domain": true }],

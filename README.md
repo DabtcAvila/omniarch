@@ -1,6 +1,6 @@
 # OMNIARCH
 
-Site, open data, live observatory feeds, the catalogue of other worlds and the map of nearby stars of **omniarch.space**.
+Site, open data, live observatory feeds, the catalogue of other worlds, the map of nearby stars and the record of Earth's name system of **omniarch.space**.
 
 ## What runs today
 
@@ -11,7 +11,8 @@ Site, open data, live observatory feeds, the catalogue of other worlds and the m
 | Live feeds | Two relays to NASA sources, cached | `src/worker.js` |
 | Catalogue | Every confirmed planet outside the Solar System and its star, each with a permanent number, a page, its sources and its history | database `omniarch` (Cloudflare D1), `src/catalog.mjs`, `src/pages.mjs` |
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
-| Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copy of the nearby-stars table | `scheduled` in `src/worker.js` |
+| Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
+| Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copy of the nearby-stars table and Earth's top-level names | `scheduled` in `src/worker.js` |
 | Redirects | Sends `www.omniarch.space` and plain `http://` to `https://omniarch.space` | `www/` |
 
 Not built yet: accounts, admin panel, name reservations, own network, own machines. The site says so on each page.
@@ -37,6 +38,7 @@ npm run deploy    # build and publish to omniarch.space (also applies database c
 npm run sync      # ask NASA now, without waiting for the daily update
 npm run neighbours        # download a fresh dated copy of the nearby-stars table (then build and deploy)
 npm run sync-neighbours   # load that copy into the database now
+npm run sync-names        # check Earth's top-level names now
 npm run backup    # full export: backups/omniarch-YYYY-MM-DD.json and backups/catalogue-YYYY-MM-DD.sql
 ```
 
@@ -62,6 +64,14 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. Distance is 1 / parallax, with the study each parallax comes from. Spectral class keeps its own reference. A value without a reference is held for review.
 5. Positions are for the year 2000, turned into the galaxy's own frame: x toward its centre, y the way the Sun travels, z up from its plane.
 
+## Earth's name system (enforced by `src/names.mjs`)
+
+1. Three official sources, each for its own part: IANA's list (which names exist), the root zone file from InterNIC (name servers, DNSSEC signature), IANA's Root Zone Database page (kind, manager, alphabet).
+2. If the list and the zone file disagree on more than 10 names, nothing changes that day. If the list has under 90% of the names held, nothing changes.
+3. If the database page fails or changes its form, the other details are kept from the last check; the list and the zone still update.
+4. Every addition, removal or change is logged by day (`/api/v1/names/changes`). The log starts on the first check, 14 December 2026; IANA no longer publishes when each name was added, so no earlier history is claimed.
+5. These names get no Omniarch numbers. They are Earth's; Omniarch records them under `OMN-REG-000003`.
+
 ## Layout
 
 ```
@@ -76,10 +86,12 @@ src/catalog.mjs         catalogue engine: download, numbering, history, editoria
 src/pages.mjs           catalogue pages (planet, star) and their JSON
 src/render.mjs          page shell shared by the generator and the Worker
 src/neighbours.mjs      nearby stars: numbering, links to the catalogue, history
+src/names.mjs           Earth's name system: download, checks, change log
 src/words.mjs           plain words for catalogue terms, in both languages
 migrations/             database structure
 static/worlds.js        explorer: search, filters, chart
 static/neighbours.js    map of nearby stars and its list
+static/names.js         list of Earth's top-level names
 scripts/neighbours.mjs  makes the dated copy of the nearby-stars table
 scripts/check.mjs       editorial check
 build.mjs               generator
@@ -99,5 +111,6 @@ build.mjs               generator
 - Live feeds: NASA Exoplanet Archive; NASA/JPL CNEOS Close Approach Data.
 - Catalogue: NASA Exoplanet Archive, Planetary Systems Composite Data. Each value links to the study it came from.
 - Nearby stars: Reylé et al. 2021, A&A 650, A201, via VizieR (CDS). Each distance and class links to its study.
+- Earth's name system: IANA (list of top-level domains, Root Zone Database) and the root zone file published by InterNIC.
 - Images: NASA (public domain) and ESO, ESA/Hubble, ESA/Webb, NOIRLab, EHT (CC BY 4.0). Credits are in `content/images.json` and under each image.
 - Fonts: Cormorant Garamond, IBM Plex Sans, IBM Plex Mono (SIL Open Font License 1.1).

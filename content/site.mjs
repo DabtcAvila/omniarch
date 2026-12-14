@@ -3,7 +3,7 @@ export const site = {
   name: 'OMNIARCH',
   url: 'https://omniarch.space',
   founded: '2026-12-14',
-  version: '1.2.0',
+  version: '1.3.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -83,7 +83,7 @@ export const divisions = [
   {
     slug: 'registry', name: { en: 'Registry', es: 'Registro' }, state: 'working',
     line: { en: 'One list of every identifier.', es: 'Una lista de todos los identificadores.' },
-    now: { en: '{ids} identifiers. Search works. Reservations closed.', es: '{ids} identificadores. La búsqueda funciona. Reservas cerradas.' },
+    now: { en: '{ids} identifiers. Search works. {tlds} top-level names of Earth, checked daily. Reservations closed.', es: '{ids} identificadores. La búsqueda funciona. {tlds} terminaciones de la Tierra, revisadas a diario. Reservas cerradas.' },
     next: [
       { en: 'Accounts, audit trail and abuse controls.', es: 'Cuentas, bitácora y control de abuso.' },
       { en: 'Then: name reservations.', es: 'Después: reserva de nombres.' },
@@ -152,7 +152,7 @@ export const stages = [
     items: [
       { en: 'Done: database and catalogue of other worlds', es: 'Hecho: base de datos y catálogo de otros mundos' },
       { en: 'Done: nearby stars, with a map in three dimensions', es: 'Hecho: estrellas vecinas, con mapa en tres dimensiones' },
-      { en: 'Earth\'s name system in the Registry', es: 'El sistema de nombres de la Tierra en el Registro' },
+      { en: 'Done: Earth\'s name system in the Registry', es: 'Hecho: el sistema de nombres de la Tierra en el Registro' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

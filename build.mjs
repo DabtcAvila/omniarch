@@ -25,6 +25,8 @@ const big = (n, l) => new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').form
 // Nearby stars: the dated copy of the source table. Totals come from the live service once it has loaded the copy.
 const nearbyRaw = await readFile(join(ROOT, 'content/neighbours.json'), 'utf8');
 const nearby = JSON.parse(nearbyRaw);
+// Earth's name system: totals from the live service, if it has checked at least once.
+const namesStats = existsSync(join(ROOT, 'content/names-stats.json')) ? JSON.parse(await readFile(join(ROOT, 'content/names-stats.json'), 'utf8')) : null;
 const near = { objects: catalog.neighbours || nearby.objects.length, systems: catalog.systems || new Set(nearby.objects.map((o) => o.sys)).size, planets: catalog.neighbours_with_planets ?? null };
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -55,6 +57,7 @@ const counts = {
   planets: catalog.planets,
   stars: catalog.stars,
   neighbours: near.objects,
+  tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
 const div = (slug) => divisions.find((d) => d.slug === slug);
@@ -354,10 +357,64 @@ ${rows}
 </tbody></table></div>
 <p class="note">${es ? `Además: ${big(catalog.last_number - 1000, l)} identificadores del catálogo de otros mundos (del OMN-OBJ-00001001 en adelante).` : `Also: ${big(catalog.last_number - 1000, l)} identifiers in the catalogue of other worlds (from OMN-OBJ-00001001 on).`} <a href="${href(l, '/atlas/worlds/')}">${es ? 'Buscarlos' : 'Search them'}</a>.</p>
 <p class="note">${es ? 'Estos nombres son internos de Omniarch. No son dominios de Internet.' : 'These names are internal to Omniarch. They are not Internet domains.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Regla de los identificadores' : 'Rule for identifiers'}</a>.</p>`)
-    + section(l, es ? 'Redes, nombres y organizaciones' : 'Networks, names and organizations', es ? 'Internet es una red registrada, no la única posible.' : 'The Internet is one registered network, not the only possible one.', `<div class="grid two">${recs}</div>`, { alt: true })
-    + section(l, es ? 'Reserva de nombres' : 'Name reservations', es ? 'Cerrada.' : 'Closed.', `<p class="prose">${es ? 'Se abrirá cuando existan cuentas, bitácora de cambios y control de abuso. Antes no.' : 'It will open when accounts, a change log and abuse controls exist. Not before.'}</p>`)
+    + section(l, es ? 'Nombres de la Tierra' : 'Earth\'s names', es ? 'El sistema de nombres de Internet' : 'The Internet\'s name system', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Terminaciones de Internet' : 'Top-level Internet names'}</p><p class="big">${namesStats ? big(namesStats.names, l) : '…'}</p></div><div class="card plain"><p class="eyebrow">${es ? 'De países y territorios' : 'Of countries and territories'}</p><p class="big">${namesStats ? big(namesStats.countries, l) : '…'}</p></div></div>
+<p class="note">${es ? '.com, .mx, .space y todas las demás. Quién administra cada una y cómo se sirve. Se revisa todos los días.' : '.com, .mx, .space and all the others. Who runs each one and how it is served. Checked every day.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, '/registry/names/')}">${es ? 'Ver todas' : 'See them all'}</a>` })
+    + section(l, es ? 'Redes, nombres y organizaciones' : 'Networks, names and organizations', es ? 'Internet es una red registrada, no la única posible.' : 'The Internet is one registered network, not the only possible one.', `<div class="grid two">${recs}</div>`)
+    + section(l, es ? 'Reserva de nombres' : 'Name reservations', es ? 'Cerrada.' : 'Closed.', `<p class="prose">${es ? 'Se abrirá cuando existan cuentas, bitácora de cambios y control de abuso. Antes no.' : 'It will open when accounts, a change log and abuse controls exist. Not before.'}</p>`, { alt: true })
     + nextSection(d, l);
   page(l, '/registry/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
+}
+
+function namesPage(l) {
+  const es = l === 'es';
+  const lead = es ? 'Cada terminación de Internet: .com, .mx, .space y todas las demás. Quién la administra y cómo se sirve.' : 'Every top-level Internet name: .com, .mx, .space and all the others. Who runs it and how it is served.';
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', checked: es ? 'Revisado contra IANA' : 'Checked against IANA',
+    none: es ? 'Nada coincide.' : 'Nothing matches.', yes: es ? 'Sí' : 'Yes', no: es ? 'No' : 'No', ours: es ? 'Aquí vive Omniarch' : 'Omniarch lives here',
+    kinds: es ? { g: 'Genérico', c: 'País o territorio', s: 'Uso especial' } : { g: 'Generic', c: 'Country or territory', s: 'Special use' },
+    cols: es ? { name: 'Nombre', kind: 'Tipo', manager: 'Quién lo administra', ns: 'Servidores', signed: 'Firmado' } : { name: 'Name', kind: 'Kind', manager: 'Who runs it', ns: 'Servers', signed: 'Signed' },
+    explain: es ? { countries: 'Uno por país o territorio. Los administra quien ese lugar designó.', generic: 'Abiertos a cualquiera, o de una marca, o de una comunidad.', scripts: 'Escritos en otros alfabetos: árabe, chino, cirílico, devanagari y más.', unsigned: 'Sus respuestas no llevan firma digital. No se pueden comprobar.' }
+      : { countries: 'One per country or territory. Run by whoever that place appointed.', generic: 'Open to anyone, or of a brand, or of a community.', scripts: 'Written in other alphabets: Arabic, Chinese, Cyrillic, Devanagari and more.', unsigned: 'Their answers carry no digital signature. They cannot be checked.' },
+    noChanges: es ? 'Sin cambios todavía. Omniarch vigila desde el {date}.' : 'No changes yet. Omniarch has been watching since {date}.',
+    since: es ? 'Omniarch vigila desde el {date}.' : 'Omniarch has been watching since {date}.',
+    added: es ? 'Alta' : 'Added', removed: es ? 'Baja' : 'Removed',
+    fields: es ? { unicode: 'Escritura', kind: 'Tipo', manager: 'Administrador', script: 'Alfabeto', writing_system: 'Alfabeto', name_servers: 'Servidores', signed: 'Firma' } : { unicode: 'Written form', kind: 'Kind', manager: 'Manager', script: 'Script', writing_system: 'Script', name_servers: 'Servers', signed: 'Signature' },
+  };
+  const n = (k, v) => `<span data-n="${k}">${v}</span>`;
+  const fallback = (k) => (namesStats && namesStats[k] != null ? big(namesStats[k], l) : '…');
+  const tile = (label, k, v, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${n(k, v)}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const card = (tld, title, line) => `<article class="card plain" data-tld="${tld}"><div class="top"><span class="id">.${tld}</span><span class="num" data-k="kind">…</span></div><h3>${esc(title)}</h3><p>${esc(line)}</p><dl class="meta"><dt>${i18n.cols.manager}</dt><dd data-k="manager">…</dd><dt>${i18n.cols.ns}</dt><dd data-k="ns">…</dd><dt>${i18n.cols.signed}</dt><dd data-k="signed">…</dd></dl></article>`;
+  const chips = [['all', L('All', 'Todos')], ['countries', L('Countries', 'Países')], ['generic', L('Generic', 'Genéricos')], ['scripts', L('Other alphabets', 'Otros alfabetos')], ['unsigned', L('Not signed', 'Sin firma')]];
+  const signedPct = namesStats ? `${Math.round((namesStats.signed / namesStats.names) * 100)} %` : '…';
+  const unsigned = n('unsigned', namesStats ? big(namesStats.names - namesStats.signed, l) : '…');
+  const body = head({ l, crumbs: [[es ? 'Registro' : 'Registry', '/registry/'], ['OMN-REG-000003']], title: es ? 'Sistema de nombres de la Tierra' : 'Earth\'s name system', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-names><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Terminaciones' : 'Top-level names', 'names', fallback('names'))}${tile(es ? 'De países y territorios' : 'Of countries and territories', 'countries', fallback('countries'))}${tile(es ? 'En otros alfabetos' : 'In other alphabets', 'scripts', fallback('other_scripts'))}${tile(es ? 'Firmadas' : 'Signed', 'signed', signedPct, `${es ? 'Sin firma' : 'Not signed'}: ${unsigned}`)}</div></div></section>`
+    + section(l, es ? 'Dos de ellas' : 'Two of them', es ? 'Donde vive Omniarch, y México' : 'Where Omniarch lives, and Mexico', `<div class="grid two">${card('space', es ? 'Donde vive Omniarch' : 'Where Omniarch lives', es ? 'omniarch.space es un nombre dentro de .space. No es un sistema propio.' : 'omniarch.space is a name inside .space. It is not a system of its own.')}${card('mx', es ? 'México' : 'Mexico', es ? 'La terminación de México.' : 'Mexico\'s top-level name.')}</div>`, { alt: true })
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Lista' : 'List', es ? 'Todas las terminaciones' : 'Every top-level name', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o administrador' : 'Name or manager'}"><span class="src" data-count></span></div>
+<p class="small muted" data-explain></p>
+<div class="table-wrap"><table class="names"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + section(l, es ? 'Bitácora' : 'Log', es ? 'Lo que cambia' : 'What changes', `<div data-changes><p class="muted">…</p></div>`, { alt: true })
+    + `</div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Terminación' : 'Top-level name'}.</strong> ${es ? 'La última parte de una dirección: el «.mx» de «gob.mx».' : 'The last part of an address: the “.mx” in “gob.mx”.'}</li>
+<li><strong>${es ? 'Raíz' : 'Root'}.</strong> ${es ? 'La lista única de todas las terminaciones. Casi todo Internet la usa.' : 'The single list of every top-level name. Almost all of the Internet uses it.'}</li>
+<li><strong>${es ? 'Servidores' : 'Servers'}.</strong> ${es ? 'Máquinas que responden dónde está cada nombre. Más de uno, por si uno falla.' : 'Machines that answer where each name is. More than one, in case one fails.'}</li>
+<li><strong>${es ? 'Firmada' : 'Signed'}.</strong> ${es ? 'Sus respuestas llevan firma digital (DNSSEC). Cualquiera puede comprobar que nadie las alteró.' : 'Its answers carry a digital signature (DNSSEC). Anyone can check that nobody altered them.'}</li>
+<li><strong>${es ? 'Reservadas sin uso' : 'Reserved, not in use'}.</strong> ${n('reserved', namesStats && namesStats.reserved ? namesStats.reserved.map((r) => '.' + r.name).join(' · ') : '…')}. ${es ? 'Códigos de lugares que podrían tener terminación y no la tienen.' : 'Codes of places that could have a top-level name and do not.'}</li>
+</ul>`)
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Tres fuentes oficiales, cada una para lo suyo:' : 'Three official sources, each for its own part:'} <a href="https://data.iana.org/TLD/tlds-alpha-by-domain.txt" rel="noopener">${es ? 'la lista de IANA' : 'IANA\'s list'}</a> (${es ? 'qué nombres existen' : 'which names exist'}), <a href="https://www.internic.net/domain/root.zone" rel="noopener">${es ? 'el archivo de la raíz' : 'the root zone file'}</a> (${es ? 'servidores y firma' : 'servers and signature'}), <a href="https://www.iana.org/domains/root/db" rel="noopener">${es ? 'la base de IANA' : 'IANA\'s database'}</a> (${es ? 'tipo, administrador y alfabeto' : 'kind, manager and alphabet'}).</li>
+<li>${es ? 'Se revisa todos los días. Cada alta, baja o cambio queda en la bitácora.' : 'Checked every day. Every addition, removal or change goes into the log.'} <a href="/api/v1/names/changes">${es ? 'Bitácora en datos' : 'Log as data'}</a>.</li>
+<li>${es ? 'Si la lista y el archivo de la raíz no coinciden, no se cambia nada ese día.' : 'If the list and the root zone file disagree, nothing changes that day.'}</li>
+<li>${es ? 'Omniarch no da números propios a estos nombres. Son de la Tierra; Omniarch los registra.' : 'Omniarch gives these names no numbers of its own. They are Earth\'s; Omniarch records them.'} <a href="${href(l, '/registry/#OMN-REG-000003')}">OMN-REG-000003</a>.</li>
+<li>${es ? 'Cada nombre de la lista lleva a su ficha oficial en IANA.' : 'Each name in the list links to its official record at IANA.'}</li>
+</ol>`, { alt: true })
+    + data('names-i18n', i18n);
+  page(l, '/registry/names/', { title: es ? 'Sistema de nombres de la Tierra' : 'Earth\'s name system', desc: lead, body, scripts: ['/names.js'], current: 'registry' });
 }
 
 function protocols(l) {
@@ -484,6 +541,8 @@ function apiPage(l) {
     ['/api/v1/worlds/changes', L('What changed, and the log of every update.', 'Qué cambió, y la bitácora de cada actualización.')],
     ['/api/v1/worlds/review', L('Values that were not published, and why.', 'Valores que no se publicaron, y por qué.')],
     ['/api/v1/neighbours/index.json', L('Nearby stars: every object, its distance and its position in three dimensions, one file.', 'Estrellas vecinas: cada objeto, su distancia y su posición en tres dimensiones, un archivo.')],
+    ['/api/v1/names/index.json', L('Earth\'s name system: every top-level Internet name, its kind, manager, servers and signature, one file.', 'Sistema de nombres de la Tierra: cada terminación de Internet, su tipo, administrador, servidores y firma, un archivo.')],
+    ['/api/v1/names/changes', L('Every change seen in that list, by day.', 'Cada cambio visto en esa lista, por día.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -503,7 +562,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); intelligence(l); network(l); registryPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------

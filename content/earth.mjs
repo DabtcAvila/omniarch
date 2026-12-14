@@ -145,7 +145,7 @@ export const records = [
   },
   {
     id: 'OMN-REG-000003', name: L('Internet name root (DNS)', 'Raíz de nombres de Internet (DNS)'), kind: L('Name system', 'Sistema de nombres'),
-    line: L('The single list of top-level names that almost every Internet user relies on. Coordinated through [ICANN](/earth/#OMN-REG-000007).', 'La lista única de nombres de primer nivel de la que depende casi todo usuario de Internet. Coordinada a través de [ICANN](/earth/#OMN-REG-000007).'),
+    line: L('The single list of top-level names that almost every Internet user relies on. Coordinated through [ICANN](/earth/#OMN-REG-000007). [Every name, checked daily](/registry/names/).', 'La lista única de nombres de primer nivel de la que depende casi todo usuario de Internet. Coordinada a través de [ICANN](/earth/#OMN-REG-000007). [Cada nombre, revisado a diario](/registry/names/).'),
     facts: [{ k: L('Root servers', 'Servidores raíz'), v: L('13 names (A to M), run by 12 organizations', '13 nombres (A a M), operados por 12 organizaciones'), src: 'rootservers' }],
   },
   {

@@ -346,3 +346,14 @@ td.est { color: var(--dim); }
   table.near th:last-child, table.near td:last-child { padding-right: 0; }
   table.near td .sub.mono { white-space: normal; }
 }
+
+/* Earth's name system */
+[data-tld] .meta { margin-top: 1.25rem; }
+@media (max-width: 1023px) { table.names th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.names th:nth-child(3), table.names td:nth-child(3), table.names th:nth-child(4), table.names td:nth-child(4) { display: none; }
+  table.names th { letter-spacing: .08em; }
+  table.names td .sub.mono { white-space: normal; }
+  table.names th, table.names td { padding-right: .7rem; }
+  table.names th:last-child, table.names td:last-child { padding-right: 0; }
+}

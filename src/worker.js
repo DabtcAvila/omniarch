@@ -2,11 +2,13 @@
 // Plain pages and the base JSON are files. This Worker adds three things:
 //   1. two relays to public science feeds (so the browser never talks to third parties),
 //   2. the catalogue of other worlds and the nearby stars: pages and data made from the database,
-//   3. the daily update of that catalogue.
+//   3. Earth's name system: every top-level Internet name,
+//   4. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
 import { planetPage, starPage, objectJson } from './pages.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
+import { syncNames } from './names.mjs';
 
 const AU_KM = 149597870.7; // IAU 2012, exact
 const MOON_KM = 384400; // mean Earth–Moon distance
@@ -30,6 +32,7 @@ export default {
     if (feed) return live(request, url, feed, ctx);
 
     if (path === '/api/v1/worlds/sync') return admin(request, env, () => sync(env.DB), url.origin);
+    if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
 
     const route = catalogue(path);
@@ -57,6 +60,7 @@ export default {
     ctx.waitUntil((async () => {
       await sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e));
       await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
+      await syncNames(env.DB).then((r) => console.log('names', JSON.stringify(r)), (e) => console.error('names failed', e));
     })());
   },
 };
@@ -119,6 +123,13 @@ function catalogue(path) {
   if (path === '/api/v1/worlds/index.json') return blob('index', 3600);
   if (path === '/api/v1/worlds/stats') return blob('stats', 600);
   if (path === '/api/v1/neighbours/index.json') return blob('neighbours', 3600);
+  if (path === '/api/v1/names/index.json') return blob('names', 3600);
+  if (path === '/api/v1/names/summary') return blob('names-summary', 600);
+  if (path === '/api/v1/names/changes') return async (db) => {
+    const r = await db.prepare('SELECT date, tld, change FROM names_log ORDER BY id DESC LIMIT 500').all();
+    const since = await db.prepare("SELECT json_extract(body, '$.watching_since') AS since FROM blobs WHERE key = 'names-summary'").first();
+    return json({ watching_since: since ? since.since : null, changes: r.results.map((x) => ({ date: x.date, name: x.tld, change: JSON.parse(x.change) })) }, 200, 'public, max-age=300, s-maxage=1800');
+  };
   if (path === '/api/v1/worlds/recent') return async (db) => {
     const r = await db.prepare("SELECT p.n, p.name, p.host_n, s.name AS star, s.dist_pc, p.disc_pubdate, p.method, p.radius, p.radius_calc FROM objects p LEFT JOIN objects s ON s.n = p.host_n WHERE p.kind = 'planet' AND p.status = 'listed' ORDER BY p.disc_pubdate DESC, p.n DESC LIMIT 12").all();
     return json({ planets: r.results.map((p) => ({ id: objId(p.n), name: p.name, star: p.star || CURATED[p.host_n]?.name || null, star_id: objId(p.host_n), distance_ly: p.dist_pc ? Number((p.dist_pc * 3.2615638).toPrecision(4)) : null, found: p.disc_pubdate, method: p.method, size_earth: p.radius, size_is_estimate: !!p.radius_calc })) }, 200, 'public, max-age=300, s-maxage=1800');
@@ -140,7 +151,7 @@ function catalogue(path) {
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
-const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json'];
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes'];
 
 // Manual update, for the administrator. Needs the secret token.
 async function admin(request, env, run, origin) {
