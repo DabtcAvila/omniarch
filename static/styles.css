@@ -417,3 +417,9 @@ td .sub.ph { display: none; }
   table.missions th:last-child, table.missions td:last-child, table.now th:last-child, table.now td:last-child { padding-right: 0; }
   table.now td .sub.mono { white-space: normal; }
 }
+
+/* Objects passing near Earth: on a phone, speed and size go under the distance */
+@media (max-width: 639px) {
+  .table-wrap[data-neo] th:nth-child(4), .table-wrap[data-neo] td:nth-child(4), .table-wrap[data-neo] th:nth-child(5), .table-wrap[data-neo] td:nth-child(5) { display: none; }
+  .table-wrap[data-neo] td { white-space: normal; }
+}

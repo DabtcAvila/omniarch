@@ -56,6 +56,7 @@
           dist.append(el('span', 'sub', `± ${nf(Math.round((i.distance_max_km - i.distance_min_km) / 2))} km · ${nf(i.distance_moon, 1)} ${T.moon}`));
           const sz = el('td', 'n', size(i.size_m));
           if (!i.size_m.measured) sz.append(el('span', 'sub', T.est));
+          dist.append(el('span', 'sub ph', `${nf(i.speed_km_s, 1)} km/s · ${size(i.size_m)}${i.size_m.measured ? '' : ` (${T.est})`}`)); // on a phone, speed and size go here
           tr.append(el('td', null, i.name), el('td', 'n', when(i.closest_utc)), dist, el('td', 'n', `${nf(i.speed_km_s, 1)} km/s`), sz);
           return tr;
         }));
