@@ -369,3 +369,14 @@ td.est { color: var(--dim); }
   table.names th, table.names td { padding-right: .7rem; }
   table.names th:last-child, table.names td:last-child { padding-right: 0; }
 }
+
+/* Nearby galaxies: same table rules as the nearby stars */
+@media (max-width: 1023px) { table.galaxies th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.galaxies th:nth-child(2), table.galaxies td:nth-child(2), table.galaxies th:nth-child(5), table.galaxies td:nth-child(5) { display: none; }
+  table.galaxies th:first-child, table.galaxies td:first-child { width: 99%; }
+  table.galaxies th { letter-spacing: .08em; }
+  table.galaxies th, table.galaxies td { padding-right: .7rem; }
+  table.galaxies th:last-child, table.galaxies td:last-child { padding-right: 0; }
+  table.galaxies td .sub.mono { white-space: normal; }
+}

@@ -1,13 +1,14 @@
 // OMNIARCH — the part of the site that runs code.
 // Plain pages and the base JSON are files. This Worker adds three things:
 //   1. two relays to public science feeds (so the browser never talks to third parties),
-//   2. the catalogue of other worlds and the nearby stars: pages and data made from the database,
+//   2. the catalogue of other worlds, the nearby stars and the nearby galaxies: pages and data made from the database,
 //   3. Earth's name system: every top-level Internet name,
 //   4. one search for everything,
 //   5. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
-import { planetPage, starPage, objectJson } from './pages.mjs';
+import { planetPage, starPage, objectJson, galaxyPage, galaxyJson } from './pages.mjs';
+import { loadGalaxies, GALAXY_SNAPSHOT, groupOf } from './galaxies.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
 import { search } from './search.mjs';
@@ -36,6 +37,7 @@ export default {
     if (path === '/api/v1/worlds/sync') return admin(request, env, () => sync(env.DB), url.origin);
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
+    if (path === '/api/v1/galaxies/sync') return admin(request, env, async () => loadGalaxies(env.DB, await snapshot(env, GALAXY_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
 
     if (path === '/api/v1/search') return find(request, env, url, ctx);
 
@@ -64,6 +66,7 @@ export default {
     ctx.waitUntil((async () => {
       await sync(env.DB).then((r) => console.log('catalogue sync', JSON.stringify(r)), (e) => console.error('catalogue sync failed', e));
       await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
+      await snapshot(env, GALAXY_SNAPSHOT).then((s) => loadGalaxies(env.DB, s)).then((r) => console.log('galaxies', JSON.stringify(r)), (e) => console.error('galaxies failed', e));
       await syncNames(env.DB).then((r) => console.log('names', JSON.stringify(r)), (e) => console.error('names failed', e));
     })());
   },
@@ -86,16 +89,36 @@ const nearOf = async (db, n) => {
   const others = await db.prepare('SELECT nb.n, nb.data, o.name FROM neighbours nb LEFT JOIN objects o ON o.n = nb.n WHERE nb.sys = ? AND nb.n <> ? ORDER BY nb.dist_ly, nb.n').bind(r.sys, n).all();
   return { ...JSON.parse(r.data), companions: others.results.map((x) => ({ n: x.n, name: CURATED[x.n] ? CURATED[x.n].name : x.name || JSON.parse(x.data).name })) };
 };
-// The dated copy of the nearby-stars table, published with the site.
-async function snapshot(env) {
-  const res = await env.ASSETS.fetch(new Request('https://omniarch.space' + SNAPSHOT_PATH));
-  if (!res.ok) throw new Error(`the copy of the nearby-stars table is not published (${res.status})`);
+// The dated copies of the source tables (nearby stars, nearby galaxies), published with the site.
+async function snapshot(env, path = SNAPSHOT_PATH) {
+  const res = await env.ASSETS.fetch(new Request('https://omniarch.space' + path));
+  if (!res.ok) throw new Error(`the copy ${path} is not published (${res.status})`);
   return res.json();
+}
+
+// A galaxy: its record in the list, what it is bound to, and what is bound to it.
+async function galaxy(db, o, lang, asJson) {
+  const [r, all, history] = await Promise.all([
+    db.prepare('SELECT data FROM galaxies WHERE n = ?').bind(o.n).first(),
+    db.prepare("SELECT n, json_extract(data, '$.key') AS key, json_extract(data, '$.host') AS host, json_extract(data, '$.name') AS name FROM galaxies ORDER BY dist_ly").all(),
+    historyOf(db, o.n),
+  ]);
+  const g = r ? JSON.parse(r.data) : null, list = all.results;
+  const hostOf = new Map(list.map((x) => [x.key, x.host]));
+  const h = g && g.host ? list.find((x) => x.key === g.host) : null;
+  const ctx = {
+    host: g && g.host ? (h ? { n: h.n, name: h.name } : { n: null, name: g.host_name || g.host }) : null,
+    satellites: g ? list.filter((x) => x.host === g.key).map((x) => ({ n: x.n, name: x.name })) : [],
+    group: g ? groupOf(g.key, hostOf) : null,
+  };
+  if (asJson) return json(galaxyJson(o, g, ctx, history), 200, 'public, max-age=300, s-maxage=3600');
+  return page(galaxyPage(lang, o, g, ctx, history));
 }
 
 async function object(db, n, lang, asJson) {
   const o = await get(db, n);
   if (!o) return null;
+  if (o.kind === 'galaxy') return galaxy(db, o, lang, asJson);
   const rec = JSON.parse(o.data);
   const [history, related, near] = await Promise.all([historyOf(db, n), o.kind === 'planet' ? starOf(db, o) : planetsOf(db, n), o.kind === 'star' ? nearOf(db, n) : null]);
   if (asJson) return json(objectJson(o, rec, related, history, near), 200, 'public, max-age=300, s-maxage=3600');
@@ -127,6 +150,7 @@ function catalogue(path) {
   if (path === '/api/v1/worlds/index.json') return blob('index', 3600);
   if (path === '/api/v1/worlds/stats') return blob('stats', 600);
   if (path === '/api/v1/neighbours/index.json') return blob('neighbours', 3600);
+  if (path === '/api/v1/galaxies/index.json') return blob('galaxies', 3600);
   if (path === '/api/v1/names/index.json') return blob('names', 3600);
   if (path === '/api/v1/names/summary') return blob('names-summary', 600);
   if (path === '/api/v1/names/changes') return async (db) => {
@@ -172,7 +196,7 @@ async function find(request, env, url, ctx) {
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
-const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes'];
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes'];
 
 // Manual update, for the administrator. Needs the secret token.
 async function admin(request, env, run, origin) {

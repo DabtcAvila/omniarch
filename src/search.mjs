@@ -27,10 +27,11 @@ const KINDS = {
   LM: { en: 'Low-mass star', es: 'Estrella de poca masa' },
   BD: { en: 'Brown dwarf', es: 'Enana marrón' },
   WD: { en: 'White dwarf', es: 'Enana blanca' },
+  galaxy: { en: 'Galaxy', es: 'Galaxia' },
   tld: { en: 'Top-level Internet name', es: 'Terminación de Internet' },
 };
 // Order among equal matches: things registered by hand first, then stars, planets, Internet names.
-const ORDER = { reg: 0, star: 1, LM: 1, BD: 1, WD: 1, planet: 2, tld: 3 };
+const ORDER = { reg: 0, galaxy: 1, star: 1, LM: 1, BD: 1, WD: 1, planet: 2, tld: 3 };
 
 // Rows for the catalogue part, built with the daily update: [number, kind, name, other names, star number].
 export async function searchRows(db, nearRows) {
@@ -38,7 +39,7 @@ export async function searchRows(db, nearRows) {
   const r = await db.prepare("SELECT n, kind, name, host_n, CASE WHEN kind = 'star' THEN json_extract(data, '$.ids') END AS ids FROM objects WHERE status = 'listed' ORDER BY n").all();
   return r.results.map((o) => {
     const d = near.get(o.n);
-    const kind = o.kind === 'planet' ? 'planet' : d ? d.type.replace('?', '').replace('*', 'star') : 'star';
+    const kind = o.kind === 'planet' || o.kind === 'galaxy' ? o.kind : d ? d.type.replace('?', '').replace('*', 'star') : 'star';
     const also = [...(o.ids ? JSON.parse(o.ids) : []), ...(d ? [d.name, d.key, ...(d.also || [])] : [])].filter((x, i, all) => x && x !== o.name && all.indexOf(x) === i);
     return o.kind === 'planet' ? [o.n, kind, o.name, also, o.host_n] : [o.n, kind, o.name, also];
   });

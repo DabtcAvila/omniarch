@@ -190,7 +190,7 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
     // 2. What we already have.
     const have = (await db.prepare('SELECT n, kind, name, fp, status, version, host_n, ra, dec, period, origin FROM objects').all()).results;
     const haveP = new Map(), haveS = new Map(), byN = new Map();
-    for (const h of have) { (h.kind === 'planet' ? haveP : haveS).set(h.name, h); byN.set(h.n, h); }
+    for (const h of have) { if (h.kind === 'planet') haveP.set(h.name, h); else if (h.kind === 'star') haveS.set(h.name, h); byN.set(h.n, h); }
     // Nearby stars are also objects. NASA does not list the ones without planets: they are not "gone".
     // If NASA starts listing one (a planet was found), it keeps its number.
     const nearby = (await db.prepare('SELECT n, data FROM neighbours').all()).results;
@@ -285,6 +285,7 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
 }
 
 import { searchRows } from './search.mjs';
+import { groupOf, suns } from './galaxies.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -321,9 +322,24 @@ export async function rebuild(db, now = new Date()) {
   });
   const neighbours = { ...(info ? JSON.parse(info.body) : {}), built: stamp, fields: ['number', 'name', 'other_name', 'system_rank', 'system', 'kind', 'spectral_class', 'distance_ly', 'x_ly', 'y_ly', 'z_ly', 'planets', 'has_proper_name'], frame: 'x: toward the centre of the galaxy. y: the way the Sun travels around it. z: up from the plane of the galaxy. The Sun is at 0, 0, 0.', kinds, rows: nearRows };
   const stats = { ...counts, checked: stamp, source: SOURCE, neighbours: nearRows.length, systems: order.size, neighbours_with_planets: nearRows.filter((r) => r[11] > 0).length };
+  // Nearby galaxies: one file for the map and the list.
+  const gal = (await db.prepare('SELECT n, dist_ly, data FROM galaxies ORDER BY dist_ly, n').all()).results.map((g) => ({ ...g, d: JSON.parse(g.data) }));
+  const ginfo = await db.prepare("SELECT body FROM blobs WHERE key = 'galaxies-info'").first();
+  const hostOf = new Map(gal.map((g) => [g.d.key, g.d.host])), byKey = new Map(gal.map((g) => [g.d.key, g]));
+  const galRows = gal.map(({ n, dist_ly, d }) => {
+    const h = d.host ? byKey.get(d.host) : null;
+    return [n, d.name, groupOf(d.key, hostOf), d.kind === 'galaxy' ? 1 : 0, h ? h.n : null, h ? h.d.name : d.host_name, round(dist_ly, 4), d.pos[0], d.pos[1], d.pos[2], d.mv ? round(suns(d.mv.v), 2) : null, d.rh ? round(2 * d.rh.v * PC_LY, 2) : null, d.vel ? d.vel.v : null];
+  });
+  const galaxies = { ...(ginfo ? JSON.parse(ginfo.body) : {}), built: stamp, fields: ['number', 'name', 'group', 'large', 'host_number', 'host_name', 'distance_ly', 'x_ly', 'y_ly', 'z_ly', 'brightness_suns', 'size_ly', 'speed_km_s'],
+    groups: { mw: 'The Milky Way and the galaxies bound to it', m31: 'Andromeda and the galaxies bound to it', other: 'Bound to neither: on their own or in other small groups' },
+    notes: { brightness_suns: 'Visible light, from the absolute magnitude (the Sun: 4.83). Omniarch\'s calculation.', size_ly: 'Across the part that gives half of its light.', speed_km_s: 'Along the line of sight, relative to the Sun. Positive: moving away.' },
+    frame: 'x: toward the centre of the Milky Way. y: the way the Sun travels around it. z: up from its plane. The Sun is at 0, 0, 0.', rows: galRows };
+  stats.galaxies = galRows.length;
+  stats.galaxies_mw = galRows.filter((r) => r[2] === 'mw').length;
+  stats.galaxies_m31 = galRows.filter((r) => r[2] === 'm31').length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies)]);
   return stats;
 }

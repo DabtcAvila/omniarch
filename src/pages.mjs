@@ -3,6 +3,7 @@ import { site } from '../content/site.mjs';
 import { esc, href, objId, layout, head, section, layerBadges, date } from './render.mjs';
 import { SOURCE, CURATED, PC_LY, FIRST_NUMBER } from './catalog.mjs';
 import { METHODS, FIELDS, method, nearKind, NEAR_KINDS, NEAR_SOURCE, colourOf, citation, refUrl } from './words.mjs';
+import { KPC_LY, GALAXY_SOURCE, suns, galaxyName } from './galaxies.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -71,6 +72,8 @@ function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'galaxy') return c.b === 'unlisted' ? T(l, 'The list of nearby galaxies no longer lists it.', 'La lista de galaxias cercanas ya no la incluye.') : T(l, 'Galaxy data updated.', 'Datos de la galaxia actualizados.');
+  if (GAL_FIELDS[c.f]) { const g = GAL_FIELDS[c.f][l === 'es' ? 1 : 0]; return c.note ? T(l, `${g}: margin of error or source changed.`, `${g}: cambió el margen de error o la fuente.`) : `${g}: ${c.a ?? '—'} → ${c.b ?? '—'}.`; }
   if (c.f === 'status') return c.b === 'unlisted' ? T(l, 'NASA no longer lists it.', 'NASA ya no lo lista.') : T(l, 'NASA lists it again.', 'NASA lo lista de nuevo.');
   if (c.note) return T(l, `${name}: margin of error or source changed.`, `${name}: cambió el margen de error o la fuente.`);
   const val = (x) => (x == null ? '—' : typeof x === 'number' ? String(Number(x.toPrecision(6))) : String(x));
@@ -187,6 +190,79 @@ export function objectJson(o, rec, related, history, near = null) {
     position_ly: { x: near.pos[0], y: near.pos[1], z: near.pos[2], frame: 'x: toward the centre of the galaxy. y: the way the Sun travels around it. z: up from the plane of the galaxy. Sun at 0, 0, 0.' },
     source: NEAR_SOURCE,
   } };
+}
+
+// ---------- nearby galaxies ----------
+const GAL_FIELDS = { dist: ['Distance (kiloparsecs)', 'Distancia (kilopársecs)'], mv: ['Absolute magnitude', 'Magnitud absoluta'], rh: ['Half-light radius (parsecs)', 'Radio de media luz (pársecs)'], vel: ['Speed (km/s)', 'Velocidad (km/s)'], host: ['Bound to', 'Ligada a'] };
+export const GALAXY_GROUPS = {
+  mw: { en: 'The Milky Way and the galaxies bound to it', es: 'La Vía Láctea y las galaxias ligadas a ella' },
+  m31: { en: 'Andromeda and the galaxies bound to it', es: 'Andrómeda y las galaxias ligadas a ella' },
+  other: { en: 'Bound to neither: on its own or in another small group', es: 'Ligada a ninguna de las dos: sola o en otro grupo pequeño' },
+};
+const galSrc = (x) => `<a href="${esc(refUrl(x.bib))}" rel="noopener">${esc(`${x.by ? x.by + ', ' : ''}${citation(x.bib)}`)}</a>`;
+const galKind = (g, l) => (g.kind === 'galaxy' ? T(l, 'Galaxy', 'Galaxia') : T(l, 'Dwarf galaxy', 'Galaxia enana'));
+const lyOf = (g, l) => round(g.dist.v * KPC_LY, l);
+
+function galaxyRows(g, l) {
+  const rows = [];
+  const cell = (s, unit, sub) => `${esc(s.value)}${s.margin ? ` <small>${esc(s.margin)}</small>` : ''} <small>${esc(unit)}</small>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}`;
+  const d = g.dist;
+  rows.push([g.key === 'mw' ? T(l, 'Distance to its centre', 'Distancia a su centro') : T(l, 'Distance from the Sun', 'Distancia al Sol'), cell(shown(d, l, { scale: KPC_LY }), T(l, 'light-years', 'años luz'), T(l, `published as ${shown(d, l).value} kiloparsecs`, `publicado como ${shown(d, l).value} kilopársecs`)), galSrc(d)]);
+  if (g.mv) {
+    const L = suns(g.mv.v), mag = shown(g.mv, l);
+    rows.push([T(l, 'Brightness', 'Brillo'), `${esc(round(L, l, 2))} <small>${T(l, 'Suns', 'Soles')}</small><span class="sub">${esc(T(l, `Visible light. From its absolute magnitude, ${mag.value}${mag.margin ? ' ' + mag.margin : ''}; calculated by Omniarch (the Sun: 4.83).`, `Luz visible. De su magnitud absoluta, ${mag.value}${mag.margin ? ' ' + mag.margin : ''}; cálculo de Omniarch (el Sol: 4.83).`))}</span>`, galSrc(g.mv)]);
+  }
+  if (g.rh) rows.push([T(l, 'Size', 'Tamaño'), cell(shown(g.rh, l, { scale: 2 * PC_LY }), T(l, 'light-years across', 'años luz de lado a lado'), T(l, `The part that gives half of its light. Published as a radius of ${shown(g.rh, l).value} parsecs.`, `La parte que da la mitad de su luz. Publicado como radio de ${shown(g.rh, l).value} pársecs.`)), galSrc(g.rh)]);
+  if (g.vel) {
+    const away = g.vel.v >= 0, s = shown({ ...g.vel, v: Math.abs(g.vel.v) }, l);
+    rows.push([away ? T(l, 'Moving away from the Sun', 'Se aleja del Sol') : T(l, 'Coming closer to the Sun', 'Se acerca al Sol'), cell(s, 'km/s', T(l, 'Along the line of sight.', 'En la línea de visión.')), galSrc(g.vel)]);
+  }
+  return rows.map(([k, v, s]) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}</td><td class="src">${s}</td></tr>`);
+}
+
+// g: the record from the list (null if the list no longer holds it). ctx: { host, satellites, group }.
+export function galaxyPage(l, o, g, ctx, history) {
+  const id = objId(o.n), name = g ? g.name : o.name;
+  const lead = g ? `${galKind(g, l)}, ${T(l, `${lyOf(g, l)} light-years from the Sun.`, `a ${lyOf(g, l)} años luz del Sol.`)}${ctx.host ? T(l, ` It is bound to ${galaxyName(ctx.host.n, ctx.host.name, l, true)}.`, ` Está ligada a ${galaxyName(ctx.host.n, ctx.host.name, l, true)}.`) : ''}` : T(l, 'A galaxy.', 'Una galaxia.');
+  const hostCell = ctx.host ? (ctx.host.n ? link(l, ctx.host.n, galaxyName(ctx.host.n, ctx.host.name, l)) : esc(ctx.host.name)) : null;
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    g ? [T(l, 'Kind', 'Tipo'), esc(galKind(g, l))] : null,
+    hostCell ? [T(l, 'Bound to', 'Ligada a'), hostCell] : null,
+    ctx.group ? [T(l, 'Family', 'Familia'), esc(GALAXY_GROUPS[ctx.group][l])] : null,
+    ctx.satellites.length ? [T(l, 'Galaxies bound to it', 'Galaxias ligadas a ella'), ctx.satellites.map((x) => link(l, x.n, x.name)).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, '/atlas/galaxies/')}">${T(l, 'Nearby galaxies', 'Galaxias cercanas')}</a>`],
+    g && g.also ? [T(l, 'Other names', 'Otros nombres'), g.also.map(esc).join(' · ')] : null,
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const gone = !g || o.status === 'unlisted' ? `<p class="note warn">${esc(T(l, `The list of nearby galaxies no longer holds this galaxy (since ${o.updated}). The record and its number are kept.`, `La lista de galaxias cercanas ya no incluye esta galaxia (desde ${o.updated}). El registro y su número se conservan.`))}</p>` : '';
+  const facts = g ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${galaxyRows(g, l).join('\n')}\n</tbody></table></div>` : '';
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Nearby galaxies', 'Galaxias cercanas'), '/atlas/galaxies/'], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${gone}${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: <a href="${GALAXY_SOURCE.url}" rel="noopener">${esc(GALAXY_SOURCE.name)}</a></p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function galaxyJson(o, g, ctx, history) {
+  const id = objId(o.n);
+  const val = (x, scale = 1) => (x ? { value: Number((x.v * scale).toPrecision(6)), plus: x.p == null ? null : Number((x.p * scale).toPrecision(4)), minus: x.m == null ? null : Number((x.m * scale).toPrecision(4)), source: { name: `${x.by ? x.by + ', ' : ''}${citation(x.bib)}`, url: refUrl(x.bib) } } : null);
+  return {
+    id, class: 'OBJ', kind: 'galaxy', name: g ? g.name : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    galaxy: g ? {
+      kind: g.kind === 'galaxy' ? 'galaxy' : 'dwarf galaxy', family: ctx.group, bound_to: ctx.host ? { id: ctx.host.n ? objId(ctx.host.n) : null, name: ctx.host.name } : null,
+      galaxies_bound_to_it: ctx.satellites.map((x) => ({ id: objId(x.n), name: x.name })), other_names: g.also || [],
+      distance: { ...val(g.dist, KPC_LY), unit: 'light-years', published: { value: g.dist.v, unit: 'kiloparsecs' }, to: g.key === 'mw' ? 'its centre' : 'the Sun' },
+      absolute_magnitude_v: g.mv ? { ...val(g.mv), unit: 'mag' } : null,
+      brightness: g.mv ? { value: Number(suns(g.mv.v).toPrecision(3)), unit: 'Suns, visible light', note: 'Calculated by Omniarch from the absolute magnitude (the Sun: 4.83).' } : null,
+      size: g.rh ? { ...val(g.rh, 2 * PC_LY), unit: 'light-years across the half-light area', published: { value: g.rh.v, unit: 'parsecs, half-light radius' } } : null,
+      speed: g.vel ? { ...val(g.vel), unit: 'km/s along the line of sight, relative to the Sun; positive: moving away' } : null,
+      position_ly: { x: g.pos[0], y: g.pos[1], z: g.pos[2], frame: 'x: toward the centre of the Milky Way. y: the way the Sun travels around it. z: up from its plane. Sun at 0, 0, 0.' },
+    } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    source: GALAXY_SOURCE, url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
 }
 
 export { FIRST_NUMBER, CURATED };

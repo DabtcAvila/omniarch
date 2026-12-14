@@ -11,6 +11,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Live feeds | Two relays to NASA sources, cached | `src/worker.js` |
 | Catalogue | Every confirmed planet outside the Solar System and its star, each with a permanent number, a page, its sources and its history | database `omniarch` (Cloudflare D1), `src/catalog.mjs`, `src/pages.mjs` |
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
+| Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
 | Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`) | `src/search.mjs`, `static/search.js` |
 | Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copy of the nearby-stars table and Earth's top-level names | `scheduled` in `src/worker.js` |
@@ -40,6 +41,8 @@ npm run sync      # ask NASA now, without waiting for the daily update
 npm run neighbours        # download a fresh dated copy of the nearby-stars table (then build and deploy)
 npm run sync-neighbours   # load that copy into the database now
 npm run sync-names        # check Earth's top-level names now
+npm run galaxies          # download a fresh dated copy of the nearby-galaxies table (then build and deploy)
+npm run sync-galaxies     # load that copy into the database now
 npm run backup    # full export: backups/omniarch-YYYY-MM-DD.json and backups/catalogue-YYYY-MM-DD.sql
 ```
 
@@ -64,6 +67,14 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 3. Planets come only from NASA, never from this table.
 4. Distance is 1 / parallax, with the study each parallax comes from. Spectral class keeps its own reference. A value without a reference is held for review.
 5. Positions are for the year 2000, turned into the galaxy's own frame: x toward its centre, y the way the Sun travels, z up from its plane.
+
+## Nearby galaxies (enforced by `src/galaxies.mjs`)
+
+1. One source: the *Local Volume Database* (Pace 2025, public domain), latest release, file `comb_all.csv`. `npm run galaxies` takes a dated copy (`content/galaxies.json`, published at `/api/v1/galaxies/source.json`); the daily update loads it.
+2. Scope: confirmed galaxies around the Milky Way, around Andromeda and in the field up to 3.5 Mpc, plus the large galaxies of the source's general table up to the same distance. Objects that may be galaxies or star clusters are left out and named on the page.
+3. The five galaxies registered by hand (Milky Way, Andromeda, Triangulum, the two Magellanic Clouds) keep numbers 3–7. The rest were numbered from the nearest to the farthest.
+4. Every value keeps the study it comes from (ADS bibcode). A value without one is held for review. Brightness in Suns is Omniarch's calculation from the published absolute magnitude (the Sun: 4.83).
+5. Positions use the galaxy's own frame, like the nearby stars. The Milky Way is placed at its centre (GRAVITY 2022).
 
 ## Earth's name system (enforced by `src/names.mjs`)
 

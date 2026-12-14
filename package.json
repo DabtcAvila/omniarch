@@ -15,6 +15,8 @@
     "backup": "node build.mjs && mkdir -p backups && cp dist/api/v1/export.json backups/omniarch-$(date +%F).json && wrangler d1 export omniarch --remote --output backups/catalogue-$(date +%F).sql",
     "neighbours": "node scripts/neighbours.mjs",
     "sync-neighbours": "curl -sf -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/neighbours/sync",
+    "galaxies": "node scripts/galaxies.mjs",
+    "sync-galaxies": "curl -fsS -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/galaxies/sync && echo",
     "sync-names": "curl -sf -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/names/sync"
   },
   "engines": {

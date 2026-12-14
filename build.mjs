@@ -18,6 +18,7 @@ const BUILT = new Date().toISOString();
 
 // ---------- helpers ----------
 import { esc, tr, L, href, num, inline, date, classOf, data, layout, head, section, layerBadges, stateBadge, SECURITY } from './src/render.mjs';
+import { HAND, groupOf } from './src/galaxies.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
 const catalog = JSON.parse(await readFile(join(ROOT, 'content/catalog-stats.json'), 'utf8'));
@@ -28,6 +29,16 @@ const nearby = JSON.parse(nearbyRaw);
 // Earth's name system: totals from the live service, if it has checked at least once.
 const namesStats = existsSync(join(ROOT, 'content/names-stats.json')) ? JSON.parse(await readFile(join(ROOT, 'content/names-stats.json'), 'utf8')) : null;
 const near = { objects: catalog.neighbours || nearby.objects.length, systems: catalog.systems || new Set(nearby.objects.map((o) => o.sys)).size, planets: catalog.neighbours_with_planets ?? null };
+// Nearby galaxies: the dated copy of the source table, and its families counted from it.
+const galaxyRaw = await readFile(join(ROOT, 'content/galaxies.json'), 'utf8');
+const galaxySnap = JSON.parse(galaxyRaw);
+const gal = (() => {
+  const hostOf = new Map(galaxySnap.objects.map((o) => [o.key, o.host]));
+  const fam = galaxySnap.objects.map((o) => groupOf(o.key, hostOf));
+  return { count: galaxySnap.objects.length, mw: fam.filter((f) => f === 'mw').length - 1, m31: fam.filter((f) => f === 'm31').length - 1, other: fam.filter((f) => f === 'other').length };
+})();
+// The Local Group and the five galaxies registered by hand link to the list.
+const GALAXY_LIST = new Set(['OMN-OBJ-00000002', ...Object.values(HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`)]);
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
 
@@ -57,6 +68,7 @@ const counts = {
   planets: catalog.planets,
   stars: catalog.stars,
   neighbours: near.objects,
+  galaxies: gal.count,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -72,7 +84,7 @@ const divHead = (d, l, ls = []) => head({
 
 // One search for everything. Without JavaScript it still works: it opens the Registry with the question.
 const searchForm = (l) => `<form class="filter search" action="${href(l, '/registry/')}#search" method="get" role="search" data-search><input type="search" name="q" autocomplete="off" spellcheck="false" aria-label="${l === 'es' ? 'Buscar en Omniarch' : 'Search Omniarch'}" placeholder="Proxima b, TRAPPIST-1, .mx, OMN-DEC-000001"><button class="btn solid" type="submit">${l === 'es' ? 'Buscar' : 'Search'}</button></form>`;
-const nextSection = (d, l) => (d.next.length ? section(l, l === 'es' ? 'Hoja de ruta' : 'Roadmap', l === 'es' ? 'Lo que sigue' : 'What comes next', `<ol class="list prose">${d.next.map((n) => `<li>${esc(tr(n, l))}</li>`).join('')}</ol><p class="note" hidden></p>`, { alt: true }) : '');
+const nextSection = (d, l, { alt = true } = {}) => (d.next.length ? section(l, l === 'es' ? 'Hoja de ruta' : 'Roadmap', l === 'es' ? 'Lo que sigue' : 'What comes next', `<ol class="list prose">${d.next.map((n) => `<li>${esc(tr(n, l))}</li>`).join('')}</ol><p class="note" hidden></p>`, { alt }) : '');
 
 const docRows = (docs, l, { filter = false } = {}) => `<ul class="rows">${docs.map((d) => `<li${filter ? ` data-row data-s="${esc(`${d.id} ${tr(d.title, 'en')} ${tr(d.title, 'es')} ${tr(d.summary, l)} ${d.categories.map((c) => tr(categories[c], l)).join(' ')}`.toLowerCase())}" data-t="${d.categories.join(' ')}"` : ''}>
 <span class="id">${d.id}</span>
@@ -219,11 +231,13 @@ function atlas(l) {
 <p class="note">${es ? 'Cada uno tiene su número, su página y sus fuentes. Se revisa contra NASA todos los días.' : 'Each has its number, its page and its sources. Checked against NASA every day.'}</p>`, { aside: `<a class="btn solid" href="${href(l, '/atlas/worlds/')}">${es ? 'Explorar otros mundos' : 'Explore other worlds'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Estrellas vecinas' : 'Nearby stars', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Estrellas y enanas a unos 33 años luz del Sol' : 'Stars and dwarfs within about 33 light-years of the Sun'}</p><p class="big" data-stat="neighbours">${big(near.objects, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Sistemas' : 'Systems'}</p><p class="big" data-stat="systems">${big(near.systems, l)}</p></div></div>
 <p class="note">${es ? 'Un mapa que puedes girar. Cada objeto con su número, su página y sus fuentes.' : 'A map you can turn. Each object with its number, its page and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, '/atlas/neighbours/')}">${es ? 'Abrir el mapa' : 'Open the map'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Galaxias cercanas' : 'Nearby galaxies', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Galaxias a unos 11 millones de años luz o menos' : 'Galaxies within about 11 million light-years'}</p><p class="big">${big(gal.count, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Ligadas a la Vía Láctea' : 'Bound to the Milky Way'}</p><p class="big">${big(gal.mw, l)}</p></div></div>
+<p class="note">${es ? 'El Grupo Local y sus alrededores. Un mapa que puedes girar; cada galaxia con su número, su página y sus fuentes.' : 'The Local Group and its surroundings. A map you can turn; each galaxy with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, '/atlas/galaxies/')}">${es ? 'Abrir el mapa' : 'Open the map'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
-    + nextSection(d, l);
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
+    + nextSection(d, l, { alt: false });
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -236,6 +250,7 @@ function atlas(l) {
 ${parent ? `<dt>${es ? 'Dentro de' : 'Inside'}</dt><dd><a href="${href(l, `/atlas/${parent.id}/`)}">${esc(tr(parent.name, l))}</a></dd>` : ''}
 ${ks.length ? `<dt>${es ? 'Contiene' : 'Holds'}</dt><dd>${ks.map((k) => `<a href="${href(l, `/atlas/${k.id}/`)}">${esc(tr(k.name, l))}</a>`).join(' · ')}</dd>` : ''}
 ${o.aliases && o.aliases.length ? `<dt>${es ? 'Otros nombres' : 'Other names'}</dt><dd>${o.aliases.map(esc).join(' · ')}</dd>` : ''}
+${GALAXY_LIST.has(o.id) ? `<dt>${es ? 'Lista' : 'List'}</dt><dd><a href="${href(l, '/atlas/galaxies/')}">${es ? 'Galaxias cercanas' : 'Nearby galaxies'}</a></dd>` : ''}
 <dt>${es ? 'Datos' : 'Data'}</dt><dd><a href="/api/v1/objects/${o.id}.json">JSON</a></dd>
 </dl>`;
     const pic = img ? figure(img, l, tr(o.name, l)) : `<p class="note">${esc(tr(o.noImage || L('No image yet.', 'Aún sin imagen.'), l))}</p>`;
@@ -371,6 +386,54 @@ ${rows}
     + section(l, es ? 'Reserva de nombres' : 'Name reservations', es ? 'Cerrada.' : 'Closed.', `<p class="prose">${es ? 'Se abrirá cuando existan cuentas, bitácora de cambios y control de abuso. Antes no.' : 'It will open when accounts, a change log and abuse controls exist. Not before.'}</p>`)
     + nextSection(d, l);
   page(l, '/registry/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/search.js'], current: d.slug });
+}
+
+function galaxiesPage(l) {
+  const es = l === 'es';
+  const lead = es ? 'La Vía Láctea, Andrómeda y las galaxias a su alrededor, hasta unos 11 millones de años luz. Cada una con su número.' : 'The Milky Way, Andromeda and the galaxies around them, out to about 11 million light-years. Each with its number.';
+  const names = Object.fromEntries(Object.values(HAND).map((h) => [h.n, tr(objects.find((o) => o.id === `OMN-OBJ-${String(h.n).padStart(8, '0')}`).name, l)]));
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'El Sol está en el centro, dentro de la Vía Láctea' : 'The Sun is at the centre, inside the Milky Way',
+    hint: es ? 'Toca un punto para ver la galaxia.' : 'Touch a dot to see the galaxy.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    ly: es ? 'a.l.' : 'ly', lyLong: es ? 'años luz' : 'light-years', million: es ? 'millones' : 'million', oneMillion: es ? 'millón' : 'million', suns: es ? 'Soles' : 'Suns',
+    turn: es ? 'Girar' : 'Turn', pause: es ? 'Detener' : 'Stop', boundTo: es ? 'Ligada a' : 'Bound to',
+    names, groups: es ? { mw: 'Vía Láctea', m31: 'Andrómeda', other: 'Ninguna' } : { mw: 'Milky Way', m31: 'Andromeda', other: 'Neither' },
+    kinds: es ? { 1: 'Galaxia', 0: 'Galaxia enana' } : { 1: 'Galaxy', 0: 'Dwarf galaxy' },
+    cols: es ? { name: 'Galaxia', group: 'Familia', dist: 'Distancia (años luz)', bright: 'Brillo (Soles)', size: 'Tamaño (años luz)' } : { name: 'Galaxy', group: 'Family', dist: 'Distance (light-years)', bright: 'Brightness (Suns)', size: 'Size (light-years)' },
+  };
+  const chips = [['all', L('All', 'Todas')], ['mw', L('Milky Way\'s', 'De la Vía Láctea')], ['m31', L('Andromeda\'s', 'De Andrómeda')], ['other', L('Neither', 'De ninguna')]];
+  const tile = (label, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const src = galaxySnap.source;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Galaxias cercanas' : 'Nearby galaxies', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-galaxies><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Galaxias' : 'Galaxies', big(gal.count, l))}${tile(es ? 'Ligadas a la Vía Láctea' : 'Bound to the Milky Way', big(gal.mw, l))}${tile(es ? 'Ligadas a Andrómeda' : 'Bound to Andromeda', big(gal.m31, l))}${tile(es ? 'De ninguna de las dos' : 'Bound to neither', big(gal.other, l))}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Mapa' : 'Map', es ? 'Nuestro vecindario de galaxias' : 'Our neighbourhood of galaxies', `<div class="plot space"><canvas tabindex="0" role="img" aria-label="${es ? 'Mapa en tres dimensiones de las galaxias cercanas. Usa las flechas para girarlo.' : 'Map in three dimensions of the nearby galaxies. Use the arrow keys to turn it.'}"></canvas>
+<div class="plot-tools"><button type="button" data-spin aria-pressed="false">${i18n.turn}</button><button type="button" data-view>${es ? 'Desde arriba' : 'From above'}</button><button type="button" data-zoom="in" aria-label="${es ? 'Acercar' : 'Closer'}">+</button><button type="button" data-zoom="out" aria-label="${es ? 'Alejar' : 'Farther'}">−</button></div>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Cada punto está donde está la galaxia; su tamaño no está a escala. Blanco: ligadas a la Vía Láctea. Dorado: ligadas a Andrómeda. Azul: ninguna de las dos. Arrastra para girar; los anillos están en el plano de la Vía Láctea.' : 'Each dot is where the galaxy is; its size is not to scale. White: bound to the Milky Way. Gold: bound to Andromeda. Blue: neither. Drag to turn; the rings lie in the plane of the Milky Way.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'De la más cercana a la más lejana' : 'From the nearest to the farthest', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o número' : 'Name or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="galaxies"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Galaxia enana' : 'Dwarf galaxy'}.</strong> ${es ? 'Una galaxia pequeña: de mil a mil millones de estrellas. Casi todas las de esta lista.' : 'A small galaxy: from a thousand to a billion stars. Almost all on this list.'}</li>
+<li><strong>${es ? 'Ligada a' : 'Bound to'}.</strong> ${es ? 'Gira alrededor de otra galaxia, atada por su gravedad.' : 'It goes around another galaxy, held by its gravity.'}</li>
+<li><strong>${es ? 'Brillo' : 'Brightness'}.</strong> ${es ? 'Cuántos Soles harían falta para dar la misma luz visible.' : 'How many Suns it would take to give the same visible light.'}</li>
+<li><strong>${es ? 'Tamaño' : 'Size'}.</strong> ${es ? 'De lado a lado, la parte que da la mitad de su luz. Sus bordes son difusos.' : 'Across the part that gives half of its light. Its edges are faint.'}</li>
+<li><strong>${es ? 'Grupo Local' : 'Local Group'}.</strong> ${es ? 'La Vía Láctea, Andrómeda y todo lo ligado a ellas. Las de «ninguna» cercanas también suelen contarse en él.' : 'The Milky Way, Andromeda and everything bound to them. Nearby ones bound to neither are often counted in it too.'} <a href="${href(l, '/atlas/OMN-OBJ-00000002/')}">OMN-OBJ-00000002</a></li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Fuente única:' : 'One source:'} <a href="${src.url}" rel="noopener">${esc(src.name)}</a>, ${es ? 'versión' : 'release'} ${esc(src.release)} (${date(src.released, l)}). ${es ? 'De dominio público. Copia tomada el' : 'Public domain. Copy taken on'} ${date(galaxySnap.retrieved, l)}: <a href="/api/v1/galaxies/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'Solo galaxias confirmadas. Quedan fuera' : 'Confirmed galaxies only. Left out:'} ${big(galaxySnap.maybe.length, l)} ${es ? 'objetos que podrían ser galaxias o cúmulos de estrellas:' : 'objects that may be galaxies or star clusters:'} ${galaxySnap.maybe.map(esc).join(', ')}.</li>
+<li>${es ? 'Cada valor cita el estudio de donde sale. Un valor sin fuente no se publica; queda en una lista pública para revisión.' : 'Each value cites the study it comes from. A value with no source is not published; it goes to a public list for review.'} <a href="/api/v1/worlds/review">${es ? 'Ver cuáles' : 'See which'}</a>.</li>
+<li>${es ? 'Las cinco galaxias registradas a mano antes de esta lista conservan su número. Las demás se numeraron de la más cercana a la más lejana.' : 'The five galaxies registered by hand before this list keep their numbers. The rest were numbered from the nearest to the farthest.'}</li>
+<li>${es ? 'El brillo en Soles es un cálculo de Omniarch con la magnitud publicada (el Sol: 4.83). Todo lo demás es tal como lo publica la fuente.' : 'Brightness in Suns is Omniarch\'s calculation from the published magnitude (the Sun: 4.83). Everything else is as the source publishes it.'}</li>
+<li>${es ? 'La Vía Láctea se dibuja en su centro, a 27,000 años luz del Sol.' : 'The Milky Way is drawn at its centre, 27,000 light-years from the Sun.'}</li>
+</ol>`)
+    + data('galaxies-i18n', i18n);
+  page(l, '/atlas/galaxies/', { title: es ? 'Galaxias cercanas' : 'Nearby galaxies', desc: lead, body, scripts: ['/galaxies.js'], current: 'atlas' });
 }
 
 function namesPage(l) {
@@ -570,6 +633,8 @@ function apiPage(l) {
     ['/api/v1/names/index.json', L('Earth\'s name system: every top-level Internet name, its kind, manager, servers and signature, one file.', 'Sistema de nombres de la Tierra: cada terminación de Internet, su tipo, administrador, servidores y firma, un archivo.')],
     ['/api/v1/names/changes', L('Every change seen in that list, by day.', 'Cada cambio visto en esa lista, por día.')],
     ['/api/v1/search?q=proxima', L('Search everything: objects by any name or number, documents, institutions, top-level names. Add &lang=es for Spanish.', 'Buscar todo: objetos por cualquier nombre o número, documentos, instituciones, terminaciones. Agrega &lang=es para español.')],
+    ['/api/v1/galaxies/index.json', L('Nearby galaxies: every galaxy, its family, distance, brightness, size, speed and position in three dimensions, one file.', 'Galaxias cercanas: cada galaxia, su familia, distancia, brillo, tamaño, velocidad y posición en tres dimensiones, un archivo.')],
+    ['/api/v1/galaxies/source.json', L('Nearby galaxies: the copy of the source table, as taken.', 'Galaxias cercanas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -594,7 +659,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); atlas(l); worlds(l); neighbours(l); galaxiesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -633,6 +698,7 @@ for (const o of objects) put(`api/v1/objects/${o.id}.json`, json(objJson(o)));
 put('api/v1/institutions.json', json({ ...meta, institutions: institutions.map(instJson) }));
 put('api/v1/registry.json', json({ ...meta, registry: regJson }));
 put('api/v1/neighbours/source.json', nearbyRaw);
+put('api/v1/galaxies/source.json', galaxyRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------
