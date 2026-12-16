@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.11.0',
+  version: '1.12.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -47,11 +47,11 @@ export const divisions = [
   {
     slug: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, state: 'working',
     line: { en: 'Real sky data, with sources.', es: 'Datos reales del cielo, con fuente.' },
-    now: { en: '8 planets. 3 live feeds. {missions} space missions followed: where each one is, and whether Earth is talking to it.', es: '8 planetas. 3 fuentes en vivo. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella.' },
+    now: { en: '8 planets. 3 live feeds. {missions} space missions followed: where each one is, and whether Earth is talking to it. Eclipses up to 2040 and the phases of the Moon.', es: '8 planetas. 3 fuentes en vivo. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella. Eclipses hasta 2040 y fases de la Luna.' },
     next: [
       { en: 'Star catalogue from ESA Gaia.', es: 'Catálogo de estrellas de ESA Gaia.' },
       { en: 'Object lookup through SIMBAD.', es: 'Consulta de objetos con SIMBAD.' },
-      { en: 'Calendar of the sky: eclipses and other events, with where to see them.', es: 'Calendario del cielo: eclipses y otros fenómenos, con dónde verlos.' },
+      { en: 'Meteor showers and the planets you can see each night.', es: 'Lluvias de estrellas y los planetas visibles cada noche.' },
     ],
   },
   {
@@ -160,6 +160,7 @@ export const stages = [
       { en: 'Done: space missions, live from NASA\'s Deep Space Network, each with its number', es: 'Hecho: misiones espaciales, en vivo desde la Red del Espacio Profundo de NASA, cada una con su número' },
       { en: 'Done: the moons of the Solar System, each with its number', es: 'Hecho: las lunas del Sistema Solar, cada una con su número' },
       { en: 'Done: asteroids that could be dangerous, and their passes in the next 100 years', es: 'Hecho: asteroides que podrían ser peligrosos, y sus pasos en los próximos 100 años' },
+      { en: 'Done: calendar of the sky, eclipses up to 2040 and phases of the Moon', es: 'Hecho: calendario del cielo, eclipses hasta 2040 y fases de la Luna' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

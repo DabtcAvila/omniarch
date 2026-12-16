@@ -23,6 +23,7 @@ import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
 import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
+import { SKY_PATH, whereEs, whereEn } from './src/sky.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -67,6 +68,14 @@ const MOON_LIST = new Map(Object.entries(PLANETS).filter(([, x]) => x.n).map(([p
 // Asteroids that could be dangerous: the dated copy of JPL's three services.
 const asteroidsRaw = await readFile(join(ROOT, 'content/asteroids.json'), 'utf8');
 const astSnap = JSON.parse(asteroidsRaw);
+// Calendar of the sky: NASA's eclipse and Moon-phase tables, as a dated copy.
+const skyRaw = await readFile(join(ROOT, 'content/sky.json'), 'utf8');
+const skySnap = JSON.parse(skyRaw);
+// Eclipses and phases for the browser: compact, both languages; the browser keeps only what is still to come.
+const skyData = (l) => ({
+  eclipses: skySnap.eclipses.map((e) => [e.date, e.td, e.sun ? 1 : 0, e.type, e.duration, l === 'es' ? whereEs(e.where) : whereEn(e.where)]),
+  phases: skySnap.phases.map((p) => [p.at, p.phase, p.eclipse]),
+});
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -248,13 +257,15 @@ function observatory(l) {
 <div class="tile stack"><p class="big" data-dsn="count">…</p><p>${es ? 'naves con las que la Tierra está hablando ahora.' : 'spacecraft Earth is talking to now.'}</p><p class="src"><a href="${DSN_SOURCE.url}" rel="noopener">NASA Deep Space Network</a><br><span data-dsn="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p></div>
 <p class="prose" data-dsn="names">…</p>
 </div>`, { aside: `<a class="btn" href="${href(l, MISSIONS_PATH)}">${es ? 'Dónde está cada una' : 'Where each one is'}</a>` })
+    + section(l, es ? 'Calendario' : 'Calendar', es ? 'Lo que viene en el cielo' : 'What comes next in the sky', `<div class="tiles" data-sky-next><div class="card plain"><p class="eyebrow">${es ? 'Próximo eclipse de Sol' : 'Next solar eclipse'}</p><p class="big" data-sky="sun">…</p><p class="small muted" data-sky="sun-where"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Próximo eclipse de Luna' : 'Next lunar eclipse'}</p><p class="big" data-sky="moon">…</p><p class="small muted" data-sky="moon-where"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Próxima luna llena' : 'Next full moon'}</p><p class="big" data-sky="full">…</p></div></div>
+<p class="src"><a href="${skySnap.source.url}" rel="noopener">${esc(skySnap.source.name)}</a></p>${data('sky-data', skyData(l))}${data('sky-i18n', skyI18n(l))}`, { alt: true, aside: `<a class="btn" href="${href(l, SKY_PATH)}">${es ? 'Ver el calendario' : 'See the calendar'}</a>` })
     + section(l, es ? 'Sistema Solar' : 'Solar System', es ? 'Los ocho planetas' : 'The eight planets', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Planeta' : 'Planet'}</th><th class="n">${es ? 'Diámetro' : 'Diameter'}<br>km</th><th class="n">${es ? 'Masa' : 'Mass'}<br>10<sup>24</sup> kg</th><th class="n">${es ? 'Distancia al Sol' : 'Distance from Sun'}<br>${es ? 'millones de km' : 'million km'}</th><th class="n">${es ? 'Una vuelta al Sol' : 'One orbit'}<br>${es ? 'días' : 'days'}</th><th class="n">${es ? 'Temperatura media' : 'Average temperature'}<br>°C</th><th class="n">${es ? 'Lunas' : 'Moons'}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
-<p class="src">${es ? 'Fuente' : 'Source'}: <a href="${src.url}" rel="noopener">${esc(src.name)}</a> · ${esc(src.date)}. ${es ? 'Lunas' : 'Moons'}: <a href="${sources.moons.url}" rel="noopener">${esc(sources.moons.name)}</a> · ${esc(sources.moons.date)}</p>`, { alt: true })
-    + (others.length ? section(l, 'Atlas', es ? 'Más allá de los planetas' : 'Beyond the planets', `<div class="thumbs">${others.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
-    + nextSection(d, l);
-  page(l, '/observatory/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/live.js'], current: d.slug });
+<p class="src">${es ? 'Fuente' : 'Source'}: <a href="${src.url}" rel="noopener">${esc(src.name)}</a> · ${esc(src.date)}. ${es ? 'Lunas' : 'Moons'}: <a href="${sources.moons.url}" rel="noopener">${esc(sources.moons.name)}</a> · ${esc(sources.moons.date)}</p>`)
+    + (others.length ? section(l, 'Atlas', es ? 'Más allá de los planetas' : 'Beyond the planets', `<div class="thumbs">${others.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + nextSection(d, l, { alt: false });
+  page(l, '/observatory/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/live.js', '/sky.js'], current: d.slug });
 }
 
 function atlas(l) {
@@ -622,6 +633,44 @@ function asteroidsPage(l) {
   page(l, ASTEROIDS_PATH, { title: es ? 'Asteroides que podrían ser peligrosos' : 'Asteroids that could be dangerous', desc: lead, body, scripts: ['/asteroids.js'], current: 'atlas' });
 }
 
+function skyI18n(l) {
+  const es = l === 'es';
+  return {
+    sun: es ? 'Sol' : 'Sun', moon: es ? 'Luna' : 'Moon', none: es ? 'Nada por ahora.' : 'Nothing for now.',
+    types: es ? { Total: 'Total', Annular: 'Anular', Partial: 'Parcial', Hybrid: 'Híbrido', Penumbral: 'Penumbral' } : { Total: 'Total', Annular: 'Annular', Partial: 'Partial', Hybrid: 'Hybrid', Penumbral: 'Penumbral' },
+    phases: es ? { new: 'Luna nueva', first: 'Cuarto creciente', full: 'Luna llena', last: 'Cuarto menguante' } : { new: 'New moon', first: 'First quarter', full: 'Full moon', last: 'Last quarter' },
+    marks: es ? { T: 'con eclipse total de Sol', A: 'con eclipse anular de Sol', P: 'con eclipse parcial de Sol', H: 'con eclipse híbrido de Sol', t: 'con eclipse total de Luna', p: 'con eclipse parcial de Luna', n: 'con eclipse penumbral de Luna' } : { T: 'with a total solar eclipse', A: 'with an annular solar eclipse', P: 'with a partial solar eclipse', H: 'with a hybrid solar eclipse', t: 'with a total lunar eclipse', p: 'with a partial lunar eclipse', n: 'with a penumbral lunar eclipse' },
+    lasts: es ? 'Dura' : 'Lasts', of: es ? 'de' : 'of', yourTime: es ? 'Horas en tu zona horaria' : 'Times in your time zone',
+  };
+}
+
+function skyPage(l) {
+  const es = l === 'es';
+  const S = skySnap.source;
+  const lead = es ? 'Los eclipses de Sol y de Luna hasta 2040, y las fases de la Luna. Las horas, en la de tu reloj.' : 'Solar and lunar eclipses up to 2040, and the phases of the Moon. Times in your own clock\'s.';
+  const i18n = skyI18n(l);
+  const body = head({ l, crumbs: [[es ? 'Observatorio' : 'Observatory', '/observatory/'], [es ? 'Calendario' : 'Calendar']], title: es ? 'Calendario del cielo' : 'Calendar of the sky', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status></span>` })
+    .replace('<header class="page-head">', '<div data-sky><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles"><div class="card plain"><p class="eyebrow">${es ? 'Próximo eclipse de Sol' : 'Next solar eclipse'}</p><p class="big" data-sky="sun">…</p><p class="small muted" data-sky="sun-where"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Próximo eclipse total de Sol' : 'Next total solar eclipse'}</p><p class="big" data-sky="total">…</p><p class="small muted" data-sky="total-where"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Próximo eclipse de Luna' : 'Next lunar eclipse'}</p><p class="big" data-sky="moon">…</p><p class="small muted" data-sky="moon-where"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Próxima luna llena' : 'Next full moon'}</p><p class="big" data-sky="full">…</p></div></div></div></section>`
+    + section(l, es ? 'Eclipses' : 'Eclipses', es ? 'De aquí a 2040' : 'From now to 2040', `<div class="table-wrap"><table class="sky"><thead><tr><th>${es ? 'Fecha' : 'Date'}</th><th>${es ? 'Eclipse' : 'Eclipse'}</th><th class="n">${es ? 'Duración' : 'Duration'}</th><th>${es ? 'Dónde se ve' : 'Where it can be seen'}</th></tr></thead><tbody data-sky="eclipses"></tbody></table></div>
+<p class="src"><a href="${S.url}" rel="noopener">${esc(S.name)}</a>. ${es ? 'Hora del momento máximo, en tu zona horaria. La duración es la de la parte total o anular en el centro del camino (Sol), o la de la parte en la sombra (Luna).' : 'Time of the greatest moment, in your time zone. The duration is that of the total or annular part at the centre of the path (Sun), or of the part in the shadow (Moon).'}</p>
+<p class="note">${es ? 'Mirar el Sol sin un filtro hecho para eso daña los ojos, también durante un eclipse.' : 'Looking at the Sun without a filter made for it harms the eyes, also during an eclipse.'}</p>`, { alt: true })
+    + section(l, es ? 'Luna' : 'Moon', es ? 'Fases de los próximos meses' : 'Phases of the coming months', `<div class="table-wrap"><table class="phases"><thead><tr><th>${i18n.phases.new}</th><th>${i18n.phases.first}</th><th>${i18n.phases.full}</th><th>${i18n.phases.last}</th></tr></thead><tbody data-sky="phases"></tbody></table></div>
+<p class="src"><a href="${S.phases}" rel="noopener">${es ? 'Fases de la Luna 2001–2100, NASA' : 'Phases of the Moon 2001–2100, NASA'}</a>. ${es ? 'En tu zona horaria.' : 'In your time zone.'}</p>`)
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Eclipse de Sol' : 'Solar eclipse'}.</strong> ${es ? 'La Luna pasa entre la Tierra y el Sol. Total: lo tapa por completo y se hace de noche unos minutos. Anular: queda un anillo de Sol. Parcial: tapa una parte. Híbrido: total en unos lugares, anular en otros. Solo se ve en una franja de la Tierra.' : 'The Moon passes between Earth and the Sun. Total: it covers it completely and night falls for a few minutes. Annular: a ring of Sun is left. Partial: it covers part of it. Hybrid: total in some places, annular in others. It is seen only along a strip of Earth.'}</li>
+<li><strong>${es ? 'Eclipse de Luna' : 'Lunar eclipse'}.</strong> ${es ? 'La Tierra pasa entre el Sol y la Luna. Total: la Luna entra entera en la sombra y se ve rojiza. Parcial: entra una parte. Penumbral: solo se oscurece un poco; cuesta notarlo. Se ve desde toda la mitad de la Tierra donde es de noche.' : 'Earth passes between the Sun and the Moon. Total: the Moon goes fully into the shadow and looks reddish. Partial: part of it does. Penumbral: it only dims a little; hard to notice. It is seen from the whole half of Earth where it is night.'}</li>
+<li><strong>${es ? 'Fases de la Luna' : 'Phases of the Moon'}.</strong> ${es ? 'Cuánto de su cara iluminada vemos. Nueva: nada. Cuarto creciente y menguante: la mitad. Llena: toda.' : 'How much of its lit face we see. New: none. First and last quarter: half. Full: all of it.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas del calendario' : 'Rules of the calendar', `<ol class="list prose">
+<li>${es ? 'Fuente: el sitio de eclipses de la NASA, cálculos de Fred Espenak (NASA Goddard). La NASA permite reproducir estos datos con su crédito. Copia tomada el' : 'Source: NASA\'s eclipse site, calculations by Fred Espenak (NASA Goddard). NASA allows reproducing these data with credit. Copy taken on'} ${date(skySnap.retrieved, l)}: <a href="/api/v1/sky/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'Las tablas de eclipses dan la hora en tiempo dinámico, unos 69 segundos adelante de la hora universal. Omniarch resta esos segundos y la muestra en tu zona horaria; puede variar un minuto.' : 'The eclipse tables give the time in dynamical time, about 69 seconds ahead of universal time. Omniarch takes those seconds off and shows it in your time zone; it may be a minute off.'}</li>
+<li>${es ? 'Las regiones donde se ve cada eclipse son las que escribe la NASA, traducidas por Omniarch.' : 'The regions where each eclipse can be seen are as NASA writes them.'}</li>
+</ol>`)
+    + `</div>` + data('sky-i18n', i18n) + data('sky-data', skyData(l));
+  page(l, SKY_PATH, { title: es ? 'Calendario del cielo' : 'Calendar of the sky', desc: lead, body, scripts: ['/sky.js'], current: 'observatory' });
+}
+
 function blackHolesPage(l) {
   const es = l === 'es';
   const near = bh.nearest, heavy = bh.heaviest;
@@ -895,6 +944,7 @@ function apiPage(l) {
     ['/api/v1/moons/source.json', L('Moons: the copy of JPL\'s two tables, as taken.', 'Lunas: la copia de las dos tablas de JPL, tal como se tomó.')],
     ['/api/v1/asteroids/index.json', L('Asteroids that could be dangerous: each one, its size, how close its orbit comes, and every pass near Earth in the next 100 years, one file.', 'Asteroides que podrían ser peligrosos: cada uno, su tamaño, cuánto se acerca su órbita, y cada paso cerca de la Tierra en los próximos 100 años, un archivo.')],
     ['/api/v1/asteroids/source.json', L('Asteroids: the copy of JPL\'s three services, as taken.', 'Asteroides: la copia de los tres servicios de JPL, tal como se tomó.')],
+    ['/api/v1/sky/source.json', L('Calendar of the sky: solar and lunar eclipses 2021–2040 and the phases of the Moon 2026–2040, from NASA\'s eclipse site.', 'Calendario del cielo: eclipses de Sol y de Luna 2021–2040 y fases de la Luna 2026–2040, del sitio de eclipses de la NASA.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -919,7 +969,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); atlas(l); moonsPage(l); asteroidsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -963,6 +1013,7 @@ put('api/v1/black-holes/source.json', bhRaw);
 put('api/v1/missions/source.json', missionsRaw);
 put('api/v1/moons/source.json', moonsRaw);
 put('api/v1/asteroids/source.json', asteroidsRaw);
+put('api/v1/sky/source.json', skyRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

@@ -443,3 +443,11 @@ td .sub.ph { display: none; }
   table.asteroids th:last-child, table.asteroids td:last-child { padding-right: 0; }
   table.asteroids td .sub.mono { white-space: normal; }
 }
+
+/* Calendar of the sky */
+table.phases td { width: 25%; vertical-align: top; }
+@media (max-width: 639px) {
+  table.sky th:nth-child(3), table.sky td:nth-child(3) { display: none; }
+  table.sky td, table.phases td { white-space: normal; padding-right: .6rem; }
+  table.phases th { white-space: normal; letter-spacing: .06em; }
+}
