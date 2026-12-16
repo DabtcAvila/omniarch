@@ -80,7 +80,7 @@ ${body}
 <p class="small">${esc(tr(site.host, l))}</p></div>
 <ul class="links">${foot}<li><a href="${href(l, '/api/')}">${l === 'es' ? 'Datos abiertos' : 'Open data'}</a></li><li><a href="${site.code}" rel="noopener">${l === 'es' ? 'Código fuente' : 'Source code'}</a></li></ul>
 </div>
-<div class="bottom"><span>OMNIARCH · ${l === 'es' ? 'Fundada el' : 'Founded'} ${date(site.founded, l)}</span><span>${l === 'es' ? 'Textos y datos' : 'Texts and data'}: <a href="${site.licence.texts_url}" rel="license noopener">${site.licence.texts}</a> · ${l === 'es' ? 'Código' : 'Code'}: <a href="${site.licence.code_url}" rel="license noopener">${site.licence.code}</a></span><span>${l === 'es' ? 'Versión' : 'Version'} ${site.version}</span></div>
+<div class="bottom"><span>OMNIARCH · ${l === 'es' ? 'Fundada el' : 'Founded'} ${date(site.founded, l)}</span><span>${l === 'es' ? 'Textos y datos' : 'Texts and data'}: <a href="${site.licence.texts_url}" rel="license noopener">${site.licence.texts}</a>${l === 'es' ? ', salvo donde se indique otra' : ', unless another is stated'} · ${l === 'es' ? 'Código' : 'Code'}: <a href="${site.licence.code_url}" rel="license noopener">${site.licence.code}</a></span><span>${l === 'es' ? 'Versión' : 'Version'} ${site.version}</span></div>
 </div></footer>
 </body>
 </html>

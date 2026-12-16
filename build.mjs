@@ -1306,6 +1306,7 @@ function apiPage(l) {
 <li>${es ? 'Textos y datos de Omniarch' : 'Omniarch\'s texts and data'}: <a href="${site.licence.texts_url}" rel="license noopener">${site.licence.texts}</a>. ${es ? 'Úsalos para lo que quieras. Cita «OMNIARCH, omniarch.space».' : 'Use them for anything. Credit “OMNIARCH, omniarch.space”.'}</li>
 <li>${es ? 'Código' : 'Code'}: <a href="${site.licence.code_url}" rel="license noopener">${site.licence.code}</a>. ${es ? 'Todo el sitio, abierto en' : 'The whole site, open on'} <a href="${site.code}" rel="noopener">GitHub</a>.</li>
 <li>${es ? 'Datos e imágenes de otros (NASA, ESA, IANA y demás) conservan su licencia y su crédito. Cada uno lleva su fuente.' : 'Data and images from others (NASA, ESA, IANA and the rest) keep their own licence and credit. Each one carries its source.'}</li>
+<li>${es ? 'Una excepción: los catálogos NGC e IC vienen de OpenNGC, con licencia' : 'One exception: the NGC and IC catalogues come from OpenNGC, under'} <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>${es ? '; esa lista, sus páginas y sus datos se comparten con esa misma licencia.' : '; that list, its pages and its data are shared under that same licence.'}</li>
 </ul>`);
   page(l, '/api/', { title: es ? 'Datos abiertos' : 'Open data', desc: es ? 'Datos abiertos de Omniarch.' : 'Omniarch open data.', body });
 }
