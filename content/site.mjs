@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.13.0',
+  version: '1.14.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -57,9 +57,9 @@ export const divisions = [
   {
     slug: 'atlas', name: { en: 'Atlas', es: 'Atlas' }, state: 'working',
     line: { en: 'Every object has a page and a number.', es: 'Cada objeto tiene página y número.' },
-    now: { en: '{planets} planets, their {stars} stars, {neighbours} neighbours of the Sun, {galaxies} nearby galaxies, {black_holes} black holes with measured masses, {moons} moons, {asteroids} asteroids that could be dangerous, {bright} naked-eye stars and {missions} spacecraft catalogued. {objects} objects registered by hand.', es: '{planets} planetas, sus {stars} estrellas, {neighbours} vecinas del Sol, {galaxies} galaxias cercanas, {black_holes} agujeros negros con masa medida, {moons} lunas, {asteroids} asteroides que podrían ser peligrosos, {bright} estrellas a simple vista y {missions} naves espaciales catalogados. {objects} objetos registrados a mano.' },
+    now: { en: '{planets} planets, their {stars} stars, {neighbours} neighbours of the Sun, {galaxies} nearby galaxies, {black_holes} black holes with measured masses, {moons} moons, {asteroids} asteroids that could be dangerous, {bright} naked-eye stars, {comets} comets and {missions} spacecraft catalogued. {objects} objects registered by hand.', es: '{planets} planetas, sus {stars} estrellas, {neighbours} vecinas del Sol, {galaxies} galaxias cercanas, {black_holes} agujeros negros con masa medida, {moons} lunas, {asteroids} asteroides que podrían ser peligrosos, {bright} estrellas a simple vista, {comets} cometas y {missions} naves espaciales catalogados. {objects} objetos registrados a mano.' },
     next: [
-      { en: 'Comets, each with its number.', es: 'Los cometas, cada uno con su número.' },
+      { en: 'Meteor showers, with the comet each one comes from.', es: 'Las lluvias de estrellas, con el cometa del que viene cada una.' },
     ],
   },
   {
@@ -162,6 +162,7 @@ export const stages = [
       { en: 'Done: asteroids that could be dangerous, and their passes in the next 100 years', es: 'Hecho: asteroides que podrían ser peligrosos, y sus pasos en los próximos 100 años' },
       { en: 'Done: calendar of the sky, eclipses up to 2040 and phases of the Moon', es: 'Hecho: calendario del cielo, eclipses hasta 2040 y fases de la Luna' },
       { en: 'Done: the naked-eye stars on one map of the sky', es: 'Hecho: las estrellas a simple vista en un mapa del cielo' },
+      { en: 'Done: the periodic comets, each with its number', es: 'Hecho: los cometas periódicos, cada uno con su número' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

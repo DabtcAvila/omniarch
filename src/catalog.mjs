@@ -291,6 +291,7 @@ import { BH_HAND } from './blackholes.mjs';
 import { MOON_GM } from './moons.mjs';
 import { asteroidName } from './asteroids.mjs';
 import { starName, lightYears } from './bright.mjs';
+import { nextReturn } from './comets.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -389,9 +390,18 @@ export async function rebuild(db, now = new Date()) {
   const brightBlob = { ...(binfo2 ? JSON.parse(binfo2.body) : {}), built: stamp, fields: ['number', 'name', 'constellation', 'magnitude', 'b_v', 'distance_ly', 'spectral_type', 'iau_name', 'ra_deg', 'dec_deg'],
     notes: { magnitude: 'Apparent brightness: the smaller, the brighter.', distance_ly: 'From the Hipparcos parallax; null when it is not good enough (under five times its margin).', b_v: 'Colour index: the higher, the redder.' }, rows: brightRows };
   stats.bright = brightRows.length;
+  // Comets: one file for the list and the scale of how often they come back.
+  const cometRows = (await db.prepare('SELECT n, data FROM comets ORDER BY n').all()).results.map(({ n, data }) => {
+    const c = JSON.parse(data);
+    return [n, c.full, c.period_years, c.q_au, c.diameter_km, c.perihelion ? c.perihelion.slice(0, 10) : null, nextReturn(c, now.getTime()), c.gone ? 1 : 0, c.i_deg];
+  });
+  const cinfo = await db.prepare("SELECT body FROM blobs WHERE key = 'comets-info'").first();
+  const cometsBlob = { ...(cinfo ? JSON.parse(cinfo.body) : {}), built: stamp, fields: ['number', 'name', 'period_years', 'perihelion_au', 'diameter_km', 'last_perihelion', 'next_return_year', 'gone', 'tilt_deg'],
+    notes: { perihelion_au: 'Closest distance to the Sun, in au (Earth–Sun distance).', next_return_year: 'Omniarch\'s estimate from the last pass and the period, as if no planet pulled it.', gone: 'Lost or broken up.' }, rows: cometRows };
+  stats.comets = cometRows.length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob)]);
   return stats;
 }

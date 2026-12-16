@@ -9,6 +9,7 @@ import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_GM, planetName } from './moons.mjs';
 import { ASTEROIDS_PATH, LD_KM, asteroidName, asteroidAlso, sizeFromH } from './asteroids.mjs';
 import { BRIGHT_PATH, starName, starAlso, constellation, lightYears as plxLy } from './bright.mjs';
+import { COMETS_PATH, nextReturn } from './comets.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -79,6 +80,7 @@ function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'comet') return c.b === 'unlisted' ? T(l, 'JPL\'s list no longer lists it.', 'La lista de JPL ya no lo incluye.') : T(l, 'Comet data updated by JPL.', 'JPL actualizó los datos del cometa.');
   if (c.f === 'bright') return T(l, 'Added to the list of stars seen with the naked eye.', 'Añadida a la lista de estrellas que se ven a simple vista.');
   if (c.f === 'asteroid') return c.b === 'unlisted' ? T(l, 'NASA\'s list no longer lists it.', 'La lista de NASA ya no lo incluye.') : T(l, 'Asteroid data updated by JPL.', 'JPL actualizó los datos del asteroide.');
   if (c.f === 'moon') return c.b === 'unlisted' ? T(l, 'The list of moons no longer lists it.', 'La lista de lunas ya no la incluye.') : T(l, 'Moon data updated.', 'Datos de la luna actualizados.');
@@ -689,6 +691,57 @@ export function brightStarJson(o, s, sources, history) {
     id, class: 'OBJ', kind: 'star', name: s ? starName(s) : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
     naked_eye: s ? { magnitude_v: s.v, b_v: s.bv, spectral_type: s.sp, constellation: s.con, ra_deg: s.ra, dec_deg: s.dec, parallax_mas: s.plx ? { value: s.plx.v, error: s.plx.e } : null, distance_ly: ly ? Number(ly.toPrecision(4)) : null, official_name: s.iau || null, other_names: starAlso(s), hr: s.hr, hd: s.hd, hip: s.hip || null } : null,
     sources, history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- comets ----------
+export function cometPage(l, o, c, source, history) {
+  const id = objId(o.n), name = c ? c.full : o.name;
+  const sbdb = c ? `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${c.spkid}` : source.page;
+  const src = `<a href="${esc(sbdb)}" rel="noopener" title="${esc(source.name)}">JPL SBDB</a>`;
+  const row = (k, v, sub, s = src) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  const next = c ? nextReturn(c) : null, when = c && c.perihelion ? utc(c.perihelion, l) : null;
+  let lead = T(l, 'A comet.', 'Un cometa.');
+  const rows = [];
+  if (c) {
+    const every = c.period_years != null ? T(l, `every ${round(c.period_years, l, 3)} years`, `cada ${round(c.period_years, l, 3)} años`) : '';
+    lead = c.gone
+      ? T(l, `A comet that came back ${every}, now lost or broken up.`, `Un cometa que volvía ${every}; hoy está perdido o se deshizo.`)
+      : T(l, `A comet that comes back ${every}.${when ? ` It was last closest to the Sun on ${when.replace(/, \d\d:\d\d UTC$/, '')}` : ''}${next ? `; next, around ${next}.` : '.'}`, `Un cometa que vuelve ${every}.${when ? ` Su último paso cerca del Sol fue el ${when.replace(/, \d\d:\d\d UTC$/, '')}` : ''}${next ? `; el próximo, hacia ${next}.` : '.'}`);
+    if (c.period_years != null) rows.push(row(T(l, 'Comes back every', 'Vuelve cada'), `${esc(round(c.period_years, l, 4))} <small>${T(l, 'years', 'años')}</small>`, ''));
+    if (when) rows.push(row(T(l, 'Last closest to the Sun', 'Último paso cerca del Sol'), esc(when), T(l, 'By its computed orbit.', 'Según su órbita calculada.')));
+    if (next) rows.push(row(T(l, 'Next, around', 'El próximo, hacia'), esc(String(next)), T(l, 'Omniarch\'s estimate: the last pass plus its period, as if no planet pulled it. Planets do, so it can be off by weeks or months.', 'Estimación de Omniarch: el último paso más su periodo, como si ningún planeta lo jalara. Los planetas sí lo jalan, así que puede variar semanas o meses.'), esc(T(l, 'Omniarch calculation', 'Cálculo de Omniarch'))));
+    if (c.q_au != null) rows.push(row(T(l, 'Closest it comes to the Sun', 'Lo más cerca que llega del Sol'), esc(kmWords(c.q_au * AU_KM, l)), T(l, `${round(c.q_au, l, 3)} times the Earth–Sun distance.`, `${round(c.q_au, l, 3)} veces la distancia Tierra–Sol.`)));
+    if (c.a_au != null && c.e != null && c.e < 1) rows.push(row(T(l, 'Farthest it goes from the Sun', 'Lo más lejos que se va del Sol'), esc(kmWords(c.a_au * (1 + c.e) * AU_KM, l)), T(l, `${round(c.a_au * (1 + c.e), l, 3)} times the Earth–Sun distance. Omniarch's calculation from its orbit.`, `${round(c.a_au * (1 + c.e), l, 3)} veces la distancia Tierra–Sol. Cálculo de Omniarch con su órbita.`)));
+    if (c.i_deg != null) rows.push(row(T(l, 'Tilt of its orbit', 'Inclinación de su órbita'), `${esc(round(c.i_deg, l, 4))}°`, c.i_deg > 90 ? T(l, 'Over 90°: it goes around the Sun the other way from the planets.', 'Más de 90°: gira alrededor del Sol al revés que los planetas.') : T(l, 'Against the plane of Earth\'s orbit.', 'Contra el plano de la órbita de la Tierra.')));
+    if (c.diameter_km) rows.push(row(T(l, 'Width of its core', 'Ancho de su núcleo'), `${esc(round(c.diameter_km, l, 3))} <small>km</small>`, ''));
+    if (c.moid_au != null) rows.push(row(T(l, 'Closest its orbit comes to Earth\'s', 'Lo más que se acerca su órbita a la de la Tierra'), esc(kmWords(c.moid_au * AU_KM, l)), T(l, 'Where the two paths pass closest; not where the two bodies meet.', 'Donde los dos caminos pasan más cerca; no donde se encuentran los dos cuerpos.')));
+    if (c.first_seen) rows.push(row(T(l, 'Seen', 'Observado'), esc(T(l, `from ${date(c.first_seen, l)} to ${date(c.last_seen, l)}`, `del ${date(c.first_seen, l)} al ${date(c.last_seen, l)}`)), T(l, 'In the observations its orbit is computed from.', 'En las observaciones con que se calcula su órbita.')));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const goneNote = c && c.gone ? `<p class="note warn">${esc(T(l, 'This comet is lost or broke up: the D in its name means so.', 'Este cometa está perdido o se deshizo: eso significa la D de su nombre.'))}</p>` : '';
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Comet', 'Cometa')],
+    c ? [T(l, 'Code at JPL', 'Código en JPL'), `<a class="mono" href="${esc(sbdb)}" rel="noopener">${c.spkid}</a>`] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, COMETS_PATH)}">${T(l, 'Comets', 'Cometas')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Comets', 'Cometas'), COMETS_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${goneNote}${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: <a href="${esc(source.page)}" rel="noopener">${esc(source.name)}</a></p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function cometJson(o, c, source, history) {
+  const id = objId(o.n);
+  return {
+    id, class: 'OBJ', kind: 'comet', name: c ? c.full : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    comet: c ? { designation: c.des, name: c.name, gone: c.gone, jpl_code: c.spkid, period_years: c.period_years, perihelion_au: c.q_au, aphelion_au: c.a_au != null && c.e < 1 ? Number((c.a_au * (1 + c.e)).toPrecision(5)) : null, eccentricity: c.e, tilt_deg: c.i_deg, last_perihelion: c.perihelion, next_return_year: { value: nextReturn(c), note: 'Omniarch estimate from the last pass and the period; planets can shift it by weeks or months.' }, diameter_km: c.diameter_km, moid_au: c.moid_au, first_seen: c.first_seen, last_seen: c.last_seen, orbit_quality: c.orbit_quality, source } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };
 }

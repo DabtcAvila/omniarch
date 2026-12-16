@@ -25,6 +25,7 @@ import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
 import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
 import { SKY_PATH, whereEs, whereEn } from './src/sky.mjs';
 import { BRIGHT_PATH, CONS } from './src/bright.mjs';
+import { COMETS_PATH, nextReturn } from './src/comets.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -80,6 +81,9 @@ const skyData = (l) => ({
 // Stars seen with the naked eye: the dated copy of the bright-star tables.
 const brightRaw = await readFile(join(ROOT, 'content/bright.json'), 'utf8');
 const brightSnap = JSON.parse(brightRaw);
+// Comets: the dated copy of JPL's numbered periodic comets.
+const cometsRaw = await readFile(join(ROOT, 'content/comets.json'), 'utf8');
+const cometSnap = JSON.parse(cometsRaw);
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -116,6 +120,7 @@ const counts = {
   moons: moonSnap.moons.length,
   asteroids: astSnap.asteroids.length,
   bright: brightSnap.stars.length,
+  comets: cometSnap.comets.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -294,11 +299,13 @@ function atlas(l) {
 <p class="note">${es ? 'Su órbita pasa cerca de la de la Tierra y miden más de unos 140 m. Estar en la lista no quiere decir que vayan a chocar. Cada uno con su número, sus pasos cercanos y sus fuentes.' : 'Their orbit comes near Earth\'s and they are larger than about 140 m. Being on the list does not mean they will hit. Each with its number, its close passes and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, ASTEROIDS_PATH)}">${es ? 'Ver los pasos' : 'See the passes'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Estrellas a simple vista' : 'Naked-eye stars', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Estrellas que se ven sin telescopio' : 'Stars seen without a telescope'}</p><p class="big">${big(brightSnap.stars.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Con nombre oficial' : 'With an official name'}</p><p class="big">${big(brightSnap.stars.filter((x) => x.iau).length, l)}</p></div></div>
 <p class="note">${es ? 'El cielo entero en un mapa: cada estrella con su constelación, su brillo, su distancia y su número.' : 'The whole sky on one map: each star with its constellation, brightness, distance and number.'}</p>`, { aside: `<a class="btn solid" href="${href(l, BRIGHT_PATH)}">${es ? 'Ver el cielo' : 'See the sky'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Cometas' : 'Comets', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Cometas que vuelven' : 'Comets that come back'}</p><p class="big">${big(cometSnap.comets.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Vuelven en los próximos 5 años' : 'Back in the next 5 years'}</p><p class="big">${big(cometSnap.comets.filter((c) => (nextReturn(c) || 1e9) <= new Date().getUTCFullYear() + 5).length, l)}</p></div></div>
+<p class="note">${es ? 'Cada uno con cada cuánto vuelve, cuánto se acerca al Sol, su número y sus fuentes.' : 'Each with how often it comes back, how close it goes to the Sun, its number and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, COMETS_PATH)}">${es ? 'Ver los cometas' : 'See the comets'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
-    + nextSection(d, l, { alt: false });
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
+    + nextSection(d, l);
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -724,6 +731,46 @@ function starsPage(l) {
   page(l, BRIGHT_PATH, { title: es ? 'Estrellas a simple vista' : 'Naked-eye stars', desc: lead, body, scripts: ['/stars.js'], current: 'atlas' });
 }
 
+function cometsPage(l) {
+  const es = l === 'es';
+  const all = cometSnap.comets, gone = all.filter((c) => c.gone).length, sized = all.filter((c) => c.diameter_km).length;
+  const lead = es ? `Los ${big(all.length, l)} cometas periódicos numerados: los que se han visto volver al menos dos veces. Cada uno con su número.` : `The ${big(all.length, l)} numbered periodic comets: those seen coming back at least twice. Each with its number.`;
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'De los que vuelven cada pocos años a los que tardan siglos' : 'From those that come back every few years to those that take centuries',
+    hint: es ? 'Toca un punto para ver el cometa.' : 'Touch a dot to see the comet.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    years: es ? 'años' : 'years', every: es ? 'cada' : 'every', next: es ? 'próximo, hacia' : 'next, around', gone: es ? 'perdido o deshecho' : 'lost or broken up', million: es ? 'millones de km' : 'million km',
+    axis: es ? 'Vuelve cada… (años)' : 'Comes back every… (years)',
+    cols: es ? { name: 'Cometa', every: 'Vuelve cada (años)', q: 'Lo más cerca del Sol', last: 'Último paso', next: 'Próximo, hacia' } : { name: 'Comet', every: 'Every (years)', q: 'Closest to the Sun', last: 'Last pass', next: 'Next, around' },
+    AU_KM, label: es ? 'Cada cometa por cada cuánto vuelve. La misma información está en la lista de abajo.' : 'Each comet by how often it comes back. The same information is in the list below.',
+  };
+  const chips = [['all', L('All', 'Todos')], ['soon', L('Back in the next 5 years', 'Vuelven en los próximos 5 años')], ['long', L('Every 20 years or more', 'Cada 20 años o más')], ['gone', L('Lost', 'Perdidos')]];
+  const tile = (label, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Cometas' : 'Comets', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-comets><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Cometas' : 'Comets', big(all.length, l))}${tile(es ? 'Con tamaño medido' : 'Size measured', big(sized, l))}${tile(es ? 'Perdidos o deshechos' : 'Lost or broken up', big(gone, l))}${tile(es ? 'Vuelven en los próximos 5 años' : 'Back in the next 5 years', big(all.filter((c) => (nextReturn(c) || 1e9) <= new Date().getUTCFullYear() + 5).length, l))}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Escala' : 'Scale', es ? 'Cada cuánto vuelven' : 'How often they come back', `<div class="plot scale"><svg data-scale role="img" aria-label="${esc(i18n.label)}"></svg>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Cada punto es un cometa. Hacia la derecha, cada marca vale diez veces la anterior. El punto más grande, el núcleo más grande cuando se midió.' : 'Each dot is a comet. To the right, each mark is ten times the one before. The bigger the dot, the bigger the core, when it was measured.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'Por su número' : 'By their number', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o número' : 'Name or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="comets"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Cometa' : 'Comet'}.</strong> ${es ? 'Un cuerpo de hielo y polvo. Cerca del Sol el hielo se evapora y forma la cola.' : 'A body of ice and dust. Near the Sun the ice turns to gas and makes the tail.'}</li>
+<li><strong>${es ? 'Periódico numerado' : 'Numbered periodic'}.</strong> ${es ? 'Uno que se ha visto volver al menos dos veces. Su nombre empieza con su número y una P: 1P/Halley.' : 'One seen coming back at least twice. Its name starts with its number and a P: 1P/Halley.'}</li>
+<li><strong>D</strong>. ${es ? 'En lugar de P: un cometa perdido o que se deshizo, como 3D/Biela.' : 'Instead of P: a comet lost or broken up, like 3D/Biela.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Fuente: la' : 'Source: the'} <a href="${cometSnap.source.page}" rel="noopener">${es ? 'base de datos de cuerpos pequeños de la NASA (JPL)' : 'Small-Body Database of NASA (JPL)'}</a>${es ? ', todos los cometas periódicos numerados. Copia tomada el' : ', every numbered periodic comet. Copy taken on'} ${date(cometSnap.retrieved, l)}: <a href="/api/v1/comets/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'El próximo paso es una estimación de Omniarch: el último más su periodo, como si ningún planeta lo jalara. Puede variar semanas o meses; por eso solo se da el año, y solo para los que vuelven en 20 años o menos.' : 'The next pass is Omniarch\'s estimate: the last one plus its period, as if no planet pulled it. It can be off by weeks or months; hence only the year, and only for those that come back within 20 years.'}</li>
+<li>${es ? 'Numerados en el orden de sus propios números: 1P/Halley primero.' : 'Numbered in the order of their own numbers: 1P/Halley first.'}</li>
+</ol>`)
+    + data('comets-i18n', i18n);
+  page(l, COMETS_PATH, { title: es ? 'Cometas' : 'Comets', desc: lead, body, scripts: ['/comets.js'], current: 'atlas' });
+}
+
 function blackHolesPage(l) {
   const es = l === 'es';
   const near = bh.nearest, heavy = bh.heaviest;
@@ -1000,6 +1047,8 @@ function apiPage(l) {
     ['/api/v1/sky/source.json', L('Calendar of the sky: solar and lunar eclipses 2021–2040 and the phases of the Moon 2026–2040, from NASA\'s eclipse site.', 'Calendario del cielo: eclipses de Sol y de Luna 2021–2040 y fases de la Luna 2026–2040, del sitio de eclipses de la NASA.')],
     ['/api/v1/stars/index.json', L('Stars seen with the naked eye: each one, its constellation, brightness, distance, colour and position, one file.', 'Estrellas a simple vista: cada una, su constelación, brillo, distancia, color y posición, un archivo.')],
     ['/api/v1/stars/source.json', L('Naked-eye stars: the copy of the four source tables, as taken.', 'Estrellas a simple vista: la copia de las cuatro tablas fuente, tal como se tomó.')],
+    ['/api/v1/comets/index.json', L('Comets: every numbered periodic comet, how often it comes back, how close it goes to the Sun, its last and next pass, one file.', 'Cometas: cada cometa periódico numerado, cada cuánto vuelve, cuánto se acerca al Sol, su último y próximo paso, un archivo.')],
+    ['/api/v1/comets/source.json', L('Comets: the copy of JPL\'s list, as taken.', 'Cometas: la copia de la lista de JPL, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -1024,7 +1073,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1070,6 +1119,7 @@ put('api/v1/moons/source.json', moonsRaw);
 put('api/v1/asteroids/source.json', asteroidsRaw);
 put('api/v1/sky/source.json', skyRaw);
 put('api/v1/stars/source.json', brightRaw);
+put('api/v1/comets/source.json', cometsRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------
