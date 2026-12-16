@@ -8,7 +8,8 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 |---|---|---|
 | Pages | Static HTML in English and Spanish | `dist/` (generated) |
 | Open data | Static JSON at fixed addresses | `dist/api/v1/` |
-| Live feeds | Relays to NASA and NOAA sources, cached: planets around other stars, objects passing near Earth, NASA's Deep Space Network, space weather | `src/worker.js` |
+| Live feeds | Relays to NASA and NOAA, cached: planets around other stars, objects passing near Earth, NASA's Deep Space Network, space weather | `src/worker.js` |
+| Space Station | NASA's published trajectory (Mission Control, Houston), taken every 6 hours; where it is and when it passes over the reader, computed in the browser. The reader's location never leaves the browser; only that page may ask for it (`_headers`). Map: Natural Earth 1:110m land, public domain (`static/land-110m.json`) | `src/iss.mjs`, `static/iss.js` |
 | Catalogue | Every confirmed planet outside the Solar System and its star, each with a permanent number, a page, its sources and its history | database `omniarch` (Cloudflare D1), `src/catalog.mjs`, `src/pages.mjs` |
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
 | Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |

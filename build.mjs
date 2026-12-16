@@ -21,6 +21,7 @@ import { esc, tr, L, href, num, inline, date, classOf, data, layout, head, secti
 import { HAND, groupOf } from './src/galaxies.mjs';
 import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/blackholes.mjs';
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
+const ISS_PATH = '/observatory/iss/';
 import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
 import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
 import { SKY_PATH, METEORS_PATH, SHOWER_ES, whereEs, whereEn } from './src/sky.mjs';
@@ -280,7 +281,8 @@ function observatory(l) {
     + section(l, es ? 'En vivo · NASA DSN' : 'Live · NASA DSN', es ? 'Misiones espaciales' : 'Space missions', `<div class="cols" data-dsn>
 <div class="tile stack"><p class="big" data-dsn="count">…</p><p>${es ? 'naves con las que la Tierra está hablando ahora.' : 'spacecraft Earth is talking to now.'}</p><p class="src"><a href="${DSN_SOURCE.url}" rel="noopener">NASA Deep Space Network</a><br><span data-dsn="date">${es ? 'Consultando la fuente' : 'Asking the source'}</span></p></div>
 <p class="prose" data-dsn="names">…</p>
-</div>`, { aside: `<a class="btn" href="${href(l, MISSIONS_PATH)}">${es ? 'Dónde está cada una' : 'Where each one is'}</a>` })
+</div>
+<p class="note">${es ? 'La Estación Espacial Internacional, en órbita alrededor de la Tierra:' : 'The International Space Station, in orbit around Earth:'} <a href="${href(l, ISS_PATH)}">${es ? 'dónde está ahora y cuándo pasa sobre ti' : 'where it is now and when it passes over you'}</a>.</p>`, { aside: `<a class="btn" href="${href(l, MISSIONS_PATH)}">${es ? 'Dónde está cada una' : 'Where each one is'}</a>` })
     + section(l, es ? 'En vivo · NOAA' : 'Live · NOAA', es ? 'Clima espacial' : 'Space weather', `<div class="tiles" data-space><div class="card plain"><p class="eyebrow">${es ? 'Tormenta geomagnética ahora' : 'Geomagnetic storm now'}</p><p class="big" data-space="g">…</p><p class="small muted" data-space="g-text"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Índice Kp' : 'Kp index'}</p><p class="big" data-space="kp">…</p><p class="small muted" data-space="kp-text"></p></div><div class="card plain"><p class="eyebrow">${es ? 'Lo más fuerte en 3 días' : 'Strongest in 3 days'}</p><p class="big" data-space="next">…</p><p class="small muted" data-space="next-text"></p></div></div>
 <div class="kp-bars" data-space="bars" aria-hidden="true"></div>
 <p class="src"><a href="https://www.swpc.noaa.gov/" rel="noopener">NOAA Space Weather Prediction Center</a> · <span data-space="date"></span></p>
@@ -843,6 +845,52 @@ function meteorsPage(l) {
   page(l, METEORS_PATH, { title: es ? 'Lluvias de estrellas' : 'Meteor showers', desc: lead, body, scripts: ['/meteors.js'], current: 'observatory' });
 }
 
+// The International Space Station: where it is now and when it passes over the reader, computed in the browser
+// from the trajectory NASA's flight controllers publish. The reader's location never leaves the browser.
+function issPage(l) {
+  const es = l === 'es';
+  const lead = es ? 'Da la vuelta a la Tierra en hora y media. Aquí, dónde está ahora y cuándo pasa sobre ti, calculado en tu navegador con la trayectoria que publica la NASA.' : 'It goes around Earth in an hour and a half. Here, where it is now and when it passes over you, computed in your browser from the trajectory NASA publishes.';
+  const i18n = {
+    fail: es ? 'La órbita no responde ahora. Intenta más tarde.' : 'The orbit is not answering now. Try later.',
+    lat: es ? 'Latitud' : 'Latitude', lon: es ? 'Longitud' : 'Longitude', height: es ? 'Altura' : 'Height', speed: es ? 'Velocidad' : 'Speed',
+    N: es ? 'N' : 'N', S: es ? 'S' : 'S', E: es ? 'E' : 'E', W: es ? 'O' : 'W', kmh: 'km/h', km: 'km',
+    lit: es ? 'Al Sol' : 'In sunlight', shadow: es ? 'En la sombra de la Tierra' : 'In Earth\'s shadow',
+    made: es ? 'trayectoria hecha el' : 'trajectory made on', old: es ? 'La trayectoria disponible no cubre este momento.' : 'The trajectory at hand does not cover this moment.',
+    next: es ? 'próximos' : 'next', days: es ? 'días' : 'days', visible: es ? 'visibles' : 'visible', zone: es ? 'horas de tu dispositivo:' : 'times on your device:',
+    compass: es ? ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'] : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+    asking: es ? 'Pidiendo tu ubicación al navegador…' : 'Asking your browser for your location…',
+    denied: es ? 'Sin permiso para usar tu ubicación. Puedes escribirla abajo.' : 'No permission to use your location. You can type it below.',
+    working: es ? 'Calculando los próximos 7 días…' : 'Working out the next 7 days…',
+    none: es ? 'No pasa por encima de ti en los próximos 7 días.' : 'It does not pass over you in the next 7 days.',
+    here: es ? 'Para' : 'For', days7: es ? 'próximos 7 días' : 'next 7 days',
+    cols: es ? ['Cuándo', 'Dura', 'Lo más alto', 'De → a', '¿Se ve?'] : ['When', 'Lasts', 'Highest', 'From → to', 'Seen?'],
+    min: es ? 'min' : 'min', yes: es ? 'Sí: brilla en el cielo oscuro' : 'Yes: it shines in a dark sky', day: es ? 'No: es de día' : 'No: it is daytime', dark: es ? 'No: va en la sombra de la Tierra' : 'No: it is in Earth\'s shadow',
+    bad: es ? 'Escribe latitud y longitud en grados, por ejemplo 19.43, −99.13.' : 'Type latitude and longitude in degrees, for example 51.51, −0.13.',
+    label: es ? 'Mapa de la Tierra con la posición de la estación ahora, su camino y la parte del planeta donde es de noche.' : 'Map of Earth with the station\'s position now, its path and the part of the planet where it is night.',
+  };
+  const tile = (k, label) => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big" data-iss="${k}">…</p></div>`;
+  const body = head({ l, crumbs: [[es ? 'Observatorio' : 'Observatory', '/observatory/'], [es ? 'Estación Espacial' : 'Space Station']], title: es ? 'La Estación Espacial Internacional' : 'The International Space Station', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-iss="status">${es ? 'Cargando su órbita' : 'Loading its orbit'}</span>` })
+    .replace('<header class="page-head">', '<div data-issroot><header class="page-head">')
+    + section(l, es ? 'Ahora' : 'Now', es ? 'Dónde está' : 'Where it is', `<div class="tiles">${tile('lat', i18n.lat)}${tile('lon', i18n.lon)}${tile('height', i18n.height)}${tile('speed', i18n.speed)}</div>
+<div class="plot earth"><canvas data-iss="map" role="img" aria-label="${esc(i18n.label)}"></canvas><div class="plot-info"><span data-iss="sun">…</span></div></div>
+<p class="src">${es ? 'Punto dorado: la estación ahora. Línea: su camino en la última media hora y en la próxima hora y media. Sombra: donde es de noche.' : 'Gold dot: the station now. Line: its path over the last half hour and the next hour and a half. Shade: where it is night.'}</p>`, { alt: true })
+    + section(l, es ? 'Sobre ti' : 'Over you', es ? 'Cuándo pasa' : 'When it passes', `<p class="prose">${es ? 'Se ve como una estrella muy brillante que cruza el cielo en unos minutos, sin parpadear. Solo se ve poco después de que anochece o antes de que amanezca: el cielo está oscuro y a ella todavía le da el Sol.' : 'It looks like a very bright star crossing the sky in a few minutes, without blinking. It is only seen shortly after dark or before dawn: the sky is dark and the Sun still shines on it.'}</p>
+<div class="row-btns"><button type="button" class="btn solid" data-iss="locate">${es ? 'Usar mi ubicación' : 'Use my location'}</button></div>
+<form class="filter iss-where" data-iss="form"><label for="iss-ll" class="small muted">${es ? 'O escribe latitud y longitud' : 'Or type latitude and longitude'}</label><input id="iss-ll" type="search" name="ll" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="${es ? '19.43, -99.13' : '51.51, -0.13'}"><button type="submit" class="btn">${es ? 'Calcular' : 'Work out'}</button></form>
+<p class="small muted">${es ? 'Tu ubicación se usa solo en tu navegador: no se envía a ningún lado.' : 'Your location is used only in your browser: it is not sent anywhere.'}</p>
+<p class="small" data-iss="passes-status"></p>
+<div class="table-wrap" data-iss="passes" hidden><table class="passes"><thead><tr></tr></thead><tbody></tbody></table></div>`)
+    + `</div>`
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de esta página' : 'Rules of this page', `<ol class="list prose">
+<li>${es ? 'Trayectoria:' : 'Trajectory:'} <a href="https://spotthestation.nasa.gov/" rel="noopener">${es ? 'la que publica el control de vuelo de la estación en la NASA (Houston)' : 'the one the station\'s flight controllers at NASA (Houston) publish'}</a>${es ? ', con su posición cada 4 minutos para 15 días; la renuevan unas tres veces por semana. Omniarch la toma cada 6 horas:' : ', with its position every 4 minutes for 15 days; they renew it about three times a week. Omniarch takes it every 6 hours:'} <a href="/api/v1/live/iss">${es ? 'ver los datos' : 'see the data'}</a>.</li>
+<li>${es ? 'Entre esos puntos, la posición se interpola; luego se pasa a un lugar sobre la Tierra (precesión IAU 1976, tiempo sidéreo IAU 1982, elipsoide WGS84). Cálculos de Omniarch en tu navegador.' : 'Between those points the position is interpolated, then turned into a place on Earth (IAU 1976 precession, IAU 1982 sidereal time, WGS84 ellipsoid). Omniarch\'s calculations in your browser.'}</li>
+<li>${es ? 'Un paso cuenta cuando sube más de 10° sobre el horizonte. Se ve si el Sol está más de 6° bajo tu horizonte y a la estación le da el Sol (fuera de la sombra de la Tierra, tomada como un cilindro). Posición del Sol: fórmula de baja precisión del Astronomical Almanac. Cálculos de Omniarch.' : 'A pass counts when it rises more than 10° above the horizon. It is seen if the Sun is more than 6° below your horizon and the station is in sunlight (outside Earth\'s shadow, taken as a cylinder). The Sun\'s position: the low-precision formula of the Astronomical Almanac. Omniarch\'s calculations.'}</li>
+<li>${es ? 'Mapa:' : 'Map:'} <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> ${es ? '(dominio público).' : '(public domain).'}</li>
+</ol>`, { alt: true })
+    + data('iss-i18n', i18n);
+  page(l, ISS_PATH, { title: es ? 'La Estación Espacial Internacional' : 'The International Space Station', desc: lead, body, scripts: ['/iss.js'], current: 'observatory' });
+}
+
 // Drawn to one scale: the size of the drawing's text sets it (CSS), so phones get a smaller copy of the same picture.
 const EM_PER_KM = 0.0028;
 function dwarfsPage(l) {
@@ -1197,6 +1245,7 @@ function apiPage(l) {
     ['/api/v1/messier/source.json', L('Messier: the copy from SIMBAD, as taken.', 'Messier: la copia de SIMBAD, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
+    ['/api/v1/live/iss', L('Live. The International Space Station\'s trajectory as NASA publishes it: position (km) and velocity (km/s) in the EME2000 frame, for the next 8 days. Taken every 6 hours.', 'En vivo. La trayectoria de la Estación Espacial Internacional como la publica la NASA: posición (km) y velocidad (km/s) en el marco EME2000, para los próximos 8 días. Se toma cada 6 horas.')],
     ['/api/v1/live/space-weather', L('Live. Space weather from NOAA: the storm scales now and for three days, and the Kp index every three hours. Refreshed every 10 minutes.', 'En vivo. Clima espacial de NOAA: las escalas de tormenta ahora y en tres días, y el índice Kp cada tres horas. Se renueva cada 10 minutos.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
   ];
@@ -1220,7 +1269,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); issPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1278,6 +1327,9 @@ put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\nSi
 put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${site.url}${href(p.l, p.path)}</loc><lastmod>${BUILT.slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 put('_headers', `/*
 ${Object.entries(SECURITY).map(([k, v]) => `  ${k}: ${v}`).join('\n')}
+${[ISS_PATH, `/es${ISS_PATH}`].map((p) => `${p}
+  ! Permissions-Policy
+  Permissions-Policy: ${SECURITY['Permissions-Policy'].replace('geolocation=()', 'geolocation=(self)')}`).join('\n')}
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /img/*

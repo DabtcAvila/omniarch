@@ -18,6 +18,7 @@ import { loadBright, BRIGHT_SNAPSHOT } from './bright.mjs';
 import { loadComets, COMETS_SNAPSHOT } from './comets.mjs';
 import { loadMessier, MESSIER_SNAPSHOT } from './messier.mjs';
 import { loadDwarfs, DWARFS_SNAPSHOT } from './dwarfs.mjs';
+import { refreshIss } from './iss.mjs';
 import { dsnNow, logDsn, refreshMissions, missionsIndex, loadMissions, spacecraftOf, MISSIONS_SNAPSHOT } from './missions.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
@@ -52,6 +53,7 @@ export default {
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/galaxies/sync') return admin(request, env, async () => loadGalaxies(env.DB, await snapshot(env, GALAXY_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
+    if (path === '/api/v1/iss/sync') return admin(request, env, async () => refreshIss(env.DB, { force: true }), url.origin);
     if (path === '/api/v1/dwarfs/sync') return admin(request, env, async () => loadDwarfs(env.DB, await snapshot(env, DWARFS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/messier/sync') return admin(request, env, async () => loadMessier(env.DB, await snapshot(env, MESSIER_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/comets/sync') return admin(request, env, async () => loadComets(env.DB, await snapshot(env, COMETS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
@@ -88,7 +90,8 @@ export default {
     return res;
   },
 
-  // Every ten minutes: who Earth is talking to, and (every three hours) where each spacecraft is.
+  // Every ten minutes: who Earth is talking to, and (every three hours) where each spacecraft is; every six hours,
+  // the planets tonight and the Space Station's trajectory.
   // Every day: ask the source what changed. Then check the copies of the source tables (they rarely change).
   async scheduled(event, env, ctx) {
     if (event.cron === '*/10 * * * *') {
@@ -96,6 +99,7 @@ export default {
         await logDsn(env.DB).catch((e) => console.error('network log failed', e));
         await snapshot(env, MISSIONS_SNAPSHOT).then((s) => refreshMissions(env.DB, s)).catch((e) => console.error('mission positions failed', e));
         await refreshPlanets(env.DB).catch((e) => console.error('planets tonight failed', e));
+        await refreshIss(env.DB).catch((e) => console.error('space station trajectory failed', e));
       })());
       return;
     }
@@ -258,6 +262,7 @@ function catalogue(path) {
   if (path === '/api/v1/comets/index.json') return blob('comets', 3600);
   if (path === '/api/v1/messier/index.json') return blob('messier', 3600);
   if (path === '/api/v1/dwarfs/index.json') return blob('dwarfs', 3600);
+  if (path === '/api/v1/live/iss') return blob('iss-oem', 600);
   if (path === '/api/v1/missions/index.json') return async (db) => { const b = await missionsIndex(db); return b ? json(b, 200, 'public, max-age=120, s-maxage=300') : json({ error: 'catalogue_empty' }, 503, 'no-store'); };
   if (path === '/api/v1/names/index.json') return blob('names', 3600);
   if (path === '/api/v1/names/summary') return blob('names-summary', 600);

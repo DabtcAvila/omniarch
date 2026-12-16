@@ -516,3 +516,13 @@ table.phases td { width: 25%; vertical-align: top; }
   table.dwarfs th:nth-child(4), table.dwarfs td:nth-child(4), table.dwarfs th:nth-child(5), table.dwarfs td:nth-child(5) { display: none; }
   table.dwarfs th, table.dwarfs td { white-space: normal; }
 }
+
+/* The Space Station: a map of Earth, and the passes over the reader */
+.plot.earth canvas { width: 100%; aspect-ratio: 2 / 1; height: auto; display: block; background: #0d1828; cursor: default; }
+.row-btns { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.2rem 0 1rem; }
+.iss-where { flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .8rem; }
+.iss-where label { flex-basis: 100%; }
+table.passes td { white-space: normal; }
+@media (max-width: 639px) {
+  table.passes th:nth-child(2), table.passes td:nth-child(2), table.passes th:nth-child(4), table.passes td:nth-child(4) { display: none; }
+}

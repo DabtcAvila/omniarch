@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.20.0',
+  version: '1.21.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -47,9 +47,8 @@ export const divisions = [
   {
     slug: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, state: 'working',
     line: { en: 'Real sky data, with sources.', es: 'Datos reales del cielo, con fuente.' },
-    now: { en: '8 planets, and which ones are seen tonight. 4 live feeds, space weather among them. {missions} space missions followed: where each one is, and whether Earth is talking to it. Eclipses up to 2040, the phases of the Moon and {meteors} meteor showers.', es: '8 planetas, y cuáles se ven esta noche. 4 fuentes en vivo, entre ellas el clima espacial. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella. Eclipses hasta 2040, fases de la Luna y {meteors} lluvias de estrellas.' },
+    now: { en: '8 planets, and which ones are seen tonight. 5 live feeds, space weather among them. {missions} space missions followed: where each one is, and whether Earth is talking to it. The Space Station: where it is and when it passes over you. Eclipses up to 2040, the phases of the Moon and {meteors} meteor showers.', es: '8 planetas, y cuáles se ven esta noche. 5 fuentes en vivo, entre ellas el clima espacial. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella. Eclipses hasta 2040, fases de la Luna y {meteors} lluvias de estrellas. La Estación Espacial: dónde está y cuándo pasa sobre ti.' },
     next: [
-      { en: 'The International Space Station: where it is now and when it passes over.', es: 'La Estación Espacial Internacional: dónde está ahora y cuándo pasa.' },
       { en: 'Star catalogue from ESA Gaia.', es: 'Catálogo de estrellas de ESA Gaia.' },
     ],
   },
@@ -168,6 +167,7 @@ export const stages = [
       { en: 'Done: space weather, live from NOAA', es: 'Hecho: clima espacial, en vivo desde NOAA' },
       { en: 'Done: the Messier catalogue, from SIMBAD', es: 'Hecho: el catálogo Messier, desde SIMBAD' },
       { en: 'Done: the five dwarf planets, from JPL and the studies that measured them', es: 'Hecho: los cinco planetas enanos, desde JPL y los estudios que los midieron' },
+      { en: 'Done: the International Space Station, where it is and when it passes over you', es: 'Hecho: la Estación Espacial Internacional, dónde está y cuándo pasa sobre ti' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },
