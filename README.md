@@ -84,12 +84,12 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 
 ## Black holes with measured masses (enforced by `src/blackholes.mjs`)
 
-1. Two sources. Centres of galaxies: van den Bosch (2016, ApJ 831, 134), tables 2 and 3 as distributed by VizieR. Born from stars: Table 1 of Marcel et al. (2026, Space Science Reviews 222, 80), read from the paper's LaTeX source on arXiv, each reference resolved through its bibliography. `npm run black-holes` takes a dated copy (`content/black-holes.json`, published at `/api/v1/black-holes/source.json`); the daily update loads it.
-2. Measured masses only: a row whose lower margin reaches zero is an upper limit, left out and named on the page.
+1. Three sources. Centres of galaxies: van den Bosch (2016, ApJ 831, 134), tables 2 and 3 as distributed by VizieR. Born from stars: Table 1 of Marcel et al. (2026, Space Science Reviews 222, 80), read from the paper's LaTeX source on arXiv, each reference resolved through its bibliography. Born from a collision: GWOSC's cumulative catalogue of confident detections (GWTC, LIGO, Virgo and KAGRA), read directly or, when gwosc.org does not answer from the maintainer's network, through the administrator-only reader `/api/v1/admin/gwosc`. `npm run black-holes` takes a dated copy (`content/black-holes.json`, published at `/api/v1/black-holes/source.json`); the daily update loads it.
+2. Measured masses only: a row whose lower margin reaches zero is an upper limit, left out and named on the page. A collision counts only when both bodies weigh more than 3 Suns at the low end of their measurement (no possible neutron star).
 3. Five by hand from their papers: Sagittarius A* (GRAVITY 2022; keeps number 8), M87* (Event Horizon Telescope 2019; the compilation's value stays on its page as another measurement), Gaia BH1, BH2, BH3.
 4. Every value keeps the study it comes from. Values that are not measurements (a companion's mass guessed from its type) and references the compilation does not list are held for review.
 5. A galaxy measured twice keeps the narrower measurement; the other is shown on its page. The rest were numbered from the nearest to the farthest.
-6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin) and writes the published powers of ten as plain numbers.
+6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin), writes the published powers of ten as plain numbers, and for each collision the years its wave travelled, from the published redshift with the Planck 2018 values (H0 = 67.4 km/s/Mpc, matter 0.315).
 
 ## Space missions (enforced by `src/missions.mjs`)
 

@@ -24,10 +24,10 @@
   const amount = (v) => (v >= 1e9 ? `${fmt(v / 1e9, 2)} ${T.billion}` : v >= 1e6 ? `${fmt(v / 1e6, 2)} ${T.million}` : fmt(v, 3));
   const massText = (r) => (r[MIS] === 'range' ? `${amount(r[LOW])}–${amount(r[HIGH])}` : `${T.is[r[MIS]] ? T.is[r[MIS]] + ' ' : ''}${amount(r[MASS])}`);
   const distText = (r) => `${T.is[r[DIS]] ? T.is[r[DIS]] + ' ' : r[DIS] === 'range' ? '~' : ''}${amount(r[DIST])}`;
-  const PRESETS = { all: () => true, centre: (r) => r[FAM] === 'centre', star: (r) => r[FAM] === 'star' };
+  const PRESETS = { all: () => true, centre: (r) => r[FAM] === 'centre', star: (r) => r[FAM] === 'star', merger: (r) => r[FAM] === 'merger' };
   const COLS = [[NAME, T.cols.name], [FAM, T.cols.family], [MASS, T.cols.mass], [DIST, T.cols.dist], [METHOD, T.cols.method]];
   const NUMERIC = new Set([MASS, DIST]);
-  const COLOUR = { centre: '#c4ad72', star: '#8fa6c8' };
+  const COLOUR = { centre: '#c4ad72', star: '#8fa6c8', merger: '#8fc4a9' };
 
   fetch('/api/v1/black-holes/index.json', { headers: { accept: 'application/json' } })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -100,17 +100,25 @@
     const svg = $('[data-scale]');
     const W = Math.round(svg.getBoundingClientRect().width);
     if (!W || !rows.length) return;
-    const small = W < 560, r0 = small ? 2.4 : 3.2, step = r0 * 2 + (small ? 0.6 : 0.9);
+    const small = W < 560;
     const left = small ? 14 : 22, right = W - (small ? 14 : 22), X = (m) => left + (Math.log10(Math.max(1, m)) / 11) * (right - left);
-    const placed = [];
-    for (const r of rows.slice().sort((a, b) => a[MASS] - b[MASS])) {
-      const x = X(r[MASS]);
-      let y = 0;
-      for (let k = 0; k < 400; k++) {
-        y = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
-        if (!placed.some((p) => Math.abs(p.x - x) < step && (p.x - x) ** 2 + (p.y - y) ** 2 < step * step)) break;
+    // Dots get smaller where many share a mass, so the picture keeps a sensible height.
+    const sorted = rows.slice().sort((a, b) => a[MASS] - b[MASS]), limit = small ? 110 : 150;
+    let r0 = small ? 2.4 : 3.2, step, placed;
+    for (;;) {
+      step = r0 * 2 + (small ? 0.5 : 0.8);
+      placed = [];
+      for (const r of sorted) {
+        const x = X(r[MASS]);
+        let y = 0;
+        for (let k = 0; k < 600; k++) {
+          y = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
+          if (!placed.some((p) => Math.abs(p.x - x) < step && (p.x - x) ** 2 + (p.y - y) ** 2 < step * step)) break;
+        }
+        placed.push({ r, x, y });
       }
-      placed.push({ r, x, y });
+      if (Math.max(...placed.map((p) => Math.abs(p.y))) <= limit || r0 < 1.4) break;
+      r0 *= 0.85;
     }
     const reach = Math.max(step, ...placed.map((p) => Math.abs(p.y))) + r0;
     const top = 44, mid = top + reach, axis = mid + reach + 10, H = axis + 40;
@@ -144,7 +152,7 @@
     const named = new Set([...Object.keys(T.names).map(Number)]);
     const heaviest = rows.reduce((a, b) => (b[MASS] > a[MASS] ? b : a));
     const starTop = rows.filter((r) => r[FAM] === 'star').reduce((a, b) => (b[MASS] > a[MASS] ? b : a));
-    const famous = rows.filter((r) => named.has(r[N]) || r[NAME] === 'M87*' || r === heaviest || r === starTop || r === picked);
+    const famous = rows.filter((r) => named.has(r[N]) || r[NAME] === 'M87*' || r[NAME] === 'GW150914' || r === heaviest || r === starTop || r === picked);
     const boxes = [];
     for (const r of famous.sort((a, b) => (b === picked) - (a === picked) || a[MASS] - b[MASS])) {
       const p = placed.find((q) => q.r === r);

@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.8.0',
+  version: '1.9.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -51,6 +51,7 @@ export const divisions = [
     next: [
       { en: 'Star catalogue from ESA Gaia.', es: 'Catálogo de estrellas de ESA Gaia.' },
       { en: 'Object lookup through SIMBAD.', es: 'Consulta de objetos con SIMBAD.' },
+      { en: 'Calendar of the sky: eclipses and other events, with where to see them.', es: 'Calendario del cielo: eclipses y otros fenómenos, con dónde verlos.' },
     ],
   },
   {
@@ -58,7 +59,7 @@ export const divisions = [
     line: { en: 'Every object has a page and a number.', es: 'Cada objeto tiene página y número.' },
     now: { en: '{planets} planets, their {stars} stars, {neighbours} neighbours of the Sun, {galaxies} nearby galaxies, {black_holes} black holes with measured masses and {missions} spacecraft catalogued. {objects} objects registered by hand.', es: '{planets} planetas, sus {stars} estrellas, {neighbours} vecinas del Sol, {galaxies} galaxias cercanas, {black_holes} agujeros negros con masa medida y {missions} naves espaciales catalogados. {objects} objetos registrados a mano.' },
     next: [
-      { en: 'Black holes that collided, measured by the waves they sent through space.', es: 'Agujeros negros que chocaron, medidos por las ondas que mandaron por el espacio.' },
+      { en: 'The moons of the Solar System, each with its number.', es: 'Las lunas del Sistema Solar, cada una con su número.' },
     ],
   },
   {
@@ -155,7 +156,7 @@ export const stages = [
       { en: 'Done: nearby stars, with a map in three dimensions', es: 'Hecho: estrellas vecinas, con mapa en tres dimensiones' },
       { en: 'Done: Earth\'s name system in the Registry', es: 'Hecho: el sistema de nombres de la Tierra en el Registro' },
       { en: 'Done: nearby galaxies, with a map in three dimensions', es: 'Hecho: galaxias cercanas, con mapa en tres dimensiones' },
-      { en: 'Done: black holes with measured masses, on one scale', es: 'Hecho: agujeros negros con masa medida, en una sola escala' },
+      { en: 'Done: black holes with measured masses, on one scale, including those born from collisions', es: 'Hecho: agujeros negros con masa medida, en una sola escala, también los nacidos de choques' },
       { en: 'Done: space missions, live from NASA\'s Deep Space Network, each with its number', es: 'Hecho: misiones espaciales, en vivo desde la Red del Espacio Profundo de NASA, cada una con su número' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },

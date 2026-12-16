@@ -46,6 +46,9 @@ export default {
     if (path === '/api/v1/missions/sync') return admin(request, env, async () => { const s = await snapshot(env, MISSIONS_SNAPSHOT), force = url.searchParams.has('force'); return { numbers: await loadMissions(env.DB, s, { force }), network: await logDsn(env.DB), positions: await refreshMissions(env.DB, s, { force }) }; }, url.origin);
     if (path === '/api/v1/black-holes/sync') return admin(request, env, async () => loadBlackHoles(env.DB, await snapshot(env, BH_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
 
+    // The gravitational-wave catalogue (gwosc.org) does not answer from every network. The administrator's copy script
+    // reads it through here, from Cloudflare's network. Only that site; only with the token.
+    if (path === '/api/v1/admin/gwosc') return admin(request, env, async () => { const u = url.searchParams.get('u') || ''; if (!/^https:\/\/gwosc\.org\//.test(u)) throw new Error('only gwosc.org'); const r = await fetch(u, { headers: { 'user-agent': 'omniarch-atlas/1.0', accept: 'application/json' } }); return { status: r.status, body: await r.text() }; }, url.origin);
     if (path === '/api/v1/search') return find(request, env, url, ctx);
 
     const route = catalogue(path);

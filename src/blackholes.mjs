@@ -11,6 +11,7 @@ export const BH_PATH = '/atlas/black-holes/';
 export const BH_SOURCES = {
   centres: { name: 'van den Bosch (2016), ApJ 831, 134', bib: '2016ApJ...831..134V', data: 'https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJ/831/134' },
   stars: { name: 'Marcel et al. (2026), Space Science Reviews 222, 80, Table 1', bib: '2026SSRv..222...80M', doi: 'https://doi.org/10.1007/s11214-026-01331-5' },
+  collisions: { name: 'GWOSC: LIGO, Virgo and KAGRA, catalogue GWTC', url: 'https://gwosc.org/eventapi/html/GWTC/' },
 };
 // Registered by hand: number and names.
 export const BH_HAND = { mw: { n: 8, name: 'Sagittarius A*', es: 'Sagitario A*' } };
@@ -22,7 +23,18 @@ export const EDGE_KM_PER_SUN = (4 * 1.3271244e20) / 299792458 ** 2 / 1000;
 
 // One number for a value given as a range or a limit: the middle of the range (for masses, the middle on a scale of tens).
 export const middle = (x, log = false) => (x.v != null ? x.v : log ? Math.sqrt(x.lo * x.hi) : (x.lo + x.hi) / 2);
-export const distLy = (d) => middle(d) * KPC_LY * (d.unit === 'Mpc' ? 1000 : 1);
+// How long light (or a gravitational wave) travelled to reach us from a redshift z: Omniarch's calculation with the
+// flat model of the universe and the values in the Planck 2018 summary (H0 = 67.4 km/s/Mpc, matter 0.315).
+export const COSMOLOGY = { H0: 67.4, matter: 0.315, source: { by: 'Planck Collaboration', bib: '2020A&A...641A...6P' } };
+export function travelYears(z) {
+  const hubbleYears = 977.792e9 / COSMOLOGY.H0, m = COSMOLOGY.matter, n = 400, h = z / n;
+  const f = (x) => 1 / ((1 + x) * Math.sqrt(m * (1 + x) ** 3 + 1 - m));
+  let sum = f(0) + f(z);
+  for (let i = 1; i < n; i++) sum += f(i * h) * (i % 2 ? 4 : 2);
+  return hubbleYears * (h / 3) * sum;
+}
+// Distance in light-years. For a collision, the distance its wave travelled (light-years = years of travel).
+export const distLy = (d) => (d.unit === 'z' ? travelYears(middle(d)) : middle(d) * KPC_LY * (d.unit === 'Mpc' ? 1000 : 1));
 
 // How each mass was measured: in short (for the list) and in full (for its page).
 export const BH_METHODS = {
@@ -34,6 +46,7 @@ export const BH_METHODS = {
   companion: { en: ['Companion star', 'The orbit of its companion star'], es: ['Estrella compañera', 'La órbita de su estrella compañera'] },
   gaia: { en: ['Companion star (Gaia)', 'The orbit of its companion star, measured by the Gaia telescope'], es: ['Estrella compañera (Gaia)', 'La órbita de su estrella compañera, medida por el telescopio Gaia'] },
   orbits: { en: ['Star orbits', 'The orbits of the stars closest to it'], es: ['Órbitas de estrellas', 'Las órbitas de las estrellas más cercanas'] },
+  waves: { en: ['Gravitational waves', 'The waves in space sent by the collision, caught on Earth'], es: ['Ondas gravitacionales', 'Las ondas en el espacio que mandó el choque, captadas en la Tierra'] },
   shadow: { en: ['Its shadow', 'The size of its shadow, photographed by the Event Horizon Telescope'], es: ['Su sombra', 'El tamaño de su sombra, fotografiada por el Event Horizon Telescope'] },
 };
 export const bhMethod = (m, l, full = false) => (BH_METHODS[m] ? BH_METHODS[m][l === 'es' ? 'es' : 'en'][full ? 1 : 0] : m || '—');
@@ -61,7 +74,7 @@ function record(o, gals) {
 function diff(a, b) {
   const out = [];
   for (const f of ['name', 'host', 'method', 'inside']) if ((a[f] ?? null) !== (b[f] ?? null)) out.push({ f, a: a[f] ?? null, b: b[f] ?? null });
-  for (const f of ['mass', 'dist', 'companion', 'period']) {
+  for (const f of ['mass', 'dist', 'companion', 'period', 'lum']) {
     const x = a[f], y = b[f];
     if (JSON.stringify(x ?? null) === JSON.stringify(y ?? null)) continue;
     out.push(x && y && middle(x) === middle(y) ? { f, note: 'margin or source' } : { f, a: x ? middle(x) : null, b: y ? middle(y) : null });

@@ -3,11 +3,13 @@
 //      Only measured masses: a row whose lower margin reaches zero is an upper limit and is left out.
 //   2. Black holes born from stars: Table 1 of Marcel et al. (2026, Space Science Reviews 222, 80), read from
 //      the paper's own source on arXiv, with each value's reference resolved through the paper's bibliography.
-// Four records are added by hand, each from its discovery paper (all opened on 14 December 2026):
+//   3. Born from a collision: the confident detections of gravitational waves (GWOSC, catalogue GWTC).
+// Five records are added by hand, each from its discovery paper (all opened on 14 December 2026):
 //   Sagittarius A* (GRAVITY 2022), M87* (Event Horizon Telescope 2019), Gaia BH1, BH2 and BH3.
 // The site never depends on these sources being online: the copy is published with it.
 // Run: npm run black-holes   (then build and deploy; the daily update loads the copy into the database)
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
+import { distLy } from '../src/blackholes.mjs';
 import { gunzipSync } from 'node:zlib';
 
 const UA = { 'user-agent': 'omniarch-atlas/1.0' };
@@ -219,10 +221,48 @@ for (const h of hand.filter((x) => x.replaces)) {
   if (old) { byName.delete(h.replaces); if (h.key === 'm87') { h.ra = old.ra; h.dec = old.dec; h.other = [{ mass: old.mass, method: old.method }]; } }
 }
 
+// ---------- 3. Born from a collision ----------
+// The confident detections of gravitational waves (GWOSC, catalogue "GWTC": LIGO, Virgo and KAGRA). Each one is two
+// black holes that merged into one; the record is the one left. Rule: both bodies weigh more than 3 Suns even at the
+// low end of their measurement, so neither can be a neutron star. Detections without masses in the list are left out.
+// GWOSC is read directly; if it does not answer from here, through Omniarch's administrator reader on Cloudflare.
+async function gwosc(url) {
+  try { return JSON.parse(await get(url)); } catch (direct) {
+    const token = (await readFile(new URL('../.admin-token', import.meta.url), 'utf8').catch(() => '')).trim();
+    if (!token) throw direct;
+    const res = await fetch(`https://omniarch.space/api/v1/admin/gwosc?u=${encodeURIComponent(url)}`, { method: 'POST', headers: { ...UA, authorization: `Bearer ${token}` } });
+    const r = await res.json();
+    if (!res.ok || r.status !== 200) throw new Error(`GWOSC through Omniarch answered ${r.status || res.status}: ${r.detail || ''}`);
+    return JSON.parse(r.body);
+  }
+}
+const GW = 'https://gwosc.org/eventapi/json/GWTC/';
+const events = Object.values((await gwosc(GW)).events || {});
+if (events.length < 200) throw new Error(`only ${events.length} detections in GWOSC's list`);
+const gwValue = (e, k, unit) => (e[k] == null ? null : { v: e[k], ...(e[`${k}_lower`] != null ? { m: Math.abs(e[`${k}_lower`]) } : {}), ...(e[`${k}_upper`] != null ? { p: e[`${k}_upper`] } : {}), ...(unit ? { unit } : {}) });
+// "GW150914" → 2015-09-14; "GW250120_042414" → 2025-01-20T04:24:14Z: the moment the wave reached Earth.
+const gwWhen = (name) => { const m = /^GW(\d\d)(\d\d)(\d\d)(?:_(\d\d)(\d\d)(\d\d))?/.exec(name); return m ? `20${m[1]}-${m[2]}-${m[3]}${m[4] ? `T${m[4]}:${m[5]}:${m[6]}Z` : ''}` : null; };
+const collisions = [], noMass = [];
+for (const e of events.sort((a, b) => a.commonName.localeCompare(b.commonName))) {
+  const name = e.commonName;
+  if (e.final_mass_source == null || e.mass_1_source == null || e.mass_2_source == null || e.redshift == null) { noMass.push(name); continue; }
+  const low2 = e.mass_2_source - Math.abs(e.mass_2_source_lower || 0);
+  if (low2 <= 3) { leftOut.push([name, 'one of the two may be a neutron star']); continue; }
+  const page = `https://gwosc.org/eventapi/html/${e['catalog.shortName']}/${name}/v${e.version}/`;
+  const src = [{ by: 'LIGO, Virgo and KAGRA', url: page, note: e['catalog.shortName'] }];
+  collisions.push({
+    key: `gw:${name}`, family: 'merger', name, own: true, also: [], when: gwWhen(name), catalogue: e['catalog.shortName'],
+    mass: { ...gwValue(e, 'final_mass_source'), src },
+    parts: [{ ...gwValue(e, 'mass_1_source'), src }, { ...gwValue(e, 'mass_2_source'), src }],
+    dist: { ...gwValue(e, 'redshift', 'z'), src }, lum: { ...gwValue(e, 'luminosity_distance', 'Mpc'), src },
+    method: 'waves',
+  });
+}
+if (collisions.length < 150) throw new Error(`only ${collisions.length} collisions passed the rule`);
+
 // ---------- the copy ----------
-const KPC = { kpc: 1, Mpc: 1000 };
-const about = (x) => (x.v != null ? x.v : (x.lo + x.hi) / 2) * KPC[x.unit];
-const objects = [...byName.values(), ...stars, ...hand.map(({ replaces, ...h }) => h)].map(({ table, ...o }) => o);
+const about = (x) => distLy(x); // light-years: for a collision, the years its wave travelled
+const objects = [...byName.values(), ...stars, ...hand.map(({ replaces, ...h }) => h), ...collisions].map(({ table, ...o }) => o);
 const seen = new Set();
 for (const o of objects) { if (seen.has(o.name)) throw new Error(`two records named ${o.name}`); seen.add(o.name); }
 objects.sort((a, b) => about(a.dist) - about(b.dist) || a.key.localeCompare(b.key));
@@ -231,12 +271,13 @@ const snapshot = {
   sources: {
     centres: { name: 'van den Bosch (2016), Unification of the fundamental plane and super massive black hole masses', bib: COMPILATION.bib, doi: '10.3847/0004-637X/831/2/134', data: `${vt.host}/viz-bin/VizieR?-source=${VDB}`, tables: ['table2', 'table3', 'refs'], rights: vt.rights, positions: 'SIMBAD, added by VizieR (CDS)' },
     stars: { name: 'Marcel et al. (2026), Accreting stellar-mass black holes, Table 1', bib: REVIEW_REF.bib, doi: '10.1007/s11214-026-01331-5', arxiv: `https://arxiv.org/abs/${REVIEW}${version}` },
+    collisions: { name: 'GWOSC: LIGO, Virgo and KAGRA, cumulative catalogue of confident detections (GWTC)', url: GW, page: 'https://gwosc.org/eventapi/html/GWTC/', licence: 'GWOSC data: CC BY 4.0', rule: 'Both bodies above 3 Suns at the low end of their measurement.', without_masses: noMass.length },
     hand: 'Sagittarius A* (GRAVITY Collaboration 2022), M87* (Event Horizon Telescope Collaboration 2019), Gaia BH1 and BH2 (El-Badry et al. 2023), Gaia BH3 (Gaia Collaboration 2024): values from each paper\'s summary.',
   },
   retrieved: new Date().toISOString().slice(0, 10),
-  scope: 'Black holes whose mass has been measured: at the centres of galaxies (a 2016 compilation) and born from stars in the Milky Way and two nearby galaxies (a 2026 review), plus five added by hand from their papers. Upper limits are left out.',
+  scope: 'Black holes whose mass has been measured: at the centres of galaxies (a 2016 compilation), born from stars in the Milky Way and two nearby galaxies (a 2026 review), five added by hand from their papers, and those born from a collision of two black holes, caught as gravitational waves (GWOSC). Upper limits and possible neutron stars are left out.',
   objects, left_out: leftOut.sort((a, b) => a[0].localeCompare(b[0])), held,
 };
 await writeFile(OUT, JSON.stringify(snapshot) + '\n');
 const fam = (f) => objects.filter((o) => o.family === f).length;
-console.log(`black holes: ${objects.length} (centres ${fam('centre')}, from stars ${fam('star')}) · left out ${leftOut.length} · held ${held.length} · review ${version}`);
+console.log(`black holes: ${objects.length} (centres ${fam('centre')}, from stars ${fam('star')}, from collisions ${fam('merger')}) · left out ${leftOut.length} · held ${held.length} · review ${version}`);

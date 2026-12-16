@@ -346,15 +346,16 @@ export async function rebuild(db, now = new Date()) {
     const m = d.mass, k = is(m);
     const low = k === 'range' ? m.lo : k === 'value' && m.m != null ? m.v - m.m : null;
     const high = k === 'range' ? m.hi : k === 'value' && m.p != null ? m.v + m.p : null;
-    return [n, BH_HAND[d.key] ? BH_HAND[d.key].name : d.name, d.family, d.own ? 1 : 0, d.host || null, d.inside || null, round(mass, 4), low == null ? null : round(low, 3), high == null ? null : round(high, 3), k, round(dist_ly, 4), is(d.dist), d.method];
+    return [n, BH_HAND[d.key] ? BH_HAND[d.key].name : d.name, d.family, d.own ? 1 : 0, d.host || null, d.inside || null, round(mass, 4), low == null ? null : round(low, 3), high == null ? null : round(high, 3), k, round(dist_ly, 4), d.dist.unit === 'z' ? 'about' : is(d.dist), d.method];
   });
   const blackHoles = { ...(binfo ? JSON.parse(binfo.body) : {}), built: stamp, fields: ['number', 'name', 'family', 'has_own_name', 'galaxy', 'inside_number', 'mass_suns', 'mass_low', 'mass_high', 'mass_is', 'distance_ly', 'distance_is', 'method'],
-    families: { centre: 'At the centre of a galaxy', star: 'Born from a star' },
-    notes: { mass_suns: 'The published value; for a range, its middle on a scale of tens.', mass_low: 'Lower end of the margin or range.', galaxy: 'For one at the centre of a galaxy: that galaxy.', inside_number: 'The galaxy that holds it, when Omniarch lists that galaxy.' },
+    families: { centre: 'At the centre of a galaxy', star: 'Born from a star', merger: 'Born from a collision of two black holes' },
+    notes: { distance_ly: 'For one born from a collision: the years its wave travelled, Omniarch\'s calculation from the published redshift (Planck 2018).', mass_suns: 'The published value; for a range, its middle on a scale of tens.', mass_low: 'Lower end of the margin or range.', galaxy: 'For one at the centre of a galaxy: that galaxy.', inside_number: 'The galaxy that holds it, when Omniarch lists that galaxy.' },
     rows: bhRows };
   stats.black_holes = bhRows.length;
   stats.black_holes_centre = bhRows.filter((r) => r[2] === 'centre').length;
   stats.black_holes_star = bhRows.filter((r) => r[2] === 'star').length;
+  stats.black_holes_merger = bhRows.filter((r) => r[2] === 'merger').length;
   stats.spacecraft = (await db.prepare("SELECT count(*) AS c FROM objects WHERE kind = 'spacecraft' AND status = 'listed'").first()).c;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
