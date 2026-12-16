@@ -20,6 +20,7 @@ import { dsnNow, logDsn, refreshMissions, missionsIndex, loadMissions, spacecraf
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
 import { search } from './search.mjs';
+import { simbadLookup } from './simbad.mjs';
 
 const AU_KM = 149597870.7; // IAU 2012, exact
 const MOON_KM = 384400; // mean Earth–Moon distance
@@ -58,6 +59,7 @@ export default {
     // reads it through here, from Cloudflare's network. Only that site; only with the token.
     if (path === '/api/v1/admin/gwosc') return admin(request, env, async () => { const u = url.searchParams.get('u') || ''; if (!/^https:\/\/gwosc\.org\//.test(u)) throw new Error('only gwosc.org'); const r = await fetch(u, { headers: { 'user-agent': 'omniarch-atlas/1.0', accept: 'application/json' } }); return { status: r.status, body: await r.text() }; }, url.origin);
     if (path === '/api/v1/search') return find(request, env, url, ctx);
+    if (path === '/api/v1/live/simbad') return simbad(request, url, ctx);
 
     const route = catalogue(path);
     if (!route) return env.ASSETS.fetch(request);
@@ -272,6 +274,23 @@ async function find(request, env, url, ctx) {
   } catch (err) {
     console.error('search', err);
     return json({ error: 'search_unavailable' }, 503, 'no-store');
+  }
+}
+
+// SIMBAD, for names Omniarch does not hold. Each answer is kept a day in this data centre, per question.
+async function simbad(request, url, ctx) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method_not_allowed' }, 405);
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 60);
+  const cache = typeof caches !== 'undefined' && caches.default;
+  const key = new Request(`${url.origin}/api/v1/live/simbad?q=${encodeURIComponent(q.toLowerCase())}`, { method: 'GET' });
+  const hit = cache && (await cache.match(key));
+  if (hit) return hit;
+  try {
+    const res = json({ ...(await simbadLookup(q)), retrieved: new Date().toISOString() }, 200, 'public, max-age=3600, s-maxage=86400');
+    if (cache) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  } catch (err) {
+    return json({ error: 'source_unreachable', detail: String(err.message || err) }, 502, 'no-store');
   }
 }
 

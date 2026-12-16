@@ -123,9 +123,9 @@ export async function search(env, url) {
   const say = (x) => (x && typeof x === 'object' ? x[lang] || x.en : x);
   return {
     q, total: hits.length,
-    results: hits.slice(0, limit).map(({ e, via }) => {
+    results: hits.slice(0, limit).map(({ e, via, best }) => {
       const name = say(e.name), matched = e.shown[via];
-      return { id: e.id, name, kind: say(e.kind), url: (lang === 'es' ? '/es' : '') + e.path, ...(matched !== e.id && !norm(name).includes(norm(matched)) && !(e.both && e.shown.slice(0, 2).some((x) => norm(x) === norm(matched))) ? { matched } : {}) };
+      return { id: e.id, name, kind: say(e.kind), url: (lang === 'es' ? '/es' : '') + e.path, ...(best === 0 ? { exact: true } : {}), ...(matched !== e.id && !norm(name).includes(norm(matched)) && !(e.both && e.shown.slice(0, 2).some((x) => norm(x) === norm(matched))) ? { matched } : {}) };
     }),
   };
 }

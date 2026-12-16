@@ -21,7 +21,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Meteor showers | The IAU's established meteor showers (172): this year's peak in the visitor's time zone, the constellation of each radiant and the comet or asteroid it comes from | `content/meteors.json` (dated copy of the IAU Meteor Data Center), `static/meteors.js` |
 | Space missions | Who NASA's Deep Space Network is talking to now (every minute), where each of 27 spacecraft is (JPL Horizons, every three hours) and when Earth last received each one's signal (looked at every ten minutes) | `content/missions.mjs` (the list), `content/missions.json` (checked copy), `src/missions.mjs`, `static/missions.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
-| Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`) | `src/search.mjs`, `static/search.js` |
+| Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`). When no object carries that exact name, SIMBAD says what it is (`/api/v1/live/simbad?q=`, kept a day) | `src/search.mjs`, `src/simbad.mjs`, `static/search.js` |
 | Daily update | Asks NASA what changed, every day at 09:17 UTC; then checks the copies of the source tables and Earth's top-level names. Every ten minutes, the spacecraft Earth is receiving | `scheduled` in `src/worker.js` |
 | Redirects | Sends `www.omniarch.space` and plain `http://` to `https://omniarch.space` | `www/` |
 
