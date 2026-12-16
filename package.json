@@ -19,6 +19,8 @@
     "sync-galaxies": "curl -fsS -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/galaxies/sync && echo",
     "black-holes": "node scripts/black-holes.mjs",
     "sync-black-holes": "curl -fsS -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/black-holes/sync && echo",
+    "asteroids": "node scripts/asteroids.mjs",
+    "sync-asteroids": "curl -fsS -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/asteroids/sync && echo",
     "moons": "node scripts/moons.mjs",
     "sync-moons": "curl -fsS -X POST -H \"Authorization: Bearer $(cat .admin-token)\" https://omniarch.space/api/v1/moons/sync && echo",
     "missions": "node scripts/missions.mjs",

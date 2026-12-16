@@ -9,10 +9,11 @@
 //   6. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
-import { planetPage, starPage, objectJson, galaxyPage, galaxyJson, blackHolePage, blackHoleJson, missionPage, missionJson, moonPage, moonJson } from './pages.mjs';
+import { planetPage, starPage, objectJson, galaxyPage, galaxyJson, blackHolePage, blackHoleJson, missionPage, missionJson, moonPage, moonJson, asteroidPage, asteroidJson } from './pages.mjs';
 import { loadGalaxies, GALAXY_SNAPSHOT, groupOf, HAND } from './galaxies.mjs';
 import { loadBlackHoles, BH_SNAPSHOT } from './blackholes.mjs';
 import { loadMoons, MOONS_SNAPSHOT } from './moons.mjs';
+import { loadAsteroids, ASTEROIDS_SNAPSHOT } from './asteroids.mjs';
 import { dsnNow, logDsn, refreshMissions, missionsIndex, loadMissions, spacecraftOf, MISSIONS_SNAPSHOT } from './missions.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
@@ -44,6 +45,7 @@ export default {
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/galaxies/sync') return admin(request, env, async () => loadGalaxies(env.DB, await snapshot(env, GALAXY_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
+    if (path === '/api/v1/asteroids/sync') return admin(request, env, async () => loadAsteroids(env.DB, await snapshot(env, ASTEROIDS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/moons/sync') return admin(request, env, async () => loadMoons(env.DB, await snapshot(env, MOONS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/missions/sync') return admin(request, env, async () => { const s = await snapshot(env, MISSIONS_SNAPSHOT), force = url.searchParams.has('force'); return { numbers: await loadMissions(env.DB, s, { force }), network: await logDsn(env.DB), positions: await refreshMissions(env.DB, s, { force }) }; }, url.origin);
     if (path === '/api/v1/black-holes/sync') return admin(request, env, async () => loadBlackHoles(env.DB, await snapshot(env, BH_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
@@ -88,6 +90,7 @@ export default {
       await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
       await snapshot(env, GALAXY_SNAPSHOT).then((s) => loadGalaxies(env.DB, s)).then((r) => console.log('galaxies', JSON.stringify(r)), (e) => console.error('galaxies failed', e));
       await snapshot(env, BH_SNAPSHOT).then((s) => loadBlackHoles(env.DB, s)).then((r) => console.log('black holes', JSON.stringify(r)), (e) => console.error('black holes failed', e));
+      await snapshot(env, ASTEROIDS_SNAPSHOT).then((s) => loadAsteroids(env.DB, s)).then((r) => console.log('asteroids', JSON.stringify(r)), (e) => console.error('asteroids failed', e));
       await snapshot(env, MOONS_SNAPSHOT).then((s) => loadMoons(env.DB, s)).then((r) => console.log('moons', JSON.stringify(r)), (e) => console.error('moons failed', e));
       await snapshot(env, MISSIONS_SNAPSHOT).then((s) => loadMissions(env.DB, s)).then((r) => console.log('missions', JSON.stringify(r)), (e) => console.error('missions failed', e));
       await syncNames(env.DB).then((r) => console.log('names', JSON.stringify(r)), (e) => console.error('names failed', e));
@@ -158,6 +161,12 @@ async function object(db, n, lang, asJson) {
   if (!o) return null;
   if (o.kind === 'galaxy') return galaxy(db, o, lang, asJson);
   if (o.kind === 'blackhole') return blackHole(db, o, lang, asJson);
+  if (o.kind === 'asteroid') {
+    const [r, info, history] = await Promise.all([db.prepare('SELECT data FROM asteroids WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'asteroids-info'").first(), historyOf(db, o.n)]);
+    if (!info) return null;
+    const a = r ? JSON.parse(r.data) : null, i = JSON.parse(info.body), sources = { ...i.sources, retrieved: i.retrieved };
+    return asJson ? json(asteroidJson(o, a, sources, history), 200, 'public, max-age=300, s-maxage=3600') : page(asteroidPage(lang, o, a, sources, history));
+  }
   if (o.kind === 'moon') {
     const [r, info, history] = await Promise.all([db.prepare('SELECT data FROM moons WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'moons-info'").first(), historyOf(db, o.n)]);
     const m = r ? JSON.parse(r.data) : null, sources = info ? JSON.parse(info.body).sources : null;
@@ -199,6 +208,7 @@ function catalogue(path) {
   if (path === '/api/v1/galaxies/index.json') return blob('galaxies', 3600);
   if (path === '/api/v1/black-holes/index.json') return blob('black-holes', 3600);
   if (path === '/api/v1/moons/index.json') return blob('moons', 3600);
+  if (path === '/api/v1/asteroids/index.json') return blob('asteroids', 3600);
   if (path === '/api/v1/missions/index.json') return async (db) => { const b = await missionsIndex(db); return b ? json(b, 200, 'public, max-age=120, s-maxage=300') : json({ error: 'catalogue_empty' }, 503, 'no-store'); };
   if (path === '/api/v1/names/index.json') return blob('names', 3600);
   if (path === '/api/v1/names/summary') return blob('names-summary', 600);
@@ -245,7 +255,7 @@ async function find(request, env, url, ctx) {
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
-const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/missions/index.json', '/api/v1/moons/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/missions/index.json', '/api/v1/moons/index.json', '/api/v1/asteroids/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
 
 // Manual update, for the administrator. Needs the secret token.
 async function admin(request, env, run, origin) {

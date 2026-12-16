@@ -433,3 +433,13 @@ td .sub.ph { display: none; }
   table.moons th:last-child, table.moons td:last-child { padding-right: 0; }
   table.moons td .sub.mono { white-space: normal; }
 }
+
+/* Asteroids: same table rules as the other lists */
+@media (max-width: 1023px) { table.asteroids th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.asteroids th:nth-child(4), table.asteroids td:nth-child(4), table.asteroids th:nth-child(5), table.asteroids td:nth-child(5) { display: none; }
+  table.asteroids th:first-child, table.asteroids td:first-child { width: 99%; }
+  table.asteroids th, table.asteroids td { padding-right: .7rem; }
+  table.asteroids th:last-child, table.asteroids td:last-child { padding-right: 0; }
+  table.asteroids td .sub.mono { white-space: normal; }
+}

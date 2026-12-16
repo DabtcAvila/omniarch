@@ -22,6 +22,7 @@ import { HAND, groupOf } from './src/galaxies.mjs';
 import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/blackholes.mjs';
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
+import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -63,6 +64,9 @@ const moonsRaw = await readFile(join(ROOT, 'content/moons.json'), 'utf8');
 const moonSnap = JSON.parse(moonsRaw);
 const moonCount = (p) => moonSnap.moons.filter((m) => m.planet === p).length;
 const MOON_LIST = new Map(Object.entries(PLANETS).filter(([, x]) => x.n).map(([p, x]) => [`OMN-OBJ-${String(x.n).padStart(8, '0')}`, p]));
+// Asteroids that could be dangerous: the dated copy of JPL's three services.
+const asteroidsRaw = await readFile(join(ROOT, 'content/asteroids.json'), 'utf8');
+const astSnap = JSON.parse(asteroidsRaw);
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -97,6 +101,7 @@ const counts = {
   black_holes: bh.count,
   missions: missionSnap.missions.length,
   moons: moonSnap.moons.length,
+  asteroids: astSnap.asteroids.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -269,11 +274,13 @@ function atlas(l) {
 <p class="note">${es ? `De unos pocos Soles a miles de millones, en una sola escala. Incluye ${big(bh.merger, l)} nacidos del choque de dos, captados por sus ondas gravitacionales. Cada uno con su número, su página y sus fuentes.` : `From a few Suns to billions, on one scale. It includes ${big(bh.merger, l)} born from the collision of two, caught by their gravitational waves. Each with its number, its page and its sources.`}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, BH_PATH)}">${es ? 'Ver la escala' : 'See the scale'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Lunas del Sistema Solar' : 'Moons of the Solar System', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Lunas con órbita conocida' : 'Moons with a known orbit'}</p><p class="big">${big(moonSnap.moons.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'De Saturno' : 'Saturn\'s'}</p><p class="big">${big(moonCount('Saturn'), l)}</p></div></div>
 <p class="note">${es ? 'Cada luna a su distancia de su planeta, con su vuelta y su tamaño si se midió. Cada una con su número, su página y sus fuentes.' : 'Each moon at its distance from its planet, with its turn and its size where measured. Each with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MOONS_PATH)}">${es ? 'Ver las lunas' : 'See the moons'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Asteroides que podrían ser peligrosos' : 'Asteroids that could be dangerous', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'En la lista de la NASA' : 'On NASA\'s list'}</p><p class="big">${big(astSnap.asteroids.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Pasarán cerca en 100 años' : 'Will pass near in 100 years'}</p><p class="big">${big(astSnap.asteroids.filter((a) => a.passes).length, l)}</p></div></div>
+<p class="note">${es ? 'Su órbita pasa cerca de la de la Tierra y miden más de unos 140 m. Estar en la lista no quiere decir que vayan a chocar. Cada uno con su número, sus pasos cercanos y sus fuentes.' : 'Their orbit comes near Earth\'s and they are larger than about 140 m. Being on the list does not mean they will hit. Each with its number, its close passes and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, ASTEROIDS_PATH)}">${es ? 'Ver los pasos' : 'See the passes'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
-    + nextSection(d, l, { alt: false });
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
+    + nextSection(d, l);
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -566,6 +573,55 @@ function moonsPage(l) {
   page(l, MOONS_PATH, { title: es ? 'Lunas del Sistema Solar' : 'Moons of the Solar System', desc: lead, body, scripts: ['/moons.js'], current: 'atlas' });
 }
 
+function asteroidsPage(l) {
+  const es = l === 'es';
+  const all = astSnap.asteroids, passing = all.filter((a) => a.passes), watch = all.filter((a) => a.sentry), measured = all.filter((a) => a.diameter_km);
+  const closest = passing.map((a) => ({ a, p: a.passes.reduce((x, y) => (y.au < x.au ? y : x)) })).sort((x, y) => x.p.au - y.p.au)[0];
+  const n = (x, sig = 2) => new Intl.NumberFormat(es ? 'es-MX' : 'en-US', { maximumSignificantDigits: sig }).format(x);
+  const nameOf = (a) => (a.name ? `${a.des} ${a.name}` : a.numbered ? a.full : a.des);
+  const whenC = new Date(closest.p.at).toLocaleDateString(es ? 'es-MX' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const lead = es
+    ? `Los ${big(all.length, l)} asteroides que la NASA llama potencialmente peligrosos: su órbita pasa cerca de la de la Tierra y miden más de unos 140 metros. Estar en la lista no quiere decir que vayan a chocar. El paso más cercano de los próximos 100 años: ${nameOf(closest.a)}, el ${whenC}, a ${big(Math.round(closest.p.au * AU_KM / 1000) * 1000, l)} km.`
+    : `The ${big(all.length, l)} asteroids NASA calls potentially hazardous: their orbit comes near Earth's and they are larger than about 140 metres. Being on the list does not mean they will hit. The closest pass of the next 100 years: ${nameOf(closest.a)}, on ${whenC}, at ${big(Math.round(closest.p.au * AU_KM / 1000) * 1000, l)} km.`;
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'Un punto por cada paso cerca de la Tierra.' : 'One dot for each pass near Earth.',
+    hint: es ? 'Toca un punto para ver el paso.' : 'Touch a dot to see the pass.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    m: 'm', ld: es ? 'veces la distancia a la Luna' : 'times the distance to the Moon', ldShort: es ? '× Luna' : '× Moon', km: 'km', million: es ? 'millones de km' : 'million km', est: es ? 'estimado' : 'estimate', noPass: '—',
+    axisY: es ? 'Distancia, en veces la de la Luna' : 'Distance, in times the Moon\'s', moon: es ? 'La Luna' : 'The Moon',
+    cols: es ? { name: 'Asteroide', size: 'Ancho (m)', next: 'Próximo paso cerca', dist: 'A cuánto (× Luna)', moid: 'Su órbita, a (km)' } : { name: 'Asteroid', size: 'Width (m)', next: 'Next close pass', dist: 'How close (× Moon)', moid: 'Its orbit, at (km)' },
+    label: es ? 'Cada paso de un asteroide cerca de la Tierra en los próximos 100 años: cuándo y a qué distancia. La misma información está en la lista de abajo.' : 'Each pass of an asteroid near Earth in the next 100 years: when, and how close. The same information is in the list below.',
+    AU_KM, LD_KM,
+  };
+  const chips = [['all', L('All', 'Todos')], ['soon', L('Pass in the next 10 years', 'Pasan en los próximos 10 años')], ['measured', L('Size measured', 'Tamaño medido')], ['named', L('With a name', 'Con nombre')], ['watch', L('On the impact list', 'En la lista de impactos')]];
+  const tile = (label, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const S = astSnap.sources;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Asteroides que podrían ser peligrosos' : 'Asteroids that could be dangerous', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-asteroids><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Asteroides' : 'Asteroids', big(all.length, l))}${tile(es ? 'Pasarán cerca en 100 años' : 'Will pass near in 100 years', big(passing.length, l))}${tile(es ? 'Con tamaño medido' : 'Size measured', big(measured.length, l))}${tile(es ? 'En la lista de posibles impactos' : 'On the list of possible impacts', big(watch.length, l), es ? 'Con probabilidades muy bajas' : 'With very low chances')}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Pasos' : 'Passes', es ? 'Los próximos 100 años' : 'The next 100 years', `<div class="plot scale"><svg data-passes role="img" aria-label="${esc(i18n.label)}"></svg>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Cada punto es un paso a menos de 7.5 millones de km de la Tierra. Hacia arriba, más cerca; la línea marca la distancia a la Luna. El tamaño del punto sigue el del asteroide.' : 'Each dot is a pass closer than 7.5 million km to Earth. Higher means closer; the line marks the distance to the Moon. The size of the dot follows the asteroid\'s.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'Por su próximo paso cerca' : 'By their next close pass', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o número' : 'Name or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="asteroids"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Potencialmente peligroso' : 'Potentially hazardous'}.</strong> ${es ? 'Término de la NASA: su órbita pasa a menos de 7.5 millones de km de la de la Tierra y su brillo dice que mide más de unos 140 m. Es una lista para vigilar, no una alarma.' : 'NASA\'s term: its orbit comes within 7.5 million km of Earth\'s and its brightness says it is larger than about 140 m. It is a list to watch, not an alarm.'}</li>
+<li><strong>${es ? 'Lo más que se acerca su órbita' : 'Closest its orbit comes'}.</strong> ${es ? 'Donde los dos caminos, el suyo y el de la Tierra, pasan más cerca. No dice cuándo ni si los dos cuerpos estarán ahí a la vez.' : 'Where the two paths, its own and Earth\'s, come closest. It does not say when, or whether both bodies will be there at once.'}</li>
+<li><strong>${es ? 'Paso cerca' : 'Close pass'}.</strong> ${es ? 'Una fecha en que sí estará cerca de la Tierra: a menos de 7.5 millones de km, unas 19 veces la distancia a la Luna.' : 'A date when it will be near Earth: closer than 7.5 million km, about 19 times the distance to the Moon.'}</li>
+<li><strong>${es ? 'Lista de posibles impactos' : 'List of possible impacts'}.</strong> ${es ? 'Sentry, de la NASA, calcula si un asteroide podría chocar en los próximos 100 años. Cuando llegan observaciones nuevas, casi siempre sale de la lista.' : 'NASA\'s Sentry computes whether an asteroid could hit in the next 100 years. When new observations arrive, it almost always leaves the list.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Tres servicios de la NASA (JPL):' : 'Three NASA (JPL) services:'} <a href="${S.list.page}" rel="noopener">${es ? 'la lista y sus datos' : 'the list and its data'}</a>, <a href="${S.passes.page}" rel="noopener">${es ? 'los pasos cercanos' : 'the close passes'}</a> ${es ? 'y' : 'and'} <a href="${S.watch.page}" rel="noopener">${es ? 'la lista de posibles impactos' : 'the list of possible impacts'}</a>. ${es ? 'Copia tomada el' : 'Copy taken on'} ${date(astSnap.retrieved, l)}: <a href="/api/v1/asteroids/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? `Tamaño medido en ${big(measured.length, l)}. Para los demás, Omniarch lo estima con su brillo publicado, para una superficie que refleja entre el 25% y el 5% de la luz: por eso se da un intervalo.` : `Size measured for ${big(measured.length, l)}. For the rest, Omniarch estimates it from the published brightness, for a surface that reflects between 25% and 5% of light: hence a range.`}</li>
+<li>${es ? 'Numerados en el orden de la NASA: primero los que tienen número oficial, por su número; luego los demás, por su designación.' : 'Numbered in NASA\'s order: first those with an official number, by number; then the rest, by designation.'}</li>
+</ol>`)
+    + data('asteroids-i18n', i18n);
+  page(l, ASTEROIDS_PATH, { title: es ? 'Asteroides que podrían ser peligrosos' : 'Asteroids that could be dangerous', desc: lead, body, scripts: ['/asteroids.js'], current: 'atlas' });
+}
+
 function blackHolesPage(l) {
   const es = l === 'es';
   const near = bh.nearest, heavy = bh.heaviest;
@@ -837,6 +893,8 @@ function apiPage(l) {
     ['/api/v1/missions/index.json', L('Space missions: where each spacecraft is (JPL Horizons, every three hours) and when Earth last received its signal.', 'Misiones espaciales: dónde está cada nave (JPL Horizons, cada tres horas) y cuándo recibió la Tierra su señal por última vez.')],
     ['/api/v1/moons/index.json', L('Moons of the Solar System: every moon with an orbit computed by JPL, its distance, period, tilt, size and mass where measured, one file.', 'Lunas del Sistema Solar: cada luna con órbita calculada por JPL, su distancia, periodo, inclinación, tamaño y masa si se midieron, un archivo.')],
     ['/api/v1/moons/source.json', L('Moons: the copy of JPL\'s two tables, as taken.', 'Lunas: la copia de las dos tablas de JPL, tal como se tomó.')],
+    ['/api/v1/asteroids/index.json', L('Asteroids that could be dangerous: each one, its size, how close its orbit comes, and every pass near Earth in the next 100 years, one file.', 'Asteroides que podrían ser peligrosos: cada uno, su tamaño, cuánto se acerca su órbita, y cada paso cerca de la Tierra en los próximos 100 años, un archivo.')],
+    ['/api/v1/asteroids/source.json', L('Asteroids: the copy of JPL\'s three services, as taken.', 'Asteroides: la copia de los tres servicios de JPL, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -861,7 +919,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); atlas(l); moonsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -904,6 +962,7 @@ put('api/v1/galaxies/source.json', galaxyRaw);
 put('api/v1/black-holes/source.json', bhRaw);
 put('api/v1/missions/source.json', missionsRaw);
 put('api/v1/moons/source.json', moonsRaw);
+put('api/v1/asteroids/source.json', asteroidsRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

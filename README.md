@@ -13,6 +13,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
 | Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |
 | Black holes | Every black hole whose mass has been measured: at the centres of galaxies and born from stars, on one scale of mass | `content/black-holes.json` (dated copy of the sources), `src/blackholes.mjs`, `static/blackholes.js` |
+| Asteroids | Every asteroid NASA calls potentially hazardous (2,557), its size, how close its orbit comes, its passes near Earth in the next 100 years and whether it is on NASA's impact watch list | `content/asteroids.json` (dated copy of the sources), `src/asteroids.mjs`, `static/asteroids.js` |
 | Moons | Every moon of the planets and of Pluto with an orbit computed by JPL (460), its distance, turn, tilt, and size and mass where measured | `content/moons.json` (dated copy of the sources), `src/moons.mjs`, `static/moons.js` |
 | Space missions | Who NASA's Deep Space Network is talking to now (every minute), where each of 27 spacecraft is (JPL Horizons, every three hours) and when Earth last received each one's signal (looked at every ten minutes) | `content/missions.mjs` (the list), `content/missions.json` (checked copy), `src/missions.mjs`, `static/missions.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
@@ -48,6 +49,8 @@ npm run galaxies          # download a fresh dated copy of the nearby-galaxies t
 npm run sync-galaxies     # load that copy into the database now
 npm run black-holes       # download a fresh dated copy of the two black-hole tables (then build and deploy)
 npm run sync-black-holes  # load that copy into the database now
+npm run asteroids         # download a fresh dated copy of JPL's three asteroid services (then build and deploy)
+npm run sync-asteroids    # load that copy into the database now
 npm run moons             # download a fresh dated copy of JPL's two tables of moons (then build and deploy)
 npm run sync-moons        # load that copy into the database now
 npm run missions          # check the list of missions against JPL and NASA's network (then build and deploy)
@@ -93,6 +96,13 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. Every value keeps the study it comes from. Values that are not measurements (a companion's mass guessed from its type) and references the compilation does not list are held for review.
 5. A galaxy measured twice keeps the narrower measurement; the other is shown on its page. The rest were numbered from the nearest to the farthest.
 6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin), writes the published powers of ten as plain numbers, and for each collision the years its wave travelled, from the published redshift with the Planck 2018 values (H0 = 67.4 km/s/Mpc, matter 0.315).
+
+## Asteroids that could be dangerous (enforced by `src/asteroids.mjs`)
+
+1. Three services of NASA/JPL: the SBDB Query API (group "pha": the list and each asteroid's data), the Close Approach Data API (passes within 0.05 au in the next 100 years) and Sentry (possible impacts). `npm run asteroids` takes a dated copy (`content/asteroids.json`, at `/api/v1/asteroids/source.json`); the daily update loads it.
+2. Numbered in NASA's order: numbered asteroids by number, then the rest by designation.
+3. Size is the measured one; when there is none, Omniarch estimates a range from the published brightness H for a surface reflecting 25% to 5% of light, and says so.
+4. Being on the list does not mean an asteroid will hit; each page says whether it is on Sentry's list, as of the copy's date.
 
 ## Moons (enforced by `src/moons.mjs`)
 

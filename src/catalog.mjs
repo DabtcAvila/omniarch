@@ -288,6 +288,7 @@ import { searchRows } from './search.mjs';
 import { groupOf, suns } from './galaxies.mjs';
 import { BH_HAND } from './blackholes.mjs';
 import { MOON_GM } from './moons.mjs';
+import { asteroidName } from './asteroids.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -367,9 +368,19 @@ export async function rebuild(db, now = new Date()) {
   const moonsBlob = { ...(minfo ? JSON.parse(minfo.body) : {}), built: stamp, fields: ['number', 'name', 'planet', 'distance_km', 'period_days', 'tilt_deg', 'eccentricity', 'radius_km', 'mass_moons'],
     notes: { distance_km: 'Mean distance from its planet.', tilt_deg: 'Over 90: it goes around the other way.', mass_moons: 'Times the Moon\'s mass: Omniarch\'s calculation from the published GM values.' }, rows: moonRows };
   stats.moons = moonRows.length;
+  // Asteroids that could be dangerous: one file for the list and the picture of their passes.
+  const astRows = (await db.prepare('SELECT n, data FROM asteroids ORDER BY n').all()).results.map(({ n, data }) => {
+    const a = JSON.parse(data), p = a.passes ? a.passes[0] : null;
+    return [n, asteroidName(a), a.diameter_km, a.h, a.moid_au, p ? p.at : null, p ? round(p.au, 4) : null, a.passes ? a.passes.length : 0, a.sentry ? a.sentry.chance : null, a.name ? 1 : 0];
+  });
+  const ainfo = await db.prepare("SELECT body FROM blobs WHERE key = 'asteroids-info'").first();
+  const astPasses = (await db.prepare('SELECT n, data FROM asteroids WHERE next_at IS NOT NULL').all()).results.flatMap(({ n, data }) => (JSON.parse(data).passes || []).map((p) => [n, p.at.slice(0, 10), round(p.au, 5)])).sort((x, y) => x[1].localeCompare(y[1]));
+  const asteroidsBlob = { ...(ainfo ? JSON.parse(ainfo.body) : {}), built: stamp, passes_fields: ['number', 'date', 'distance_au'], passes: astPasses, fields: ['number', 'name', 'diameter_km', 'h', 'moid_au', 'next_pass', 'next_pass_au', 'passes_in_100_years', 'impact_chance', 'has_proper_name'],
+    notes: { diameter_km: 'Measured; null when only its brightness (h) is known.', moid_au: 'Closest distance between its orbit and Earth\'s.', next_pass: 'Next pass within 0.05 au of Earth in the next 100 years.', impact_chance: 'From NASA\'s Sentry list, when it is on it.' }, rows: astRows };
+  stats.asteroids = astRows.length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob)]);
   return stats;
 }

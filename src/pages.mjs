@@ -7,6 +7,7 @@ import { KPC_LY, GALAXY_SOURCE, suns, galaxyName } from './galaxies.mjs';
 import { BH_PATH, BH_SOURCES, EDGE_KM_PER_SUN, COSMOLOGY, travelYears, bhName, bhMethod, middle, distLy } from './blackholes.mjs';
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_GM, planetName } from './moons.mjs';
+import { ASTEROIDS_PATH, LD_KM, asteroidName, asteroidAlso, sizeFromH } from './asteroids.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -77,6 +78,7 @@ function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'asteroid') return c.b === 'unlisted' ? T(l, 'NASA\'s list no longer lists it.', 'La lista de NASA ya no lo incluye.') : T(l, 'Asteroid data updated by JPL.', 'JPL actualizó los datos del asteroide.');
   if (c.f === 'moon') return c.b === 'unlisted' ? T(l, 'The list of moons no longer lists it.', 'La lista de lunas ya no la incluye.') : T(l, 'Moon data updated.', 'Datos de la luna actualizados.');
   if (c.f === 'orbit') return T(l, 'Orbit updated by JPL.', 'JPL actualizó su órbita.');
   if (c.f === 'body') return T(l, 'Size or mass updated by JPL.', 'JPL actualizó su tamaño o masa.');
@@ -562,6 +564,74 @@ export function moonJson(o, m, sources, history) {
     } : null,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     list: { name: 'Moons of the Solar System', url: `${site.url}${MOONS_PATH}`, sources },
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- asteroids that could be dangerous ----------
+const ldWords = (au, l) => { const ld = (au * AU_KM) / LD_KM; return T(l, `${round(ld, l, 2)} times the distance to the Moon`, `${round(ld, l, 2)} veces la distancia a la Luna`); };
+const kmOf = (au, l) => kmWords(au * AU_KM, l);
+
+export function asteroidPage(l, o, a, sources, history) {
+  const id = objId(o.n), name = a ? asteroidName(a) : o.name;
+  const sbdb = a ? `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${a.spkid}` : sources.list.page;
+  const short = (s) => (s === sources.list ? 'JPL SBDB' : s === sources.passes ? T(l, 'JPL: close passes', 'JPL: pasos cercanos') : 'JPL Sentry');
+  const src = (s, url) => `<a href="${esc(url || s.page)}" rel="noopener" title="${esc(s.name)}">${esc(short(s))}</a>`;
+  const row = (k, v, sub, s) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  let lead = T(l, 'An asteroid.', 'Un asteroide.');
+  const rows = [];
+  if (a) {
+    const est = a.diameter_km ? null : sizeFromH(a.h);
+    const size = a.diameter_km ? T(l, `about ${round(a.diameter_km * 1000, l, 2)} m wide`, `de unos ${round(a.diameter_km * 1000, l, 2)} m`) : T(l, `between ${round(est[0] * 1000, l, 2)} and ${round(est[1] * 1000, l, 2)} m wide`, `de entre ${round(est[0] * 1000, l, 2)} y ${round(est[1] * 1000, l, 2)} m`);
+    const p = a.passes ? a.passes[0] : null;
+    const when = (iso) => utc(iso, l);
+    lead = T(l, `An asteroid ${size}. Its orbit comes within ${kmOf(a.moid_au, l)} of Earth's.`, `Un asteroide ${size}. Su órbita pasa a ${kmOf(a.moid_au, l)} de la de la Tierra.`)
+      + (p ? T(l, ` Next close pass: ${when(p.at)}, at ${kmOf(p.au, l)}.`, ` Su próximo paso cerca: ${when(p.at)}, a ${kmOf(p.au, l)}.`) : T(l, ' It does not come within 7.5 million km of Earth in the next 100 years.', ' No pasa a menos de 7.5 millones de km de la Tierra en los próximos 100 años.'));
+    if (a.diameter_km) rows.push(row(T(l, 'Width', 'Ancho'), `${esc(round(a.diameter_km * 1000, l, 3))} <small>m</small>`, T(l, `Published as ${a.diameter_km} km.${a.albedo != null ? ` It reflects ${round(a.albedo * 100, l, 2)}% of the light it gets.` : ''}`, `Publicado como ${a.diameter_km} km.${a.albedo != null ? ` Refleja el ${round(a.albedo * 100, l, 2)}% de la luz que recibe.` : ''}`), src(sources.list, sbdb)));
+    else rows.push(row(T(l, 'Width', 'Ancho'), `${esc(round(est[0] * 1000, l, 2))}–${esc(round(est[1] * 1000, l, 2))} <small>m</small>`, T(l, `Not measured. Omniarch's estimate from its published brightness (H ${a.h}), for a surface that reflects between 25% and 5% of light.`, `Sin medir. Estimación de Omniarch con su brillo publicado (H ${a.h}), para una superficie que refleja entre el 25% y el 5% de la luz.`), src(sources.list, sbdb)));
+    rows.push(row(T(l, 'Closest its orbit comes to Earth\'s', 'Lo más que se acerca su órbita a la de la Tierra'), esc(kmOf(a.moid_au, l)), T(l, `${ldWords(a.moid_au, l)}. Published as ${a.moid_au} au. It is where the two paths pass closest, not where the two bodies meet.`, `${ldWords(a.moid_au, l)}. Publicado como ${a.moid_au} ua. Es donde los dos caminos pasan más cerca, no donde se encuentran los dos cuerpos.`), src(sources.list, sbdb)));
+    for (const x of (a.passes || []).slice(0, 6)) rows.push(row(T(l, 'Pass near Earth', 'Paso cerca de la Tierra'), `${esc(when(x.at))}<br>${esc(kmOf(x.au, l))}`, T(l, `${ldWords(x.au, l)}. Between ${kmOf(x.au_min, l)} and ${kmOf(x.au_max, l)}. At ${round(x.km_s, l, 3)} km/s.`, `${ldWords(x.au, l)}. Entre ${kmOf(x.au_min, l)} y ${kmOf(x.au_max, l)}. A ${round(x.km_s, l, 3)} km/s.`), src(sources.passes)));
+    if (a.passes && a.passes.length > 6) rows.push(row(T(l, 'More passes', 'Más pasos'), esc(String(a.passes.length - 6)), T(l, 'In the next 100 years. All of them are in its data.', 'En los próximos 100 años. Todos están en sus datos.'), src(sources.passes)));
+    rows.push(row(T(l, 'Its orbit around the Sun', 'Su órbita alrededor del Sol'), T(l, `${esc(round(a.period_years, l, 3))} <small>years per turn</small>`, `${esc(round(a.period_years, l, 3))} <small>años por vuelta</small>`), T(l, `On average ${kmOf(a.a_au, l)} from the Sun (${a.a_au} au). Shape ${a.e} (0 is a circle). Tilt ${a.i_deg}°.`, `En promedio a ${kmOf(a.a_au, l)} del Sol (${a.a_au} ua). Forma ${a.e} (0 es un círculo). Inclinación ${a.i_deg}°.`), src(sources.list, sbdb)));
+    if (a.first_seen) rows.push(row(T(l, 'Seen', 'Observado'), esc(T(l, `from ${date(a.first_seen, l)} to ${date(a.last_seen, l)}`, `del ${date(a.first_seen, l)} al ${date(a.last_seen, l)}`)), a.orbit_quality != null ? T(l, `How well its orbit is known: ${a.orbit_quality} on a scale from 0 (very well) to 9 (poorly).`, `Qué tan bien se conoce su órbita: ${a.orbit_quality} en una escala de 0 (muy bien) a 9 (mal).`) : '', src(sources.list, sbdb)));
+    rows.push(a.sentry
+      ? row(T(l, 'On NASA\'s list of possible impacts', 'En la lista de NASA de posibles impactos'), esc(T(l, `Chance of impact: 1 in ${new Intl.NumberFormat('en-US').format(Math.round(1 / a.sentry.chance))}`, `Probabilidad de impacto: 1 en ${new Intl.NumberFormat('es-MX').format(Math.round(1 / a.sentry.chance))}`)), T(l, `Adding up ${a.sentry.impacts} possible dates, between ${a.sentry.years}. The list is reviewed as new observations arrive.`, `Sumando ${a.sentry.impacts} fechas posibles, entre ${a.sentry.years}. La lista se revisa cuando llegan observaciones nuevas.`), src(sources.watch))
+      : row(T(l, 'On NASA\'s list of possible impacts', 'En la lista de NASA de posibles impactos'), esc(T(l, 'No', 'No')), T(l, `As of ${date(sources.retrieved, l)}.`, `Al ${date(sources.retrieved, l)}.`), src(sources.watch)));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const gone = !a || o.status === 'unlisted' ? `<p class="note warn">${esc(T(l, `NASA's list no longer holds this asteroid (since ${o.updated}). The record and its number are kept.`, `La lista de NASA ya no incluye este asteroide (desde ${o.updated}). El registro y su número se conservan.`))}</p>` : '';
+  const also = a ? asteroidAlso(a) : [];
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Asteroid', 'Asteroide')],
+    [T(l, 'Group', 'Grupo'), T(l, 'Potentially hazardous, for NASA: its orbit comes near Earth\'s and it is large. It does not mean it will hit.', 'Potencialmente peligroso, para la NASA: su órbita pasa cerca de la de la Tierra y es grande. No quiere decir que vaya a chocar.')],
+    also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
+    a ? [T(l, 'Code at JPL', 'Código en JPL'), `<a class="mono" href="${esc(sbdb)}" rel="noopener">${a.spkid}</a>`] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, ASTEROIDS_PATH)}">${T(l, 'Asteroids that could be dangerous', 'Asteroides que podrían ser peligrosos')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Asteroids', 'Asteroides'), ASTEROIDS_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${gone}${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Sources', 'Fuentes')}: ${[sources.list, sources.passes, sources.watch].map((s) => `<a href="${esc(s.page)}" rel="noopener">${esc(s.name)}</a>`).join(' · ')}</p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function asteroidJson(o, a, sources, history) {
+  const id = objId(o.n);
+  return {
+    id, class: 'OBJ', kind: 'asteroid', name: a ? asteroidName(a) : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    asteroid: a ? {
+      group: 'potentially hazardous (NASA)', jpl_code: a.spkid, designation: a.des, other_names: asteroidAlso(a),
+      width_m: a.diameter_km ? { value: a.diameter_km * 1000, measured: true } : { low: Number((sizeFromH(a.h)[0] * 1000).toPrecision(3)), high: Number((sizeFromH(a.h)[1] * 1000).toPrecision(3)), measured: false, note: 'Omniarch estimate from the brightness H, for 25% to 5% reflected light.' },
+      brightness_h: a.h, albedo: a.albedo, closest_orbit_distance_km: Math.round(a.moid_au * AU_KM), orbit: { a_au: a.a_au, e: a.e, i_deg: a.i_deg, period_years: a.period_years, quality_0_to_9: a.orbit_quality },
+      first_seen: a.first_seen, last_seen: a.last_seen,
+      passes_next_100_years: (a.passes || []).map((p) => ({ at: p.at, distance_km: Math.round(p.au * AU_KM), min_km: Math.round(p.au_min * AU_KM), max_km: Math.round(p.au_max * AU_KM), speed_km_s: p.km_s })),
+      impact_watch: a.sentry ? { on_list: true, chance: a.sentry.chance, possible_impacts: a.sentry.impacts, years: a.sentry.years } : { on_list: false, as_of: sources.retrieved },
+      source: { list: sources.list, passes: sources.passes, watch: sources.watch },
+    } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };
 }
