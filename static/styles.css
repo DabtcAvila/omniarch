@@ -530,3 +530,12 @@ table.passes td { white-space: normal; }
   table.ngc th:nth-child(3), table.ngc td:nth-child(3), table.ngc th:nth-child(4), table.ngc td:nth-child(4) { display: none; }
   table.ngc td { white-space: normal; }
 }
+
+/* The space treaties: who is party to each */
+table.treaties td.yes { color: var(--gold); }
+table.treaties td.part { color: var(--titanium); }
+table.treaties th:not(:first-child), table.treaties td:not(:first-child) { text-align: center; white-space: nowrap; }
+@media (max-width: 639px) { table.treaties th, table.treaties td { padding-left: .3rem; padding-right: .3rem; font-size: .8rem; } table.treaties td:first-child { white-space: normal; } }
+.tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 859px) { .tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { table.treaties th { letter-spacing: .04em; } table.treaties th, table.treaties td { padding-left: .22rem; padding-right: .22rem; font-size: .76rem; } table.treaties td:first-child { padding-left: 0; } }

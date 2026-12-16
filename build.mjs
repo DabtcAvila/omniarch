@@ -91,6 +91,20 @@ const cometSnap = JSON.parse(cometsRaw);
 // Meteor showers: the dated copy of the IAU Meteor Data Center's established showers.
 const meteorsRaw = await readFile(join(ROOT, 'content/meteors.json'), 'utf8');
 const meteorSnap = JSON.parse(meteorsRaw);
+// The five UN treaties on outer space: who is party to each (UNOOSA).
+const treatiesRaw = await readFile(join(ROOT, 'content/treaties.json'), 'utf8');
+const treatySnap = JSON.parse(treatiesRaw);
+const TREATIES_PATH = '/earth/space-treaties/';
+// Omniarch's one-line summary of each treaty, and its short name; each links to the full text at UNOOSA.
+const TREATY_WORDS = {
+  OST: { short: L('Outer Space Treaty', 'Tratado del Espacio Ultraterrestre'), says: L('Space is free for every state to explore and use; no state can claim it; no weapons of mass destruction in orbit or on other worlds.', 'El espacio es libre para que todo Estado lo explore y use; ningún Estado puede reclamarlo; nada de armas de destrucción masiva en órbita ni en otros mundos.') },
+  ARRA: { short: L('Rescue Agreement', 'Acuerdo de Salvamento'), says: L('States help astronauts in danger and send them home, and return space objects that land on their territory.', 'Los Estados ayudan a los astronautas en peligro y los devuelven a casa, y devuelven los objetos espaciales que caen en su territorio.') },
+  LIAB: { short: L('Liability Convention', 'Convenio sobre Responsabilidad'), says: L('A launching state pays for the damage its space objects cause on Earth or to aircraft, and in space when it is at fault.', 'Un Estado que lanza paga los daños que causen sus objetos espaciales en la Tierra o a aviones, y en el espacio cuando tiene la culpa.') },
+  REG: { short: L('Registration Convention', 'Convenio de Registro'), says: L('States register what they launch into orbit or beyond, and send the details to the UN Secretary-General.', 'Los Estados registran lo que lanzan a órbita o más allá, y envían los datos al Secretario General de la ONU.') },
+  MOON: { short: L('Moon Agreement', 'Acuerdo sobre la Luna'), says: L('The Moon and its resources are the common heritage of humankind, to be used only for peaceful purposes.', 'La Luna y sus recursos son patrimonio común de la humanidad y solo se usan con fines pacíficos.') },
+};
+const ORG_ES = { ESA: 'Agencia Espacial Europea (ESA)', EUMETSAT: 'Organización Europea para la Explotación de Satélites Meteorológicos (EUMETSAT)', EUTELSAT: 'Organización Europea de Telecomunicaciones por Satélite (EUTELSAT)', Intersputnik: 'Intersputnik, Organización Internacional de Comunicaciones Espaciales' };
+const stateName = (s, l) => (s.organization ? (l === 'es' ? ORG_ES[s.organization] : s.name) : new Intl.DisplayNames([l === 'es' ? 'es-MX' : 'en'], { type: 'region' }).of(s.iso));
 // The NGC and IC catalogues: the dated copy from OpenNGC.
 const ngcRaw = await readFile(join(ROOT, 'content/ngc.json'), 'utf8');
 const ngcSnap = JSON.parse(ngcRaw);
@@ -1205,6 +1219,40 @@ function futures(l) {
   page(l, '/futures/', { title: tr(d.name, l), desc: tr(d.line, l), body, scripts: ['/sims.js'], current: d.slug });
 }
 
+// The five UN treaties on outer space: what each says, and who is party to it (UNOOSA).
+const depositEs = (s) => s.replace('Secretary-General of the United Nations', 'Secretario General de la ONU').replace('Russian Federation, United Kingdom of Great Britain and Northern Ireland and United States of America', 'Rusia, Reino Unido y Estados Unidos');
+function treatiesPage(l) {
+  const es = l === 'es', T = treatySnap, codes = T.treaties.map((t) => t.code);
+  const all5 = T.states.filter((s) => s.iso && codes.every((c) => s.marks[c] === 'R')).map((s) => stateName(s, l)).sort((a, b) => a.localeCompare(b, l));
+  const lead = es ? 'Cinco tratados de la ONU, de 1967 a 1979, son la base de la ley del espacio. Qué dice cada uno y qué países se comprometieron.' : 'Five UN treaties, from 1967 to 1979, are the basis of the law of space. What each says and which countries committed to it.';
+  const fmtDate = (s) => { const d = new Date(`${s} UTC`); return Number.isNaN(+d) ? s : date(d.toISOString().slice(0, 10), l); };
+  const cards = T.treaties.map((t) => { const n = T.totals_now[t.code], w = TREATY_WORDS[t.code]; return `<article class="card plain"><div class="top"><span class="num">${t.year}</span><span class="id">${t.code}</span></div>
+<h3>${esc(tr(w.short, l))}</h3><p>${esc(tr(w.says, l))}</p>
+<dl class="meta"><dt>${es ? 'Partes' : 'Parties'}</dt><dd>${n.R} ${es ? 'Estados' : 'states'}</dd>${n.S ? `<dt>${es ? 'Solo firmado' : 'Signed only'}</dt><dd>${n.S}</dd>` : ''}${n.D ? `<dt>${es ? 'Organizaciones que lo aceptan' : 'Organizations that accept it'}</dt><dd>${n.D}</dd>` : ''}
+<dt>${es ? 'En vigor desde' : 'In force since'}</dt><dd>${esc(fmtDate(t.in_force))}</dd><dt>${es ? 'Depositario' : 'Depositary'}</dt><dd class="small">${esc(es ? depositEs(t.depositaries) : t.depositaries)}</dd></dl>
+<p class="src"><a href="${t.text}" rel="noopener">${es ? 'Texto completo (UNOOSA)' : 'Full text (UNOOSA)'}</a> · ${es ? 'Resumen de Omniarch' : 'Omniarch\'s summary'}</p></article>`; }).join('');
+  const mark = (m) => (m === 'R' ? (es ? 'Sí' : 'Yes') : m === 'S' ? (es ? 'Firmó' : 'Signed') : m === 'D' ? (es ? 'Acepta' : 'Accepts') : '');
+  const rows = T.states.map((s) => ({ s, name: stateName(s, l) })).sort((a, b) => (a.s.organization ? 1 : 0) - (b.s.organization ? 1 : 0) || a.name.localeCompare(b.name, l)).map(({ s, name }) => `<tr data-name="${esc(name.toLowerCase())}"><td>${esc(name)}</td>${codes.map((c) => `<td class="${s.marks[c] === 'R' ? 'yes' : s.marks[c] ? 'part' : 'no'}">${mark(s.marks[c])}</td>`).join('')}</tr>`).join('');
+  const ups = T.updates_after_document.map((u) => `<li><span class="r">${date(u.date, l)}</span> ${esc(es ? `${new Intl.DisplayNames(['es-MX'], { type: 'region' }).of((T.states.find((s) => s.name === u.state) || {}).iso || 'ZZ') || u.state} se adhirió al ${tr(TREATY_WORDS[u.code].short, l)}.` : `${u.state} acceded to the ${tr(TREATY_WORDS[u.code].short, l)}.`)} <span class="muted small">${esc(u.notification)}</span></li>`).join('');
+  const odd = T.mismatches_in_document.filter((m) => !m.explained_by.length);
+  const body = head({ l, crumbs: [[es ? 'Tierra' : 'Earth', '/earth/'], [es ? 'Tratados del espacio' : 'Space treaties']], title: es ? 'Los tratados del espacio' : 'The space treaties', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}` })
+    + `<section class="section"><div class="wrap"><div class="tiles five">${T.treaties.map((t) => `<div class="card plain"><p class="eyebrow">${t.year}</p><p class="big">${T.totals_now[t.code].R}</p><p class="small muted">${esc(tr(TREATY_WORDS[t.code].short, l))}</p></div>`).join('')}</div>
+<p class="note">${es ? `Partes de los cinco: ${all5.length} países. ${all5.join(', ')}.` : `Party to all five: ${all5.length} countries. ${all5.join(', ')}.`}</p></div></section>`
+    + section(l, es ? 'Los cinco' : 'The five', es ? 'Qué dice cada uno' : 'What each one says', `<div class="grid two">${cards}</div>`, { alt: true })
+    + section(l, es ? 'Por país' : 'By country', es ? 'Quién se comprometió' : 'Who committed', `<div class="filter"><input type="search" data-treaty-filter aria-label="${es ? 'Buscar un país' : 'Find a country'}" placeholder="${es ? 'México, Japón…' : 'Mexico, Japan…'}"></div>
+<div class="table-wrap"><table class="treaties"><thead><tr><th>${es ? 'País' : 'Country'}</th>${T.treaties.map((t) => `<th title="${esc(tr(TREATY_WORDS[t.code].short, l))}">${t.year}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+<p class="src">${T.treaties.map((t) => `${t.year}: ${esc(tr(TREATY_WORDS[t.code].short, l))}`).join(' · ')}. ${es ? 'Sí: es parte (ratificó o se adhirió). Firmó: solo firmó. Acepta: una organización internacional que declaró aceptar sus derechos y obligaciones; están al final.' : 'Yes: a party (ratified or acceded). Signed: signed only. Accepts: an international organization that declared it accepts its rights and obligations; they are at the end.'}</p>`)
+    + section(l, es ? 'Después del documento' : 'After the document', es ? 'Cambios en 2025' : 'Changes in 2025', `<ul class="rows compact">${ups}</ul><p class="src">${es ? 'Avisos de los depositarios, como los lista' : 'Depositaries\' notifications, as listed by'} <a href="${T.source.page}" rel="noopener">UNOOSA</a>.</p>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de esta página' : 'Rules of this page', `<ol class="list prose">
+<li>${es ? 'Fuente: el documento de UNOOSA' : 'Source: the UNOOSA document'} <a href="${T.source.document.url}" rel="noopener">${esc(T.source.document.symbol)}</a> ${es ? '(estado al 1 de enero de 2025) y su' : '(status as at 1 January 2025) and its'} <a href="${T.source.document.corrigendum.url}" rel="noopener">${es ? 'corrección' : 'corrigendum'}</a>${es ? ', que solo cambia acuerdos distintos de estos cinco. Luego, los avisos posteriores que UNOOSA lista. Copia tomada el' : ', which only changes agreements other than these five. Then the later notifications UNOOSA lists. Copy taken on'} ${date(T.retrieved, l)}: <a href="/api/v1/treaties/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'La tabla se comprobó contra los totales del propio documento. La fila de Ecuador ya incluía su adhesión del 17 de marzo de 2025, aunque el total era al 1 de enero; por eso el Convenio de Registro da una parte más, y cuadra con la ONU, su depositario.' : 'The table was checked against the document\'s own totals. Ecuador\'s row already included its accession of 17 March 2025, while the total was as at 1 January; that is why the Registration Convention gives one more party, which matches the UN, its depositary.'}</li>
+${odd.length ? `<li>${es ? `El documento da ${odd.map((m) => `${m.document_total} «${m.mark}» en el ${tr(TREATY_WORDS[m.code].short, l)}`).join(', ')}, pero ninguna fila lo muestra. Aquí se cuentan las filas.` : `The document gives ${odd.map((m) => `${m.document_total} "${m.mark}" for the ${tr(TREATY_WORDS[m.code].short, l)}`).join(', ')}, but no row shows it. Rows are counted here.`}</li>` : ''}
+<li>${es ? 'Los resúmenes de cada tratado son de Omniarch; el texto que vale es el de la ONU, enlazado en cada uno.' : 'The summary of each treaty is Omniarch\'s; the text that counts is the UN\'s, linked from each one.'}</li>
+</ol>`)
+    ;
+  page(l, TREATIES_PATH, { title: es ? 'Los tratados del espacio' : 'The space treaties', desc: lead, body, scripts: ['/treaties.js'], current: 'earth' });
+}
+
 function earthPage(l) {
   const es = l === 'es', d = div('earth');
   const obj = objects.find((o) => o.slug === 'earth');
@@ -1221,6 +1269,8 @@ function earthPage(l) {
   const body = divHead(d, l, ['OBSERVED'])
     + section(l, es ? 'El planeta' : 'The planet', es ? 'La Tierra en números' : 'Earth in numbers', `<div class="cols even">${img ? figure(img, l, tr(obj.name, l)) : ''}<div class="stack">${factsTable(earth.facts, l)}<p class="small"><a href="${href(l, `/atlas/${obj.id}/`)}">${es ? 'Ficha de la Tierra en el Atlas' : 'Earth\'s record in the Atlas'}</a> <span class="id">${obj.id}</span></p></div></div>`)
     + section(l, es ? 'Instituciones' : 'Institutions', es ? 'Quién fija las reglas en la Tierra' : 'Who sets the rules on Earth', `<p class="note">${es ? 'En cada ficha, los hechos tienen fuente. La opinión es de Omniarch y está marcada como opinión. Reconocer una institución no es obedecerla.' : 'On each record, facts have a source. The view is Omniarch\'s and is marked as a view. To recognise an institution is not to obey it.'}</p><div class="grid two">${orgs}</div>`.replace('<p class="note">', '<p class="note">').replace('</p><div class="grid two">', '</p><br><div class="grid two">'), { alt: true })
+    + section(l, es ? 'Tratados' : 'Treaties', es ? 'La ley del espacio' : 'The law of space', `<div class="table-wrap"><table><thead><tr><th>${es ? 'Tratado' : 'Treaty'}</th><th class="n">${es ? 'Año' : 'Year'}</th><th class="n">${es ? 'Partes' : 'Parties'}</th></tr></thead><tbody>${treatySnap.treaties.map((t) => `<tr><td>${esc(tr(TREATY_WORDS[t.code].short, l))}</td><td class="n">${t.year}</td><td class="n">${treatySnap.totals_now[t.code].R}</td></tr>`).join('')}</tbody></table></div>
+<p class="src"><a href="${treatySnap.source.page}" rel="noopener">UNOOSA</a> · ${es ? 'Partes: Estados que lo ratificaron o se adhirieron.' : 'Parties: states that ratified or acceded to it.'}</p>`, { aside: `<a class="btn solid" href="${href(l, TREATIES_PATH)}">${es ? 'Quién firmó cada uno' : 'Who signed each one'}</a>` })
     + nextSection(d, l);
   page(l, '/earth/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 }
@@ -1287,6 +1337,7 @@ function apiPage(l) {
     ['/api/v1/comets/index.json', L('Comets: every numbered periodic comet, how often it comes back, how close it goes to the Sun, its last and next pass, one file.', 'Cometas: cada cometa periódico numerado, cada cuánto vuelve, cuánto se acerca al Sol, su último y próximo paso, un archivo.')],
     ['/api/v1/comets/source.json', L('Comets: the copy of JPL\'s list, as taken.', 'Cometas: la copia de la lista de JPL, tal como se tomó.')],
     ['/api/v1/meteors/source.json', L('Meteor showers: the copy of the IAU Meteor Data Center\'s established showers, with the constellation of each radiant.', 'Lluvias de estrellas: la copia de las lluvias establecidas del Centro de Datos de Meteoros de la IAU, con la constelación de cada radiante.')],
+    ['/api/v1/treaties/source.json', L('The five UN treaties on outer space: each one, and who is party to it, as UNOOSA lists it, with the notifications after its document.', 'Los cinco tratados de la ONU sobre el espacio: cada uno, y quién es parte, como lo lista UNOOSA, con los avisos posteriores a su documento.')],
     ['/api/v1/ngc/index.json', L('The NGC and IC catalogues: every galaxy, star cluster and nebula, with its kind, constellation, brightness, size and position, one file. Licence CC BY-SA 4.0, as OpenNGC.', 'Los catálogos NGC e IC: cada galaxia, cúmulo y nebulosa, con su tipo, constelación, brillo, tamaño y posición, un archivo. Licencia CC BY-SA 4.0, como OpenNGC.')],
     ['/api/v1/ngc/source.json', L('NGC and IC: the copy from OpenNGC, as taken. Licence CC BY-SA 4.0.', 'NGC e IC: la copia de OpenNGC, tal como se tomó. Licencia CC BY-SA 4.0.')],
     ['/api/v1/dwarfs/source.json', L('The five dwarf planets: orbit, size, mass, rotation, moons and discovery, each value with its source, as taken.', 'Los cinco planetas enanos: órbita, tamaño, masa, rotación, lunas y descubrimiento, cada valor con su fuente, tal como se tomó.')],
@@ -1319,7 +1370,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); issPage(l); ngcPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); issPage(l); ngcPage(l); treatiesPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1370,6 +1421,7 @@ put('api/v1/meteors/source.json', meteorsRaw);
 put('api/v1/messier/source.json', messierRaw);
 put('api/v1/dwarfs/source.json', dwarfsRaw);
 put('api/v1/ngc/source.json', ngcRaw);
+put('api/v1/treaties/source.json', treatiesRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

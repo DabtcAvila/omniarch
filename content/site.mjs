@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.24.0',
+  version: '1.25.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -127,10 +127,10 @@ export const divisions = [
   {
     slug: 'earth', name: { en: 'Earth', es: 'Tierra' }, state: 'working',
     line: { en: 'One planet, studied from outside.', es: 'Un planeta, estudiado desde fuera.' },
-    now: { en: '1 planet profile. {orgs} institutions.', es: '1 perfil de planeta. {orgs} instituciones.' },
+    now: { en: '1 planet profile. {orgs} institutions. The 5 UN treaties on outer space: who is party to each.', es: '1 perfil de planeta. {orgs} instituciones. Los 5 tratados de la ONU sobre el espacio: quién es parte de cada uno.' },
     next: [
       { en: 'More institutions: finance, science, law.', es: 'Más instituciones: finanzas, ciencia, derecho.' },
-      { en: 'Earth\'s main treaties.', es: 'Los principales tratados de la Tierra.' },
+      { en: 'More treaties: the sea, Antarctica, the climate.', es: 'Más tratados: el mar, la Antártida, el clima.' },
     ],
   },
 ];
@@ -171,6 +171,7 @@ export const stages = [
       { en: 'Done: the NGC and IC catalogues, from OpenNGC', es: 'Hecho: los catálogos NGC e IC, desde OpenNGC' },
       { en: 'Done: distances to 3,924 galaxies, from Cosmicflows-4', es: 'Hecho: distancias a 3,924 galaxias, desde Cosmicflows-4' },
       { en: 'Done: black holes linked to their galaxies in the NGC and IC', es: 'Hecho: agujeros negros enlazados con sus galaxias del NGC e IC' },
+      { en: 'Done: the five UN treaties on outer space, and who is party to each', es: 'Hecho: los cinco tratados de la ONU sobre el espacio, y quién es parte de cada uno' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },
