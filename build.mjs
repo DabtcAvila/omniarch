@@ -26,6 +26,7 @@ import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
 import { SKY_PATH, METEORS_PATH, SHOWER_ES, whereEs, whereEn } from './src/sky.mjs';
 import { BRIGHT_PATH, CONS } from './src/bright.mjs';
 import { COMETS_PATH, nextReturn } from './src/comets.mjs';
+import { MESSIER_PATH, COMMON as MESSIER_NAMES, KINDS as MESSIER_KINDS } from './src/messier.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -87,6 +88,9 @@ const cometSnap = JSON.parse(cometsRaw);
 // Meteor showers: the dated copy of the IAU Meteor Data Center's established showers.
 const meteorsRaw = await readFile(join(ROOT, 'content/meteors.json'), 'utf8');
 const meteorSnap = JSON.parse(meteorsRaw);
+// The Messier catalogue: the dated copy from SIMBAD.
+const messierRaw = await readFile(join(ROOT, 'content/messier.json'), 'utf8');
+const messierSnap = JSON.parse(messierRaw);
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -125,6 +129,7 @@ const counts = {
   bright: brightSnap.stars.length,
   comets: cometSnap.comets.length,
   meteors: meteorSnap.showers.length,
+  messier: messierSnap.objects.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -323,11 +328,13 @@ function atlas(l) {
 <p class="note">${es ? 'El cielo entero en un mapa: cada estrella con su constelación, su brillo, su distancia y su número.' : 'The whole sky on one map: each star with its constellation, brightness, distance and number.'}</p>`, { aside: `<a class="btn solid" href="${href(l, BRIGHT_PATH)}">${es ? 'Ver el cielo' : 'See the sky'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Cometas' : 'Comets', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Cometas que vuelven' : 'Comets that come back'}</p><p class="big">${big(cometSnap.comets.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Vuelven en los próximos 5 años' : 'Back in the next 5 years'}</p><p class="big">${big(cometSnap.comets.filter((c) => (nextReturn(c) || 1e9) <= new Date().getUTCFullYear() + 5).length, l)}</p></div></div>
 <p class="note">${es ? 'Cada uno con cada cuánto vuelve, cuánto se acerca al Sol, su número y sus fuentes.' : 'Each with how often it comes back, how close it goes to the Sun, its number and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, COMETS_PATH)}">${es ? 'Ver los cometas' : 'See the comets'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'El catálogo Messier' : 'The Messier catalogue', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Nebulosas, cúmulos y galaxias' : 'Nebulae, clusters and galaxies'}</p><p class="big">110</p></div><div class="card plain"><p class="eyebrow">${es ? 'Con distancia medida' : 'With a measured distance'}</p><p class="big">${big(messierSnap.objects.filter((o) => o.distance).length, l)}</p></div></div>
+<p class="note">${es ? 'La lista que Charles Messier publicó en 1781, la más famosa del cielo profundo. Cada objeto con su número, su página y sus fuentes.' : 'The list Charles Messier published in 1781, the most famous of the deep sky. Each object with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MESSIER_PATH)}">${es ? 'Ver el catálogo' : 'See the catalogue'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
-    + nextSection(d, l);
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
+    + nextSection(d, l, { alt: false });
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -829,6 +836,44 @@ function meteorsPage(l) {
   page(l, METEORS_PATH, { title: es ? 'Lluvias de estrellas' : 'Meteor showers', desc: lead, body, scripts: ['/meteors.js'], current: 'observatory' });
 }
 
+function messierPage(l) {
+  const es = l === 'es';
+  const all = messierSnap.objects, kindOf = (o) => (MESSIER_KINDS[o.otype] || { kind: 'galaxy' }).kind;
+  const count = (k) => all.filter((o) => kindOf(o) === k).length;
+  const north = all.filter((o) => o.dec > 0).length, south = all.reduce((x, o) => (o.dec < x.dec ? o : x));
+  const lead = es ? 'Los 110 objetos que Charles Messier anotó para no confundirlos con cometas: nebulosas, cúmulos de estrellas y galaxias. Cada uno con su número.' : 'The 110 objects Charles Messier noted so as not to mistake them for comets: nebulae, star clusters and galaxies. Each with its number.';
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'Dorado: cúmulos. Rosa: nebulosas. Azul: galaxias.' : 'Gold: clusters. Pink: nebulae. Blue: galaxies.',
+    hint: es ? 'Toca un punto para ver el objeto.' : 'Touch a dot to see the object.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    names: Object.fromEntries(Object.entries(MESSIER_NAMES).map(([k, v]) => [k, v[es ? 'es' : 'en']])),
+    kinds: Object.fromEntries(Object.entries(MESSIER_KINDS).map(([k, v]) => [k, v.short[es ? 1 : 0]])), galaxy: es ? 'Galaxia' : 'Galaxy',
+    cons: Object.fromEntries(Object.entries(CONS).map(([k, c]) => [k, c[es ? 'es' : 'en']])), ly: es ? 'años luz' : 'light-years', million: es ? 'millones' : 'million',
+    cols: es ? { name: 'Objeto', kind: 'Tipo', con: 'Constelación', v: 'Brillo', dist: 'Años luz' } : { name: 'Object', kind: 'Kind', con: 'Constellation', v: 'Brightness', dist: 'Light-years' },
+    north: es ? 'Norte' : 'North', south: es ? 'Sur' : 'South',
+    label: es ? 'Mapa del cielo con los 110 objetos Messier. La misma información está en la lista de abajo.' : 'Map of the sky with the 110 Messier objects. The same information is in the list below.',
+  };
+  const chips = [['all', L('All', 'Todos')], ['cluster', L('Clusters', 'Cúmulos')], ['nebula', L('Nebulae', 'Nebulosas')], ['galaxy', L('Galaxies', 'Galaxias')]];
+  const tile = (label, value) => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p></div>`;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'El catálogo Messier' : 'The Messier catalogue', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-messier><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Cúmulos de estrellas' : 'Star clusters', big(count('cluster'), l))}${tile(es ? 'Nebulosas' : 'Nebulae', big(count('nebula'), l))}${tile(es ? 'Galaxias' : 'Galaxies', big(count('galaxy'), l))}${tile(es ? 'Otros' : 'Others', big(count('asterism'), l))}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Mapa' : 'Map', es ? 'Dónde está cada uno' : 'Where each one is', `<div class="plot sky"><canvas tabindex="0" role="img" aria-label="${esc(i18n.label)}"></canvas>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? `Todo el cielo, el del norte arriba y el del sur abajo. ${north} de los 110 están al norte del ecuador del cielo. Messier observaba desde París: ninguno está más al sur que M${south.messier}, a ${new Intl.NumberFormat(es ? 'es-MX' : 'en-US', { maximumSignificantDigits: 3 }).format(south.dec).replace('-', '−')}°.` : `The whole sky, north above and south below. ${north} of the 110 are north of the sky's equator. Messier observed from Paris: none lies farther south than M${south.messier}, at ${new Intl.NumberFormat(es ? 'es-MX' : 'en-US', { maximumSignificantDigits: 3 }).format(south.dec).replace('-', '−')}°.`}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'En el orden de Messier' : 'In Messier\'s order', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="table-wrap"><table class="messier"><thead><tr></tr></thead><tbody></tbody></table></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Fuente:' : 'Source:'} <a href="${messierSnap.source.url}" rel="noopener">SIMBAD</a> ${es ? '(CDS, Estrasburgo): tipo, posición, tamaño, brillo y nombres. Copia tomada el' : '(CDS, Strasbourg): kind, position, size, brightness and names. Copy taken on'} ${date(messierSnap.retrieved, l)}: <a href="/api/v1/messier/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'La distancia: de las mediciones que SIMBAD reúne para cada objeto, la más reciente que da margen de error; si ninguna lo da, la más reciente. Cada página cita su estudio.' : 'The distance: of the measurements SIMBAD gathers for each object, the most recent that gives a margin of error; if none does, the most recent. Each page cites its study.'}</li>
+<li>${es ? 'La Galaxia de Andrómeda, la del Triángulo y dos galaxias pequeñas cercanas ya estaban en el Atlas y conservan su número. Los demás se numeraron en el orden de Messier.' : 'The Andromeda Galaxy, the Triangulum Galaxy and two small nearby galaxies were already in the Atlas and keep their numbers. The rest were numbered in Messier\'s order.'}</li>
+<li>${es ? 'Constelación y ancho real: cálculos de Omniarch con la posición, los límites oficiales, el tamaño aparente y la distancia.' : 'Constellation and real width: Omniarch\'s calculations from the position, the official boundaries, the apparent size and the distance.'}</li>
+</ol>`, { alt: true })
+    + data('messier-i18n', i18n);
+  page(l, MESSIER_PATH, { title: es ? 'El catálogo Messier' : 'The Messier catalogue', desc: lead, body, scripts: ['/messier.js'], current: 'atlas' });
+}
+
 function blackHolesPage(l) {
   const es = l === 'es';
   const near = bh.nearest, heavy = bh.heaviest;
@@ -1108,6 +1153,8 @@ function apiPage(l) {
     ['/api/v1/comets/index.json', L('Comets: every numbered periodic comet, how often it comes back, how close it goes to the Sun, its last and next pass, one file.', 'Cometas: cada cometa periódico numerado, cada cuánto vuelve, cuánto se acerca al Sol, su último y próximo paso, un archivo.')],
     ['/api/v1/comets/source.json', L('Comets: the copy of JPL\'s list, as taken.', 'Cometas: la copia de la lista de JPL, tal como se tomó.')],
     ['/api/v1/meteors/source.json', L('Meteor showers: the copy of the IAU Meteor Data Center\'s established showers, with the constellation of each radiant.', 'Lluvias de estrellas: la copia de las lluvias establecidas del Centro de Datos de Meteoros de la IAU, con la constelación de cada radiante.')],
+    ['/api/v1/messier/index.json', L('The Messier catalogue: the 110 objects, their kind, constellation, brightness, size, distance and position, one file.', 'El catálogo Messier: los 110 objetos, su tipo, constelación, brillo, tamaño, distancia y posición, un archivo.')],
+    ['/api/v1/messier/source.json', L('Messier: the copy from SIMBAD, as taken.', 'Messier: la copia de SIMBAD, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/space-weather', L('Live. Space weather from NOAA: the storm scales now and for three days, and the Kp index every three hours. Refreshed every 10 minutes.', 'En vivo. Clima espacial de NOAA: las escalas de tormenta ahora y en tres días, y el índice Kp cada tres horas. Se renueva cada 10 minutos.')],
@@ -1133,7 +1180,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1181,6 +1228,7 @@ put('api/v1/sky/source.json', skyRaw);
 put('api/v1/stars/source.json', brightRaw);
 put('api/v1/comets/source.json', cometsRaw);
 put('api/v1/meteors/source.json', meteorsRaw);
+put('api/v1/messier/source.json', messierRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

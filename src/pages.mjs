@@ -10,6 +10,8 @@ import { MOONS_PATH, PLANETS, MOON_GM, planetName } from './moons.mjs';
 import { ASTEROIDS_PATH, LD_KM, asteroidName, asteroidAlso, sizeFromH } from './asteroids.mjs';
 import { BRIGHT_PATH, starName, starAlso, constellation, lightYears as plxLy } from './bright.mjs';
 import { COMETS_PATH, nextReturn } from './comets.mjs';
+import { MESSIER_PATH, messierKind, messierName, messierAlso, distanceDigits } from './messier.mjs';
+import { CONS } from './bright.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -741,6 +743,64 @@ export function cometJson(o, c, source, history) {
   return {
     id, class: 'OBJ', kind: 'comet', name: c ? c.full : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
     comet: c ? { designation: c.des, name: c.name, gone: c.gone, jpl_code: c.spkid, period_years: c.period_years, perihelion_au: c.q_au, aphelion_au: c.a_au != null && c.e < 1 ? Number((c.a_au * (1 + c.e)).toPrecision(5)) : null, eccentricity: c.e, tilt_deg: c.i_deg, last_perihelion: c.perihelion, next_return_year: { value: nextReturn(c), note: 'Omniarch estimate from the last pass and the period; planets can shift it by weeks or months.' }, diameter_km: c.diameter_km, moid_au: c.moid_au, first_seen: c.first_seen, last_seen: c.last_seen, orbit_quality: c.orbit_quality, source } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- the Messier catalogue ----------
+// "2 kpc" → "2 kiloparsecs", in the reader's language and number format.
+const pcWords = (published, pc, l) => {
+  const [v, u] = (published || `${pc} pc`).split(' ');
+  const w = { pc: ['parsecs', 'pársecs'], kpc: ['kiloparsecs', 'kilopársecs'], Mpc: ['megaparsecs', 'megapársecs'] }[u] || [u, u];
+  return `${new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US', { maximumFractionDigits: 6 }).format(Number(v))} ${w[l === 'es' ? 1 : 0]}`;
+};
+export function messierPage(l, o, m, source, history) {
+  const id = objId(o.n), name = m ? messierName(m, l) : o.name, k = m ? messierKind(m) : null, con = m && m.con ? CONS[m.con][l === 'es' ? 'es' : 'en'] : null;
+  const ly = m && m.distance ? m.distance.pc * PC_LY : null, lySig = m && m.distance && m.distance.plus == null ? 1 : 2;
+  const lead = m ? T(l, `${k.en}${con ? `, in ${con}` : ''}.${ly ? ` ${inWords(ly, l, 'light-years', 'años luz', lySig)} away.` : ''} Number ${m.messier} of Charles Messier's catalogue (1781).`, `${k.es}${con ? `, en ${con}` : ''}.${ly ? ` A ${inWords(ly, l, 'light-years', 'años luz', lySig)}.` : ''} Número ${m.messier} del catálogo de Charles Messier (1781).`) : T(l, 'An object of the Messier catalogue.', 'Un objeto del catálogo Messier.');
+  const simbad = m ? `https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=${encodeURIComponent(`M ${m.messier}`)}` : source.url;
+  const S = `<a href="${esc(simbad)}" rel="noopener">SIMBAD</a>`;
+  const row = (k_, v, sub, s = S) => `<tr><td class="k">${esc(k_)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  const rows = [];
+  if (m) {
+    if (m.distance) {
+      const d = m.distance, f = PC_LY, [sc] = scaleOf(d.pc * f), k2 = f / sc;
+      // With a margin, as many digits as the margin allows; without one, as many as the study published.
+      const sig = distanceDigits(d);
+      const s2 = d.plus != null ? shown({ v: d.pc * k2, p: d.plus * k2, m: (d.minus ?? d.plus) * k2 }, l) : { value: round(d.pc * k2, l, sig), margin: '' };
+      rows.push(row(T(l, 'Distance', 'Distancia'), `${esc(s2.value)}${s2.margin ? ` <small>${esc(s2.margin)}</small>` : ''} <small>${esc(unitWords(sc, l, 'light-years', 'años luz'))}</small>`, T(l, `Published as ${pcWords(d.published, d.pc, l)}. ${d.measurements === 1 ? 'The only measurement in SIMBAD.' : `Of ${d.measurements} measurements in SIMBAD, the most recent${d.plus != null ? ' that gives a margin' : ''}.`}`, `Publicado como ${pcWords(d.published, d.pc, l)}. ${d.measurements === 1 ? 'La única medición en SIMBAD.' : `De ${d.measurements} mediciones en SIMBAD, la más reciente${d.plus != null ? ' que da margen' : ''}.`}`), `<a href="${esc(refUrl(d.bib))}" rel="noopener">${esc(citation(d.bib))}</a>`));
+    }
+    if (m.v != null) rows.push(row(T(l, 'Brightness in our sky', 'Brillo en nuestro cielo'), esc(String(m.v).replace('-', '−')), T(l, 'Magnitude: the smaller, the brighter; the naked eye reaches about 6.', 'Magnitud: cuanto menor, más brillante; a simple vista se llega a unos 6.')));
+    if (m.size_arcmin) rows.push(row(T(l, 'Apparent size', 'Tamaño aparente'), `${esc(m.size_arcmin.map((x) => round(x, l, 3)).join(' × '))} <small>${T(l, 'arcminutes', 'minutos de arco')}</small>`, T(l, 'The full Moon is about 31.', 'La Luna llena mide unos 31.')));
+    if (ly && m.size_arcmin) { const w = 2 * ly * Math.tan((m.size_arcmin[0] / 60 / 2) * Math.PI / 180); rows.push(row(T(l, 'Real width', 'Ancho real'), `${esc(inWords(w, l, 'light-years', 'años luz', lySig))}`, T(l, 'Omniarch\'s calculation from its apparent size and distance.', 'Cálculo de Omniarch con su tamaño aparente y su distancia.'), esc(T(l, 'Omniarch calculation', 'Cálculo de Omniarch')))); }
+    if (con) rows.push(row(T(l, 'Constellation', 'Constelación'), esc(con), T(l, 'From its position and the official boundaries.', 'Por su posición y los límites oficiales.'), `<a href="https://ui.adsabs.harvard.edu/abs/1987PASP...99..695R" rel="noopener">Roman (1987)</a>`));
+    if (m.morph) rows.push(row(T(l, 'Shape class', 'Clase de forma'), `<span class="mono">${esc(m.morph)}</span>`, T(l, 'S: spiral. E: elliptical. S0: lens-shaped. I: irregular.', 'S: espiral. E: elíptica. S0: lenticular. I: irregular.')));
+    rows.push(row(T(l, 'Position in the sky', 'Posición en el cielo'), `<span class="mono">${round(m.ra, l, 6)}°, ${round(m.dec, l, 6).replace('-', '−')}°</span>`, T(l, 'Right ascension and declination, J2000.', 'Ascensión recta y declinación, J2000.')));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const also = m ? messierAlso(m).filter((x) => x !== name) : [];
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), esc(k ? k[l === 'es' ? 'es' : 'en'] : o.kind)],
+    k && k.kind !== 'galaxy' ? [T(l, 'Inside', 'Dentro de'), `<a href="${href(l, `/atlas/${MILKY_WAY}/`)}">${T(l, 'Milky Way', 'Vía Láctea')}</a>`] : null,
+    also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, MESSIER_PATH)}">${T(l, 'The Messier catalogue', 'El catálogo Messier')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], ['Messier', MESSIER_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: <a href="${esc(source.url)}" rel="noopener">${esc(source.name)}</a></p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function messierJson(o, m, source, history) {
+  const id = objId(o.n);
+  return {
+    id, class: 'OBJ', kind: o.kind, name: m ? messierName(m, 'en') : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    messier: m ? { number: m.messier, simbad_name: m.simbad, simbad_kind: m.otype, kind: messierKind(m).en, names: messierAlso(m), constellation: m.con, ra_deg: m.ra, dec_deg: m.dec, magnitude_v: m.v, size_arcmin: m.size_arcmin, shape_class: m.morph, distance: m.distance ? { parsecs: m.distance.pc, plus: m.distance.plus, minus: m.distance.minus, light_years: Number((m.distance.pc * PC_LY).toPrecision(4)), method: m.distance.method, source: { name: citation(m.distance.bib), url: refUrl(m.distance.bib) }, measurements_in_simbad: m.distance.measurements } : null, source } : null,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };

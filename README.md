@@ -15,6 +15,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Black holes | Every black hole whose mass has been measured: at the centres of galaxies and born from stars, on one scale of mass | `content/black-holes.json` (dated copy of the sources), `src/blackholes.mjs`, `static/blackholes.js` |
 | Naked-eye stars | Every star of the Yale Bright Star Catalogue brighter than magnitude 6 (5,023) on a map of the whole sky: constellation, brightness, distance (Hipparcos), colour, IAU name | `content/bright.json` (dated copy of the sources), `src/bright.mjs`, `static/stars.js` |
 | Comets | Every numbered periodic comet (610): how often it comes back, how close it goes to the Sun, its last pass and, within 20 years, an estimate of the next | `content/comets.json` (dated copy of JPL's list), `src/comets.mjs`, `static/comets.js` |
+| Messier catalogue | The 110 objects (clusters, nebulae, galaxies): kind, constellation, brightness, size and the most recent measured distance with a margin, each with its study. Galaxies already in the Atlas keep their numbers | `content/messier.json` (dated copy from SIMBAD), `src/messier.mjs`, `static/messier.js` |
 | Asteroids | Every asteroid NASA calls potentially hazardous (2,557), its size, how close its orbit comes, its passes near Earth in the next 100 years and whether it is on NASA's impact watch list | `content/asteroids.json` (dated copy of the sources), `src/asteroids.mjs`, `static/asteroids.js` |
 | Moons | Every moon of the planets and of Pluto with an orbit computed by JPL (460), its distance, turn, tilt, and size and mass where measured | `content/moons.json` (dated copy of the sources), `src/moons.mjs`, `static/moons.js` |
 | Calendar of the sky | Solar and lunar eclipses 2021–2040 (where each can be seen) and the phases of the Moon 2026–2040, shown in the visitor's time zone | `content/sky.json` (dated copy of NASA's eclipse tables), `src/sky.mjs`, `static/sky.js` |
@@ -59,6 +60,8 @@ npm run bright            # download a fresh dated copy of the naked-eye star ta
 npm run sync-stars        # load that copy into the database now
 npm run comets            # download a fresh dated copy of JPL's numbered periodic comets (then build and deploy)
 npm run sync-comets       # load that copy into the database now
+npm run messier           # download a fresh dated copy of the Messier catalogue from SIMBAD (then build and deploy)
+npm run sync-messier      # load that copy into the database now
 npm run meteors           # download a fresh dated copy of the IAU's established meteor showers (then build and deploy)
 npm run asteroids         # download a fresh dated copy of JPL's three asteroid services (then build and deploy)
 npm run sync-asteroids    # load that copy into the database now

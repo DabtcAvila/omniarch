@@ -292,6 +292,7 @@ import { MOON_GM } from './moons.mjs';
 import { asteroidName } from './asteroids.mjs';
 import { starName, lightYears } from './bright.mjs';
 import { nextReturn } from './comets.mjs';
+import { messierKind, distanceDigits } from './messier.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -399,9 +400,17 @@ export async function rebuild(db, now = new Date()) {
   const cometsBlob = { ...(cinfo ? JSON.parse(cinfo.body) : {}), built: stamp, fields: ['number', 'name', 'period_years', 'perihelion_au', 'diameter_km', 'last_perihelion', 'next_return_year', 'gone', 'tilt_deg'],
     notes: { perihelion_au: 'Closest distance to the Sun, in au (Earth–Sun distance).', next_return_year: 'Omniarch\'s estimate from the last pass and the period, as if no planet pulled it.', gone: 'Lost or broken up.' }, rows: cometRows };
   stats.comets = cometRows.length;
+  // The Messier catalogue: one file for the sky map and the list.
+  const messierRows = (await db.prepare('SELECT n, data FROM messier').all()).results.map(({ n, data }) => {
+    const o = JSON.parse(data), k = messierKind(o);
+    return [n, o.messier, k.kind, o.otype, o.con, o.v, o.size_arcmin ? o.size_arcmin[0] : null, o.distance ? round(o.distance.pc * 3.2615638, distanceDigits(o.distance)) : null, o.ra, o.dec];
+  }).sort((a, b) => a[1] - b[1]);
+  const minfo2 = await db.prepare("SELECT body FROM blobs WHERE key = 'messier-info'").first();
+  const messierBlob = { ...(minfo2 ? JSON.parse(minfo2.body) : {}), built: stamp, fields: ['number', 'messier', 'kind', 'simbad_kind', 'constellation', 'magnitude_v', 'size_arcmin', 'distance_ly', 'ra_deg', 'dec_deg'], rows: messierRows };
+  stats.messier = messierRows.length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob), put('messier', messierBlob)]);
   return stats;
 }
