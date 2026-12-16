@@ -13,6 +13,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
 | Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |
 | Black holes | Every black hole whose mass has been measured: at the centres of galaxies and born from stars, on one scale of mass | `content/black-holes.json` (dated copy of the sources), `src/blackholes.mjs`, `static/blackholes.js` |
+| Moons | Every moon of the planets and of Pluto with an orbit computed by JPL (460), its distance, turn, tilt, and size and mass where measured | `content/moons.json` (dated copy of the sources), `src/moons.mjs`, `static/moons.js` |
 | Space missions | Who NASA's Deep Space Network is talking to now (every minute), where each of 27 spacecraft is (JPL Horizons, every three hours) and when Earth last received each one's signal (looked at every ten minutes) | `content/missions.mjs` (the list), `content/missions.json` (checked copy), `src/missions.mjs`, `static/missions.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
 | Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`) | `src/search.mjs`, `static/search.js` |
@@ -47,6 +48,8 @@ npm run galaxies          # download a fresh dated copy of the nearby-galaxies t
 npm run sync-galaxies     # load that copy into the database now
 npm run black-holes       # download a fresh dated copy of the two black-hole tables (then build and deploy)
 npm run sync-black-holes  # load that copy into the database now
+npm run moons             # download a fresh dated copy of JPL's two tables of moons (then build and deploy)
+npm run sync-moons        # load that copy into the database now
 npm run missions          # check the list of missions against JPL and NASA's network (then build and deploy)
 npm run sync-missions     # ask for every spacecraft's position now
 npm run backup    # full export: backups/omniarch-YYYY-MM-DD.json and backups/catalogue-YYYY-MM-DD.sql
@@ -90,6 +93,13 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. Every value keeps the study it comes from. Values that are not measurements (a companion's mass guessed from its type) and references the compilation does not list are held for review.
 5. A galaxy measured twice keeps the narrower measurement; the other is shown on its page. The rest were numbered from the nearest to the farthest.
 6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin), writes the published powers of ten as plain numbers, and for each collision the years its wave travelled, from the published redshift with the Planck 2018 values (H0 = 67.4 km/s/Mpc, matter 0.315).
+
+## Moons (enforced by `src/moons.mjs`)
+
+1. Two tables of NASA/JPL's Solar System Dynamics group: Planetary Satellite Mean Elements (orbits) and Planetary Satellite Physical Parameters (GM, radius, density). `npm run moons` takes a dated copy (`content/moons.json`, at `/api/v1/moons/source.json`); the daily update loads it.
+2. Only moons with an orbit computed by JPL. A moon listed twice keeps its newer orbit. Each value keeps the reference the table gives for it.
+3. The Moon keeps number 20. The rest were numbered planet by planet, from the nearest to its planet outward.
+4. Omniarch calculates the mass as times the Moon's, from the published GM values. Everything else is as JPL publishes it.
 
 ## Space missions (enforced by `src/missions.mjs`)
 

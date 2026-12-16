@@ -287,6 +287,7 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
 import { searchRows } from './search.mjs';
 import { groupOf, suns } from './galaxies.mjs';
 import { BH_HAND } from './blackholes.mjs';
+import { MOON_GM } from './moons.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -357,9 +358,18 @@ export async function rebuild(db, now = new Date()) {
   stats.black_holes_star = bhRows.filter((r) => r[2] === 'star').length;
   stats.black_holes_merger = bhRows.filter((r) => r[2] === 'merger').length;
   stats.spacecraft = (await db.prepare("SELECT count(*) AS c FROM objects WHERE kind = 'spacecraft' AND status = 'listed'").first()).c;
+  // Moons: one file for the list and the pictures, planet by planet, nearest first.
+  const moonRows = (await db.prepare('SELECT n, data FROM moons ORDER BY planet, a_km').all()).results.map(({ n, data }) => {
+    const m = JSON.parse(data), b = m.body || {};
+    return [n, m.name, m.planet, m.orbit.a_km, m.orbit.period_days, m.orbit.i_deg, m.orbit.e, b.radius_km ? b.radius_km.v : null, b.gm ? round(b.gm.v / MOON_GM, 4) : null];
+  });
+  const minfo = await db.prepare("SELECT body FROM blobs WHERE key = 'moons-info'").first();
+  const moonsBlob = { ...(minfo ? JSON.parse(minfo.body) : {}), built: stamp, fields: ['number', 'name', 'planet', 'distance_km', 'period_days', 'tilt_deg', 'eccentricity', 'radius_km', 'mass_moons'],
+    notes: { distance_km: 'Mean distance from its planet.', tilt_deg: 'Over 90: it goes around the other way.', mass_moons: 'Times the Moon\'s mass: Omniarch\'s calculation from the published GM values.' }, rows: moonRows };
+  stats.moons = moonRows.length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob)]);
   return stats;
 }

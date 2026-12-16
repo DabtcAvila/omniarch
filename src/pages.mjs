@@ -6,6 +6,7 @@ import { METHODS, FIELDS, method, nearKind, NEAR_KINDS, NEAR_SOURCE, colourOf, c
 import { KPC_LY, GALAXY_SOURCE, suns, galaxyName } from './galaxies.mjs';
 import { BH_PATH, BH_SOURCES, EDGE_KM_PER_SUN, COSMOLOGY, travelYears, bhName, bhMethod, middle, distLy } from './blackholes.mjs';
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './missions.mjs';
+import { MOONS_PATH, PLANETS, MOON_GM, planetName } from './moons.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -76,6 +77,9 @@ function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'moon') return c.b === 'unlisted' ? T(l, 'The list of moons no longer lists it.', 'La lista de lunas ya no la incluye.') : T(l, 'Moon data updated.', 'Datos de la luna actualizados.');
+  if (c.f === 'orbit') return T(l, 'Orbit updated by JPL.', 'JPL actualizó su órbita.');
+  if (c.f === 'body') return T(l, 'Size or mass updated by JPL.', 'JPL actualizó su tamaño o masa.');
   if (c.f === 'spacecraft') return c.b === 'unlisted' ? T(l, 'The list of missions no longer lists it.', 'La lista de misiones ya no la incluye.') : T(l, 'Spacecraft data updated.', 'Datos de la nave actualizados.');
   if (SC_FIELDS[c.f]) return `${SC_FIELDS[c.f][l === 'es' ? 1 : 0]}: ${c.a ?? '—'} → ${c.b ?? '—'}.`;
   if (c.f === 'blackhole') return c.b === 'unlisted' ? T(l, 'The list of black holes no longer lists it.', 'La lista de agujeros negros ya no lo incluye.') : T(l, 'Black hole data updated.', 'Datos del agujero negro actualizados.');
@@ -488,6 +492,76 @@ export function missionJson(o, ctx, history) {
     } : null,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     list: { name: 'Space missions', url: `${site.url}${MISSIONS_PATH}` },
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- moons ----------
+// A reference of JPL's tables: a numbered paper, an ephemeris of JPL, or Omniarch's calculation from the other two values.
+const moonRef = (r, l, table) => {
+  if (!r) return `<a href="${table.url}" rel="noopener">${esc(table.name.replace('NASA/JPL Solar System Dynamics: ', 'JPL: '))}</a>`;
+  if (r.calc) return esc(T(l, 'JPL, from the mass and the size', 'JPL, con la masa y el tamaño'));
+  if (r.ephemeris) return `<a href="${table.url}" rel="noopener">JPL ${esc(r.ephemeris)}</a>`;
+  const m = /^(.+?) \((\d{4})\)/.exec(r.text || '');
+  const short = m ? `${m[1].split(',')[0].replace(/^[A-Z]\. (?:[A-Z]\. )*/, '')}${m[1].includes(',') ? ' et al.' : ''} (${m[2]})` : `JPL ${r.n}`;
+  return `<a href="${table.url}" rel="noopener" title="${esc(r.text || '')}">${esc(short)}</a>`;
+};
+
+// m: the record from the list (null if the list no longer holds it). sources: the two tables.
+export function moonPage(l, o, m, sources, history) {
+  const id = objId(o.n), name = m ? m.name : o.name;
+  const P = m ? PLANETS[m.planet] : null, of = m ? planetName(m.planet, l, true) : '';
+  const back = m && m.orbit.i_deg > 90;
+  const days = m ? m.orbit.period_days : null;
+  const turn = days == null ? '' : days < 1 ? T(l, `${round(days * 24, l, 2)} hours`, `${round(days * 24, l, 2)} horas`) : days < 730 ? T(l, `${round(days, l, 3)} days`, `${round(days, l, 3)} días`) : T(l, `${round(days / 365.25, l, 3)} years`, `${round(days / 365.25, l, 3)} años`);
+  const lead = m ? T(l, `A moon of ${of}. It goes around it once every ${turn}, at ${kmWords(m.orbit.a_km, l)}.${back ? ' It goes the other way round.' : ''}`, `Una luna de ${of}. Le da una vuelta cada ${turn}, a ${kmWords(m.orbit.a_km, l)}.${back ? ' Gira al revés.' : ''}`) : T(l, 'A moon.', 'Una luna.');
+  const row = (k, v, sub, s) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  const rows = [];
+  if (m) {
+    const o_ = m.orbit, oref = moonRef(o_.ref, l, sources.orbits);
+    rows.push(row(T(l, `Distance from ${planetName(m.planet, 'en')}`, `Distancia a ${of}`), `${esc(new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(o_.a_km))} <small>km</small>`, T(l, 'On average, centre to centre.', 'En promedio, de centro a centro.'), oref));
+    rows.push(row(T(l, 'One turn around it', 'Una vuelta a su alrededor'), esc(turn), T(l, `Published as ${days} days.`, `Publicado como ${days} días.`), oref));
+    rows.push(row(T(l, 'Tilt of its orbit', 'Inclinación de su órbita'), `${esc(round(o_.i_deg, l, 4))}°`, back ? T(l, 'Over 90°: it goes around the other way, against the turn of its planet.', 'Más de 90°: gira al revés, contra el giro de su planeta.') : T(l, `Measured against the ${o_.frame === 'ecliptic' ? 'plane of Earth\'s orbit' : o_.frame === 'equatorial' ? 'planet\'s equator' : 'plane the orbit turns around'}.`, `Medida contra ${o_.frame === 'ecliptic' ? 'el plano de la órbita de la Tierra' : o_.frame === 'equatorial' ? 'el ecuador del planeta' : 'el plano alrededor del cual gira la órbita'}.`), oref));
+    rows.push(row(T(l, 'Shape of its orbit', 'Forma de su órbita'), esc(round(o_.e, l, 3)), T(l, '0 is a circle; the closer to 1, the longer the oval.', '0 es un círculo; mientras más cerca de 1, más alargado el óvalo.'), oref));
+    const b = m.body || {};
+    if (b.radius_km) { const s = shown({ v: 2 * b.radius_km.v, m: b.radius_km.m != null ? 2 * b.radius_km.m : null, p: b.radius_km.p != null ? 2 * b.radius_km.p : null }, l); rows.push(row(T(l, 'Width', 'Ancho'), `${esc(s.value)}${s.margin ? ` <small>${esc(s.margin)}</small>` : ''} <small>km</small>`, T(l, `Published as a mean radius of ${round(b.radius_km.v, l, 5)} km.${m.code !== 301 ? ` ${round(b.radius_km.v / 1737.4, l, 2)} times the Moon's.` : ''}`, `Publicado como radio medio de ${round(b.radius_km.v, l, 5)} km.${m.code !== 301 ? ` ${round(b.radius_km.v / 1737.4, l, 2)} veces el de la Luna.` : ''}`), moonRef(b.radius_km.ref, l, sources.bodies))); }
+    if (b.gm) rows.push(row(T(l, 'Mass', 'Masa'), `${esc(round(b.gm.v / MOON_GM, l, 3))} <small>${T(l, '× the Moon', '× la Luna')}</small>`, T(l, `Omniarch's calculation from the published GM, ${b.gm.v} km³/s² (the Moon: ${MOON_GM}).`, `Cálculo de Omniarch con el GM publicado, ${b.gm.v} km³/s² (la Luna: ${MOON_GM}).`), moonRef(b.gm.ref, l, sources.bodies)));
+    if (b.density) rows.push(row(T(l, 'Density', 'Densidad'), `${esc(shown(b.density, l).value)} <small>g/cm³</small>`, T(l, 'Water is 1.', 'El agua es 1.'), moonRef(b.density.ref, l, sources.bodies)));
+    if (!b.radius_km && !b.gm) rows.push(row(T(l, 'Size and mass', 'Tamaño y masa'), esc(T(l, 'Not measured', 'Sin medir')), T(l, 'JPL lists neither for this moon.', 'JPL no da ninguno de los dos para esta luna.'), moonRef(null, l, sources.bodies)));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const gone = !m || o.status === 'unlisted' ? `<p class="note warn">${esc(T(l, `The list of moons no longer holds this one (since ${o.updated}). The record and its number are kept.`, `La lista de lunas ya no incluye esta (desde ${o.updated}). El registro y su número se conservan.`))}</p>` : '';
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Moon', 'Luna')],
+    m ? [T(l, 'Goes around', 'Gira alrededor de'), P && P.n ? link(l, P.n, planetName(m.planet, l)) : esc(planetName(m.planet, l))] : null,
+    m ? [T(l, 'Code at JPL', 'Código en JPL'), `<span class="mono">${m.code}</span>`] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, MOONS_PATH)}${P ? `#${P.key}` : ''}">${T(l, 'Moons of the Solar System', 'Lunas del Sistema Solar')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Moons', 'Lunas'), MOONS_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${gone}${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Sources', 'Fuentes')}: <a href="${sources.orbits.url}" rel="noopener">${esc(sources.orbits.name)}</a> · <a href="${sources.bodies.url}" rel="noopener">${esc(sources.bodies.name)}</a></p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function moonJson(o, m, sources, history) {
+  const id = objId(o.n);
+  const ref = (r, table) => (!r ? { name: table.name, url: table.url } : r.calc ? { name: 'JPL, from the mass and the size', url: table.url } : r.ephemeris ? { name: `JPL ephemeris ${r.ephemeris}`, url: table.url } : { name: r.text, url: table.url });
+  const val = (x, unit, table) => (x ? { value: x.v, plus: x.p ?? null, minus: x.m ?? null, unit, source: ref(x.ref, table) } : null);
+  const b = m && m.body ? m.body : {};
+  return {
+    id, class: 'OBJ', kind: 'moon', name: m ? m.name : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    moon: m ? {
+      planet: { name: m.planet, id: PLANETS[m.planet] && PLANETS[m.planet].n ? objId(PLANETS[m.planet].n) : null }, jpl_code: m.code,
+      orbit: { distance_km: m.orbit.a_km, period_days: m.orbit.period_days, tilt_deg: m.orbit.i_deg, eccentricity: m.orbit.e, goes_the_other_way: m.orbit.i_deg > 90, frame: m.orbit.frame, epoch: m.orbit.epoch, ephemeris: m.orbit.ephemeris, source: ref(m.orbit.ref, sources.orbits) },
+      radius_km: val(b.radius_km, 'km', sources.bodies), gm: val(b.gm, 'km³/s²', sources.bodies), density: val(b.density, 'g/cm³', sources.bodies),
+      mass_moons: b.gm ? { value: Number((b.gm.v / MOON_GM).toPrecision(4)), note: 'Times the Moon\'s mass: Omniarch\'s calculation from the published GM values.' } : null,
+    } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    list: { name: 'Moons of the Solar System', url: `${site.url}${MOONS_PATH}`, sources },
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };
 }

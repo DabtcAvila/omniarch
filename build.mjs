@@ -21,6 +21,7 @@ import { esc, tr, L, href, num, inline, date, classOf, data, layout, head, secti
 import { HAND, groupOf } from './src/galaxies.mjs';
 import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/blackholes.mjs';
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
+import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -57,6 +58,11 @@ const bh = (() => {
 // Space missions: the dated copy of the checked list, with the words of content/missions.mjs.
 const missionsRaw = await readFile(join(ROOT, 'content/missions.json'), 'utf8');
 const missionSnap = JSON.parse(missionsRaw);
+// Moons: the dated copy of JPL's two tables, counted by planet.
+const moonsRaw = await readFile(join(ROOT, 'content/moons.json'), 'utf8');
+const moonSnap = JSON.parse(moonsRaw);
+const moonCount = (p) => moonSnap.moons.filter((m) => m.planet === p).length;
+const MOON_LIST = new Map(Object.entries(PLANETS).filter(([, x]) => x.n).map(([p, x]) => [`OMN-OBJ-${String(x.n).padStart(8, '0')}`, p]));
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -90,6 +96,7 @@ const counts = {
   galaxies: gal.count,
   black_holes: bh.count,
   missions: missionSnap.missions.length,
+  moons: moonSnap.moons.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -260,11 +267,13 @@ function atlas(l) {
 <p class="note">${es ? 'El Grupo Local y sus alrededores. Un mapa que puedes girar; cada galaxia con su número, su página y sus fuentes.' : 'The Local Group and its surroundings. A map you can turn; each galaxy with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, '/atlas/galaxies/')}">${es ? 'Abrir el mapa' : 'Open the map'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Agujeros negros con masa medida' : 'Black holes with measured masses', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'En el centro de galaxias' : 'At the centres of galaxies'}</p><p class="big">${big(bh.centre, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Nacidos de estrellas' : 'Born from stars'}</p><p class="big">${big(bh.star, l)}</p></div></div>
 <p class="note">${es ? `De unos pocos Soles a miles de millones, en una sola escala. Incluye ${big(bh.merger, l)} nacidos del choque de dos, captados por sus ondas gravitacionales. Cada uno con su número, su página y sus fuentes.` : `From a few Suns to billions, on one scale. It includes ${big(bh.merger, l)} born from the collision of two, caught by their gravitational waves. Each with its number, its page and its sources.`}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, BH_PATH)}">${es ? 'Ver la escala' : 'See the scale'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Lunas del Sistema Solar' : 'Moons of the Solar System', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Lunas con órbita conocida' : 'Moons with a known orbit'}</p><p class="big">${big(moonSnap.moons.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'De Saturno' : 'Saturn\'s'}</p><p class="big">${big(moonCount('Saturn'), l)}</p></div></div>
+<p class="note">${es ? 'Cada luna a su distancia de su planeta, con su vuelta y su tamaño si se midió. Cada una con su número, su página y sus fuentes.' : 'Each moon at its distance from its planet, with its turn and its size where measured. Each with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MOONS_PATH)}">${es ? 'Ver las lunas' : 'See the moons'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
-    + nextSection(d, l);
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
+    + nextSection(d, l, { alt: false });
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -278,6 +287,8 @@ ${parent ? `<dt>${es ? 'Dentro de' : 'Inside'}</dt><dd><a href="${href(l, `/atla
 ${ks.length ? `<dt>${es ? 'Contiene' : 'Holds'}</dt><dd>${ks.map((k) => `<a href="${href(l, `/atlas/${k.id}/`)}">${esc(tr(k.name, l))}</a>`).join(' · ')}</dd>` : ''}
 ${o.aliases && o.aliases.length ? `<dt>${es ? 'Otros nombres' : 'Other names'}</dt><dd>${o.aliases.map(esc).join(' · ')}</dd>` : ''}
 ${GALAXY_LIST.has(o.id) ? `<dt>${es ? 'Lista' : 'List'}</dt><dd><a href="${href(l, '/atlas/galaxies/')}">${es ? 'Galaxias cercanas' : 'Nearby galaxies'}</a></dd>` : ''}
+${MOON_LIST.has(o.id) && moonCount(MOON_LIST.get(o.id)) ? `<dt>${es ? 'Lunas con órbita calculada por JPL' : 'Moons with an orbit computed by JPL'}</dt><dd><a href="${href(l, MOONS_PATH)}#${PLANETS[MOON_LIST.get(o.id)].key}">${big(moonCount(MOON_LIST.get(o.id)), l)}</a></dd>` : ''}
+${o.id === 'OMN-OBJ-00000020' ? `<dt>${es ? 'Lista' : 'List'}</dt><dd><a href="${href(l, MOONS_PATH)}">${es ? 'Lunas del Sistema Solar' : 'Moons of the Solar System'}</a></dd>` : ''}
 ${BH_LIST.has(o.id) ? `<dt>${es ? 'Lista' : 'List'}</dt><dd><a href="${href(l, BH_PATH)}">${es ? 'Agujeros negros con masa medida' : 'Black holes with measured masses'}</a></dd>` : ''}
 <dt>${es ? 'Datos' : 'Data'}</dt><dd><a href="/api/v1/objects/${o.id}.json">JSON</a></dd>
 </dl>`;
@@ -507,6 +518,52 @@ ${left.length ? `<li>${es ? 'Quedan fuera, porque JPL no da su posición de hoy:
 </ol>`, { alt: true })
     + data('missions-i18n', { ...i18n, count: undefined, one: es ? 'nave' : 'spacecraft', many: es ? 'naves' : 'spacecraft' });
   page(l, MISSIONS_PATH, { title: es ? 'Misiones espaciales' : 'Space missions', desc: lead, body, scripts: ['/missions.js'], current: 'observatory' });
+}
+
+function moonsPage(l) {
+  const es = l === 'es';
+  const all = moonSnap.moons, back = all.filter((m) => m.orbit.i_deg > 90).length, sized = all.filter((m) => m.body && m.body.radius_km).length;
+  const order = ['Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  const lead = es ? `Las ${big(all.length, l)} lunas del Sistema Solar con órbita calculada por la NASA (JPL). Cada una con su número.` : `The ${big(all.length, l)} moons of the Solar System with an orbit computed by NASA (JPL). Each with its number.`;
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'Dorado: giran como su planeta. Azul: giran al revés.' : 'Gold: they go round the way their planet turns. Blue: the other way.',
+    hint: es ? 'Toca un punto para ver la luna.' : 'Touch a dot to see the moon.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    names: { 20: es ? 'Luna' : 'Moon' }, planets: Object.fromEntries(order.map((p) => [p, es ? PLANETS[p].es : PLANETS[p].en])), keys: Object.fromEntries(order.map((p) => [PLANETS[p].key, p])),
+    km: 'km', million: es ? 'millones de km' : 'million km', h: es ? 'horas' : 'hours', d: es ? 'días' : 'days', y: es ? 'años' : 'years',
+    back: es ? 'Al revés' : 'Other way', fwd: es ? 'Como su planeta' : 'With its planet', none2: '—', moonsWord: es ? 'lunas' : 'moons', oneMoon: es ? 'luna' : 'moon',
+    cols: es ? { name: 'Luna', planet: 'Planeta', dist: 'Distancia al planeta', turn: 'Una vuelta', size: 'Ancho (km)', way: 'Sentido' } : { name: 'Moon', planet: 'Planet', dist: 'Distance from planet', turn: 'One turn', size: 'Width (km)', way: 'Direction' },
+    ticks: es ? ['1,000 km', '10,000', '100,000', '1 millón', '10 millones', '100 millones'] : ['1,000 km', '10,000', '100,000', '1 million', '10 million', '100 million'],
+    label: es ? 'Cada planeta con sus lunas, a su distancia. La misma información está en la lista de abajo.' : 'Each planet with its moons, at their distances. The same information is in the list below.',
+  };
+  const chips = [['all', L('All', 'Todas')], ...order.filter((p) => moonCount(p)).map((p) => [PLANETS[p].key, L(PLANETS[p].en, PLANETS[p].es)])];
+  const tile = (label, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const S = moonSnap.sources;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Lunas del Sistema Solar' : 'Moons of the Solar System', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-moons><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Lunas' : 'Moons', big(all.length, l))}${tile(es ? 'De Saturno' : 'Saturn\'s', big(moonCount('Saturn'), l))}${tile(es ? 'De Júpiter' : 'Jupiter\'s', big(moonCount('Jupiter'), l))}${tile(es ? 'Giran al revés' : 'Go the other way', big(back, l))}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Sistemas' : 'Systems', es ? 'Cada planeta y sus lunas' : 'Each planet and its moons', `<div class="plot scale"><svg data-systems role="img" aria-label="${esc(i18n.label)}"></svg>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Cada punto es una luna, a su distancia media del planeta. Hacia la derecha, cada marca vale diez veces la anterior. El tamaño del punto sigue el de la luna cuando se midió. Dorado: giran como su planeta. Azul: giran al revés, casi todas lejanas y pequeñas.' : 'Each dot is a moon, at its mean distance from the planet. To the right, each mark is ten times the one before. The size of the dot follows the moon\'s when it was measured. Gold: they go round the way their planet turns. Blue: the other way, almost all far and small.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'Planeta por planeta, de la más cercana a la más lejana' : 'Planet by planet, from the nearest to the farthest', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre o número' : 'Name or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="moons"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Luna' : 'Moon'}.</strong> ${es ? 'Un cuerpo que gira alrededor de un planeta, o de un planeta enano como Plutón.' : 'A body that goes around a planet, or around a dwarf planet such as Pluto.'}</li>
+<li><strong>${es ? 'Gira al revés' : 'Goes the other way'}.</strong> ${es ? 'Da vueltas en sentido contrario al giro de su planeta. Casi siempre son lunas lejanas y pequeñas, quizá atrapadas tiempo después de que el planeta se formó.' : 'It goes around against the turn of its planet. Almost always far and small moons, perhaps captured long after the planet formed.'}</li>
+<li><strong>${es ? 'Nombre provisional' : 'Provisional name'}.</strong> ${es ? 'Como «S/2023 S 57»: S de satélite, el año del hallazgo, la inicial del planeta y un número. Lo usa hasta que recibe un nombre.' : 'Like "S/2023 S 57": S for satellite, the year it was found, the planet\'s initial and a number. It keeps it until it gets a name.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Dos tablas de la NASA (JPL):' : 'Two tables of NASA (JPL):'} <a href="${S.orbits.url}" rel="noopener">${es ? 'órbitas' : 'orbits'}</a> ${es ? 'y' : 'and'} <a href="${S.bodies.url}" rel="noopener">${es ? 'tamaño y masa' : 'size and mass'}</a>. ${es ? 'Copia tomada el' : 'Copy taken on'} ${date(moonSnap.retrieved, l)}: <a href="/api/v1/moons/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? `Solo lunas con órbita calculada por JPL. La NASA cuenta a veces más lunas: las recién halladas pueden no tener órbita aún. Tamaño y masa medidos: ${big(sized, l)} de ${big(all.length, l)}.` : `Only moons with an orbit computed by JPL. NASA sometimes counts more moons: newly found ones may not have an orbit yet. Size and mass measured: ${big(sized, l)} of ${big(all.length, l)}.`}</li>
+<li>${es ? 'Cada valor cita el estudio de donde sale. Si una luna aparece dos veces, se usa su órbita más reciente.' : 'Each value cites the study it comes from. If a moon appears twice, its most recent orbit is used.'}</li>
+<li>${es ? 'La Luna conserva su número, 20. Las demás se numeraron planeta por planeta, de la más cercana a la más lejana.' : 'The Moon keeps its number, 20. The rest were numbered planet by planet, from the nearest to the farthest.'}</li>
+<li>${es ? 'Cálculo de Omniarch: la masa como veces la de la Luna, con los GM publicados. Todo lo demás es tal como lo publica JPL.' : 'Omniarch\'s calculation: mass as times the Moon\'s, from the published GM values. Everything else is as JPL publishes it.'}</li>
+</ol>`)
+    + data('moons-i18n', i18n);
+  page(l, MOONS_PATH, { title: es ? 'Lunas del Sistema Solar' : 'Moons of the Solar System', desc: lead, body, scripts: ['/moons.js'], current: 'atlas' });
 }
 
 function blackHolesPage(l) {
@@ -778,6 +835,8 @@ function apiPage(l) {
     ['/api/v1/black-holes/source.json', L('Black holes: the copy of the two source tables, as taken.', 'Agujeros negros: la copia de las dos tablas fuente, tal como se tomó.')],
     ['/api/v1/live/dsn', L('Live. Spacecraft NASA\'s Deep Space Network is talking to now: antenna, signal, distance, light time. Refreshed every minute.', 'En vivo. Naves con las que la Red del Espacio Profundo de NASA habla ahora: antena, señal, distancia, tiempo de la luz. Se renueva cada minuto.')],
     ['/api/v1/missions/index.json', L('Space missions: where each spacecraft is (JPL Horizons, every three hours) and when Earth last received its signal.', 'Misiones espaciales: dónde está cada nave (JPL Horizons, cada tres horas) y cuándo recibió la Tierra su señal por última vez.')],
+    ['/api/v1/moons/index.json', L('Moons of the Solar System: every moon with an orbit computed by JPL, its distance, period, tilt, size and mass where measured, one file.', 'Lunas del Sistema Solar: cada luna con órbita calculada por JPL, su distancia, periodo, inclinación, tamaño y masa si se midieron, un archivo.')],
+    ['/api/v1/moons/source.json', L('Moons: the copy of JPL\'s two tables, as taken.', 'Lunas: la copia de las dos tablas de JPL, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -802,7 +861,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); atlas(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); atlas(l); moonsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -844,6 +903,7 @@ put('api/v1/neighbours/source.json', nearbyRaw);
 put('api/v1/galaxies/source.json', galaxyRaw);
 put('api/v1/black-holes/source.json', bhRaw);
 put('api/v1/missions/source.json', missionsRaw);
+put('api/v1/moons/source.json', moonsRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

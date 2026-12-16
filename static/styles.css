@@ -423,3 +423,13 @@ td .sub.ph { display: none; }
   .table-wrap[data-neo] th:nth-child(4), .table-wrap[data-neo] td:nth-child(4), .table-wrap[data-neo] th:nth-child(5), .table-wrap[data-neo] td:nth-child(5) { display: none; }
   .table-wrap[data-neo] td { white-space: normal; }
 }
+
+/* Moons: same table rules as the other lists */
+@media (max-width: 1023px) { table.moons th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.moons th:nth-child(2), table.moons td:nth-child(2), table.moons th:nth-child(5), table.moons td:nth-child(5), table.moons th:nth-child(6), table.moons td:nth-child(6) { display: none; }
+  table.moons th:first-child, table.moons td:first-child { width: 99%; }
+  table.moons th, table.moons td { padding-right: .7rem; }
+  table.moons th:last-child, table.moons td:last-child { padding-right: 0; }
+  table.moons td .sub.mono { white-space: normal; }
+}
