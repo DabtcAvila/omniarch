@@ -109,3 +109,32 @@
     })
     .catch(() => { const tr = el('tr'), td = el('td', 'muted', T.fail); td.colSpan = 5; tr.append(td); rows.replaceChildren(tr); });
 })();
+
+// Space weather: NOAA's storm scale now and for three days, and the Kp index (last day observed, then predicted).
+(() => {
+  'use strict';
+  const box = document.querySelector('[data-space]'), i18n = document.getElementById('space-i18n');
+  if (!box || !i18n) return;
+  const T = JSON.parse(i18n.textContent), es = document.documentElement.lang === 'es';
+  const set = (k, v) => { const e = document.querySelector(`[data-space="${k}"]`); if (e) e.textContent = v; };
+  const level = (kp) => (kp == null ? '' : kp >= 5 ? T.storm : kp >= 4 ? T.unsettled : T.calm);
+  fetch('/api/v1/live/space-weather', { headers: { accept: 'application/json' } })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => {
+      const g = d.now.geomagnetic_storm ?? 0;
+      set('g', g ? `G${g}` : T.g[0]); set('g-text', `${g ? T.g[g] + ' · ' : ''}${T.aurora[g]}`);
+      set('kp', d.now.kp != null ? String(d.now.kp) : '—'); set('kp-text', level(d.now.kp));
+      const top = Math.max(0, ...d.next_days.map((x) => x.g || 0));
+      set('next', top ? `G${top}` : T.g[0]); set('next-text', T.aurora[top]);
+      const bars = document.querySelector('[data-space="bars"]');
+      if (bars) bars.replaceChildren(...d.kp.map((x) => {
+        const b = document.createElement('span');
+        b.style.height = `${Math.max(4, (x.kp / 9) * 100)}%`;
+        b.className = `${x.kind === 'predicted' ? 'p' : 'o'}${x.kp >= 5 ? ' s' : ''}`;
+        b.title = `${new Date(x.at).toLocaleString(es ? 'es-MX' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })} · Kp ${x.kp}`;
+        return b;
+      }));
+      set('date', `${T.at}: ${new Date(d.retrieved).toLocaleString(es ? 'es-MX' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`);
+    })
+    .catch(() => { set('g', '—'); set('kp', '—'); set('next', '—'); set('date', T.fail); });
+})();

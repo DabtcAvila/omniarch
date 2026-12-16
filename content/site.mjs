@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.17.0',
+  version: '1.18.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -47,9 +47,8 @@ export const divisions = [
   {
     slug: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, state: 'working',
     line: { en: 'Real sky data, with sources.', es: 'Datos reales del cielo, con fuente.' },
-    now: { en: '8 planets, and which ones are seen tonight. 3 live feeds. {missions} space missions followed: where each one is, and whether Earth is talking to it. Eclipses up to 2040, the phases of the Moon and {meteors} meteor showers.', es: '8 planetas, y cuáles se ven esta noche. 3 fuentes en vivo. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella. Eclipses hasta 2040, fases de la Luna y {meteors} lluvias de estrellas.' },
+    now: { en: '8 planets, and which ones are seen tonight. 4 live feeds, space weather among them. {missions} space missions followed: where each one is, and whether Earth is talking to it. Eclipses up to 2040, the phases of the Moon and {meteors} meteor showers.', es: '8 planetas, y cuáles se ven esta noche. 4 fuentes en vivo, entre ellas el clima espacial. {missions} misiones espaciales seguidas: dónde está cada una y si la Tierra habla con ella. Eclipses hasta 2040, fases de la Luna y {meteors} lluvias de estrellas.' },
     next: [
-      { en: 'Space weather: the Sun\'s activity and the chance of auroras, from NOAA.', es: 'Clima espacial: la actividad del Sol y la posibilidad de auroras, desde NOAA.' },
       { en: 'The International Space Station: where it is now and when it passes over.', es: 'La Estación Espacial Internacional: dónde está ahora y cuándo pasa.' },
       { en: 'Star catalogue from ESA Gaia.', es: 'Catálogo de estrellas de ESA Gaia.' },
     ],
@@ -165,6 +164,7 @@ export const stages = [
       { en: 'Done: meteor showers, with the date of each peak and where they come from', es: 'Hecho: lluvias de estrellas, con la fecha de cada máximo y de dónde vienen' },
       { en: 'Done: the search asks SIMBAD about objects Omniarch does not hold yet', es: 'Hecho: la búsqueda consulta SIMBAD sobre objetos que Omniarch aún no tiene' },
       { en: 'Done: the planets tonight, from JPL Horizons', es: 'Hecho: los planetas esta noche, desde JPL Horizons' },
+      { en: 'Done: space weather, live from NOAA', es: 'Hecho: clima espacial, en vivo desde NOAA' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

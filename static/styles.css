@@ -488,3 +488,9 @@ table.phases td { width: 25%; vertical-align: top; }
   table.planets-now th:nth-child(4), table.planets-now td:nth-child(4), table.planets-now th:nth-child(5), table.planets-now td:nth-child(5) { display: none; }
   table.planets-now td { white-space: normal; padding-right: .6rem; }
 }
+
+/* Space weather: the Kp index as bars, observed (solid) then predicted (outlined); a storm in gold */
+.kp-bars { display: flex; align-items: flex-end; gap: 2px; height: 4.5rem; margin: 1.2rem 0 .4rem; border-bottom: 1px solid var(--line-2); }
+.kp-bars span { flex: 1; background: var(--titanium); opacity: .7; min-width: 2px; }
+.kp-bars span.p { background: transparent; border: 1px solid var(--titanium); border-bottom: 0; opacity: .6; }
+.kp-bars span.s { background: var(--gold); border-color: var(--gold); opacity: 1; }

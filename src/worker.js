@@ -1,6 +1,6 @@
 // OMNIARCH — the part of the site that runs code.
 // Plain pages and the base JSON are files. This Worker adds:
-//   1. three relays to public science feeds (so the browser never talks to third parties),
+//   1. relays to public science feeds (so the browser never talks to third parties),
 //   2. the catalogue of other worlds, the nearby stars, the nearby galaxies and the black holes with measured masses:
 //      pages and data made from the database,
 //   3. Earth's name system: every top-level Internet name,
@@ -30,6 +30,7 @@ const FEEDS = {
   '/api/v1/live/neo': { ttl: 3600, load: neo },
   '/api/v1/live/exoplanets': { ttl: 21600, load: exoplanets },
   '/api/v1/live/dsn': { ttl: 60, load: dsnNow },
+  '/api/v1/live/space-weather': { ttl: 600, load: spaceWeather },
 };
 
 const HEADERS = {
@@ -391,6 +392,25 @@ async function neo() {
     scope: 'Objects passing within 0.05 au (7.5 million km) of Earth in the next 60 days. Distance range is the 3-sigma uncertainty.',
     count: items.length,
     items,
+  };
+}
+
+// Space weather, from NOAA's Space Weather Prediction Center: the storm scales now and for three days, and the
+// planetary Kp index every three hours (observed, estimated and predicted).
+async function spaceWeather() {
+  const [scales, kp] = await Promise.all([upstream('https://services.swpc.noaa.gov/products/noaa-scales.json'), upstream('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')]);
+  const n = (x) => (x == null || x === '' ? null : Number(x));
+  const now = scales['0'] || {};
+  const days = ['1', '2', '3'].map((k) => scales[k]).filter(Boolean).map((d) => ({ date: d.DateStamp, g: n(d.G && d.G.Scale), radio_minor_prob: n(d.R && d.R.MinorProb), radio_major_prob: n(d.R && d.R.MajorProb), radiation_prob: n(d.S && d.S.Prob) }));
+  const series = kp.map((x) => ({ at: `${x.time_tag}Z`, kp: n(x.kp), kind: x.observed, g: x.noaa_scale ? Number(String(x.noaa_scale).replace('G', '')) : 0 }));
+  const t = Date.now(), past = series.filter((x) => Date.parse(x.at) <= t && x.kind !== 'predicted');
+  const latest = past[past.length - 1] || null;
+  return {
+    source: { name: 'NOAA Space Weather Prediction Center', url: 'https://www.swpc.noaa.gov/' },
+    scales_explained: 'https://www.swpc.noaa.gov/noaa-scales-explanation',
+    now: { at: `${now.DateStamp}T${now.TimeStamp}Z`, geomagnetic_storm: n(now.G && now.G.Scale), solar_radiation_storm: n(now.S && now.S.Scale), radio_blackout: n(now.R && now.R.Scale), kp: latest ? latest.kp : null, kp_at: latest ? latest.at : null },
+    next_days: days,
+    kp: series.filter((x) => Date.parse(x.at) >= t - 24 * 3600e3 && Date.parse(x.at) <= t + 3 * 86400e3),
   };
 }
 
