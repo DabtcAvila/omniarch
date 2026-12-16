@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.23.0',
+  version: '1.24.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -57,7 +57,7 @@ export const divisions = [
     line: { en: 'Every object has a page and a number.', es: 'Cada objeto tiene página y número.' },
     now: { en: '{planets} planets, their {stars} stars, {neighbours} neighbours of the Sun, {galaxies} nearby galaxies, {black_holes} black holes with measured masses, {moons} moons, {asteroids} asteroids that could be dangerous, {bright} naked-eye stars, {comets} comets, {dwarfs} dwarf planets, the {messier} objects of the Messier catalogue, {ngc} galaxies, clusters and nebulae of the NGC and IC catalogues and {missions} spacecraft catalogued. {objects} objects registered by hand.', es: '{planets} planetas, sus {stars} estrellas, {neighbours} vecinas del Sol, {galaxies} galaxias cercanas, {black_holes} agujeros negros con masa medida, {moons} lunas, {asteroids} asteroides que podrían ser peligrosos, {bright} estrellas a simple vista, {comets} cometas, {dwarfs} planetas enanos, los {messier} objetos del catálogo Messier, {ngc} galaxias, cúmulos y nebulosas de los catálogos NGC e IC y {missions} naves espaciales catalogados. {objects} objetos registrados a mano.' },
     next: [
-      { en: 'The NGC galaxies that host black holes and supernovae, linked.', es: 'Enlazar las galaxias del NGC con sus agujeros negros y supernovas.' },
+      { en: 'Supernovae seen in other galaxies, linked to the galaxy.', es: 'Supernovas vistas en otras galaxias, enlazadas con su galaxia.' },
     ],
   },
   {
@@ -170,6 +170,7 @@ export const stages = [
       { en: 'Done: the International Space Station, where it is and when it passes over you', es: 'Hecho: la Estación Espacial Internacional, dónde está y cuándo pasa sobre ti' },
       { en: 'Done: the NGC and IC catalogues, from OpenNGC', es: 'Hecho: los catálogos NGC e IC, desde OpenNGC' },
       { en: 'Done: distances to 3,924 galaxies, from Cosmicflows-4', es: 'Hecho: distancias a 3,924 galaxias, desde Cosmicflows-4' },
+      { en: 'Done: black holes linked to their galaxies in the NGC and IC', es: 'Hecho: agujeros negros enlazados con sus galaxias del NGC e IC' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

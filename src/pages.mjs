@@ -378,7 +378,7 @@ function bhRows(b, l) {
 const bhFamily = (b, l) => (b.family === 'centre' ? T(l, 'At the centre of a galaxy', 'En el centro de una galaxia') : b.family === 'merger' ? T(l, 'Born from a collision of two black holes', 'Nacido del choque de dos agujeros negros') : T(l, 'Born from a star', 'Nacido de una estrella'));
 // b: the record from the list (null if the list no longer holds it). ctx: { inside: { n, name } | null }.
 export function blackHolePage(l, o, b, ctx, history) {
-  const insideName = ctx.inside ? galaxyName(ctx.inside.n, ctx.inside.name, l, true) : null;
+  const insideName = ctx.inside ? galaxyName(ctx.inside.n, l === 'es' && ctx.inside.es ? ctx.inside.es : ctx.inside.name, l, true) : null;
   const id = objId(o.n), name = b ? (!b.own && insideName ? T(l, `Black hole in ${insideName}`, `Agujero negro de ${insideName}`) : bhName(b, l)) : o.name;
   let lead = T(l, 'A black hole.', 'Un agujero negro.');
   if (b) {
@@ -403,7 +403,7 @@ export function blackHolePage(l, o, b, ctx, history) {
     [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
     [T(l, 'Kind', 'Tipo'), T(l, 'Black hole', 'Agujero negro')],
     b ? [T(l, 'Family', 'Familia'), esc(bhFamily(b, l))] : null,
-    ctx.inside ? [T(l, 'Inside', 'Dentro de'), link(l, ctx.inside.n, galaxyName(ctx.inside.n, ctx.inside.name, l))] : b && b.family === 'centre' ? [T(l, 'Inside', 'Dentro de'), esc(b.host)] : null,
+    ctx.inside ? [T(l, 'Inside', 'Dentro de'), link(l, ctx.inside.n, galaxyName(ctx.inside.n, l === 'es' && ctx.inside.es ? ctx.inside.es : ctx.inside.name, l))] : b && b.family === 'centre' ? [T(l, 'Inside', 'Dentro de'), esc(b.host)] : null,
     b ? [T(l, 'Mass measured by', 'Masa medida por'), esc(bhMethod(b.method, l, true))] : null,
     names.length ? [T(l, 'Other names', 'Otros nombres'), names.map(esc).join(' · ')] : null,
     [T(l, 'List', 'Lista'), `<a href="${href(l, BH_PATH)}">${T(l, 'Black holes with measured masses', 'Agujeros negros con masa medida')}</a>`],
@@ -762,7 +762,10 @@ const pcWords = (published, pc, l) => {
   const w = { pc: ['parsecs', 'pársecs'], kpc: ['kiloparsecs', 'kilopársecs'], Mpc: ['megaparsecs', 'megapársecs'] }[u] || [u, u];
   return `${new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US', { maximumFractionDigits: 6 }).format(Number(v))} ${w[l === 'es' ? 1 : 0]}`;
 };
-export function messierPage(l, o, m, source, history) {
+// Links to the black holes a galaxy holds.
+const holesRow = (l, holes) => (holes && holes.length ? [T(l, holes.length > 1 ? 'Black holes' : 'Black hole', holes.length > 1 ? 'Agujeros negros' : 'Agujero negro'), holes.map((h) => `<a href="${href(l, `/atlas/${objId(h.n)}/`)}">${esc(h.family === 'centre' ? T(l, 'at its centre', 'en su centro') : T(l, 'in it', 'en ella'))}</a> <span class="id">${objId(h.n)}</span>`).join('<br>')] : null);
+
+export function messierPage(l, o, m, source, history, holes = []) {
   const id = objId(o.n), name = m ? messierName(m, l) : o.name, k = m ? messierKind(m) : null, con = m && m.con ? CONS[m.con][l === 'es' ? 'es' : 'en'] : null;
   const ly = m && m.distance ? m.distance.pc * PC_LY : null, lySig = m && m.distance && m.distance.plus == null ? 1 : 2;
   const lead = m ? T(l, `${k.en}${con ? `, in ${con}` : ''}.${ly ? ` ${inWords(ly, l, 'light-years', 'años luz', lySig)} away.` : ''} Number ${m.messier} of Charles Messier's catalogue (1781).`, `${k.es}${con ? `, en ${con}` : ''}.${ly ? ` A ${inWords(ly, l, 'light-years', 'años luz', lySig)}.` : ''} Número ${m.messier} del catálogo de Charles Messier (1781).`) : T(l, 'An object of the Messier catalogue.', 'Un objeto del catálogo Messier.');
@@ -793,6 +796,7 @@ export function messierPage(l, o, m, source, history) {
     [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
     [T(l, 'Kind', 'Tipo'), esc(k ? k[l === 'es' ? 'es' : 'en'] : o.kind)],
     k && k.kind !== 'galaxy' ? [T(l, 'Inside', 'Dentro de'), `<a href="${href(l, `/atlas/${MILKY_WAY}/`)}">${T(l, 'Milky Way', 'Vía Láctea')}</a>`] : null,
+    holesRow(l, holes),
     also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
     [T(l, 'List', 'Lista'), `<a href="${href(l, MESSIER_PATH)}">${T(l, 'The Messier catalogue', 'El catálogo Messier')}</a>`],
     [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
@@ -805,11 +809,12 @@ export function messierPage(l, o, m, source, history) {
   return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
 }
 
-export function messierJson(o, m, source, history) {
+export function messierJson(o, m, source, history, holes = []) {
   const id = objId(o.n);
   return {
     id, class: 'OBJ', kind: o.kind, name: m ? messierName(m, 'en') : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
     messier: m ? { number: m.messier, simbad_name: m.simbad, simbad_kind: m.otype, kind: messierKind(m).en, names: messierAlso(m), constellation: m.con, ra_deg: m.ra, dec_deg: m.dec, magnitude_v: m.v, size_arcmin: m.size_arcmin, shape_class: m.morph, distance: m.distance ? { parsecs: m.distance.pc, plus: m.distance.plus, minus: m.distance.minus, light_years: Number((m.distance.pc * PC_LY).toPrecision(4)), method: m.distance.method, source: { name: citation(m.distance.bib), url: refUrl(m.distance.bib) }, measurements_in_simbad: m.distance.measurements } : null, source } : null,
+    black_holes: holes.map((h) => objId(h.n)),
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };
@@ -910,7 +915,7 @@ const ngcSrc = (d, field, info) => {
 };
 const HUBBLE_WORDS = (h, l) => { const s = String(h || ''); const w = /^E/.test(s) ? T(l, 'elliptical', 'elíptica') : /^S0/.test(s) ? T(l, 'lens-shaped', 'lenticular') : /^SB/.test(s) ? T(l, 'barred spiral', 'espiral con barra') : /^SAB/.test(s) ? T(l, 'spiral with a weak bar', 'espiral con barra débil') : /^S/.test(s) ? T(l, 'spiral', 'espiral') : /^I/.test(s) ? T(l, 'irregular', 'irregular') : ''; return w; };
 
-export function ngcPage(l, o, d, info, history) {
+export function ngcPage(l, o, d, info, history, holes = []) {
   const id = objId(o.n), k = d ? ngcType(d) : null;
   const common = d && d.common && d.common[0] ? (l === 'es' ? commonEs(d.common[0]) : d.common[0]) : null;
   const name = d ? (common ? `${common}` : d.name) : o.name;
@@ -942,6 +947,7 @@ export function ngcPage(l, o, d, info, history) {
     [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
     [T(l, 'Kind', 'Tipo'), esc(k ? k[l === 'es' ? 'es' : 'en'] : o.kind)],
     also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
+    holesRow(l, holes),
     [T(l, 'List', 'Lista'), `<a href="${href(l, NGC_PATH)}">${T(l, 'NGC and IC', 'NGC e IC')}</a>`],
     [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
     [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
@@ -954,12 +960,12 @@ export function ngcPage(l, o, d, info, history) {
   return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
 }
 
-export function ngcJson(o, d, info, history) {
+export function ngcJson(o, d, info, history, holes = []) {
   const id = objId(o.n);
   return {
     id, class: 'OBJ', kind: o.kind, name: d ? (d.common && d.common[0]) || d.name : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
     ngc: d ? { ...d, kind_words: ngcType(d).en, value_source_codes: info.value_sources } : null,
-    source: info.source, licence: NGC_LICENCE,
+    black_holes: holes.map((h) => objId(h.n)), source: info.source, licence: NGC_LICENCE,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };

@@ -16,10 +16,10 @@ import { loadMoons, MOONS_SNAPSHOT } from './moons.mjs';
 import { loadAsteroids, ASTEROIDS_SNAPSHOT } from './asteroids.mjs';
 import { loadBright, BRIGHT_SNAPSHOT } from './bright.mjs';
 import { loadComets, COMETS_SNAPSHOT } from './comets.mjs';
-import { loadMessier, MESSIER_SNAPSHOT } from './messier.mjs';
+import { loadMessier, MESSIER_SNAPSHOT, messierName } from './messier.mjs';
 import { loadDwarfs, DWARFS_SNAPSHOT } from './dwarfs.mjs';
 import { refreshIss } from './iss.mjs';
-import { loadNgc, NGC_SNAPSHOT } from './ngc.mjs';
+import { loadNgc, NGC_SNAPSHOT, commonEs } from './ngc.mjs';
 import { dsnNow, logDsn, refreshMissions, missionsIndex, loadMissions, spacecraftOf, MISSIONS_SNAPSHOT } from './missions.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
@@ -167,6 +167,11 @@ async function galaxy(db, o, lang, asJson) {
   return page(galaxyPage(lang, o, g, ctx, history));
 }
 
+// The black holes a galaxy holds: matched by position to it when loaded, or named after it (NGC/IC name).
+const holesIn = async (db, n) => {
+  const k = await db.prepare('SELECT key FROM ngc WHERE n = ?').bind(n).first();
+  return (await db.prepare("SELECT n, json_extract(data, '$.family') AS family FROM black_holes WHERE json_extract(data, '$.inside') = ?1 OR json_extract(data, '$.host') = ?2").bind(n, k ? k.key : '-').all()).results;
+};
 // A black hole: its record in the list, and the galaxy that holds it.
 async function blackHole(db, o, lang, asJson) {
   const [r, history] = await Promise.all([db.prepare('SELECT data FROM black_holes WHERE n = ?').bind(o.n).first(), historyOf(db, o.n)]);
@@ -177,6 +182,11 @@ async function blackHole(db, o, lang, asJson) {
     inside = { n: b.inside, name: g ? g.name : Object.values(HAND).find((h) => h.n === b.inside)?.name || null };
     if (!inside.name) inside = null;
   }
+  // Otherwise, its galaxy in the NGC or IC catalogue, by name (a Messier galaxy keeps its Messier name).
+  if (b && !inside && /^(NGC|IC) \d/.test(b.host || '')) {
+    const g = await db.prepare("SELECT g.n, g.key, json_extract(g.data, '$.common[0]') AS common, m.data AS m FROM ngc g LEFT JOIN messier m ON m.n = g.n WHERE g.key = ?").bind(b.host).first();
+    if (g) { const m = g.m ? JSON.parse(g.m) : null; inside = { n: g.n, name: m ? messierName(m, 'en') : g.common ? `${g.common} (${g.key})` : g.key, es: m ? messierName(m, 'es') : g.common ? `${commonEs(g.common)} (${g.key})` : g.key }; }
+  }
   const ctx = { inside };
   if (asJson) return json(blackHoleJson(o, b, ctx, history), 200, 'public, max-age=300, s-maxage=3600');
   return page(blackHolePage(lang, o, b, ctx, history));
@@ -186,10 +196,10 @@ async function object(db, n, lang, asJson) {
   const o = await get(db, n);
   if (!o) return null;
   if (o.origin === 'ngc') {
-    const [r, info, history] = await Promise.all([db.prepare('SELECT data FROM ngc WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'ngc-info'").first(), historyOf(db, o.n)]);
+    const [r, info, history, holes] = await Promise.all([db.prepare('SELECT data FROM ngc WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'ngc-info'").first(), historyOf(db, o.n), holesIn(db, o.n)]);
     if (!info) return null;
     const d = r ? JSON.parse(r.data) : null, i = JSON.parse(info.body);
-    return asJson ? json(ngcJson(o, d, i, history), 200, 'public, max-age=300, s-maxage=3600') : page(ngcPage(lang, o, d, i, history));
+    return asJson ? json(ngcJson(o, d, i, history, holes), 200, 'public, max-age=300, s-maxage=3600') : page(ngcPage(lang, o, d, i, history, holes));
   }
   if (o.origin === 'dwarf') {
     const [r, info, history] = await Promise.all([db.prepare('SELECT data FROM dwarfs WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'dwarfs-info'").first(), historyOf(db, o.n)]);
@@ -199,10 +209,10 @@ async function object(db, n, lang, asJson) {
     return asJson ? json(dwarfJson(o, d, i, history), 200, 'public, max-age=300, s-maxage=3600') : page(dwarfPage(lang, o, d, i, history, moons));
   }
   if (o.origin === 'messier') {
-    const [r, info, history] = await Promise.all([db.prepare('SELECT data FROM messier WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'messier-info'").first(), historyOf(db, o.n)]);
+    const [r, info, history, holes] = await Promise.all([db.prepare('SELECT data FROM messier WHERE n = ?').bind(o.n).first(), db.prepare("SELECT body FROM blobs WHERE key = 'messier-info'").first(), historyOf(db, o.n), holesIn(db, o.n)]);
     if (!info) return null;
     const m = r ? JSON.parse(r.data) : null, source = JSON.parse(info.body).source;
-    return asJson ? json(messierJson(o, m, source, history), 200, 'public, max-age=300, s-maxage=3600') : page(messierPage(lang, o, m, source, history));
+    return asJson ? json(messierJson(o, m, source, history, holes), 200, 'public, max-age=300, s-maxage=3600') : page(messierPage(lang, o, m, source, history, holes));
   }
   if (o.kind === 'galaxy') return galaxy(db, o, lang, asJson);
   if (o.kind === 'blackhole') return blackHole(db, o, lang, asJson);
