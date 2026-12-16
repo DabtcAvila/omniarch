@@ -23,7 +23,7 @@ import { BH_HAND, BH_METHODS, BH_SOURCES, BH_PATH, middle, distLy } from './src/
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
 import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
-import { SKY_PATH, whereEs, whereEn } from './src/sky.mjs';
+import { SKY_PATH, METEORS_PATH, SHOWER_ES, whereEs, whereEn } from './src/sky.mjs';
 import { BRIGHT_PATH, CONS } from './src/bright.mjs';
 import { COMETS_PATH, nextReturn } from './src/comets.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
@@ -84,6 +84,9 @@ const brightSnap = JSON.parse(brightRaw);
 // Comets: the dated copy of JPL's numbered periodic comets.
 const cometsRaw = await readFile(join(ROOT, 'content/comets.json'), 'utf8');
 const cometSnap = JSON.parse(cometsRaw);
+// Meteor showers: the dated copy of the IAU Meteor Data Center's established showers.
+const meteorsRaw = await readFile(join(ROOT, 'content/meteors.json'), 'utf8');
+const meteorSnap = JSON.parse(meteorsRaw);
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -121,6 +124,7 @@ const counts = {
   asteroids: astSnap.asteroids.length,
   bright: brightSnap.stars.length,
   comets: cometSnap.comets.length,
+  meteors: meteorSnap.showers.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -669,18 +673,19 @@ function skyPage(l) {
     + section(l, es ? 'Eclipses' : 'Eclipses', es ? 'De aquí a 2040' : 'From now to 2040', `<div class="table-wrap"><table class="sky"><thead><tr><th>${es ? 'Fecha' : 'Date'}</th><th>${es ? 'Eclipse' : 'Eclipse'}</th><th class="n">${es ? 'Duración' : 'Duration'}</th><th>${es ? 'Dónde se ve' : 'Where it can be seen'}</th></tr></thead><tbody data-sky="eclipses"></tbody></table></div>
 <p class="src"><a href="${S.url}" rel="noopener">${esc(S.name)}</a>. ${es ? 'Hora del momento máximo, en tu zona horaria. La duración es la de la parte total o anular en el centro del camino (Sol), o la de la parte en la sombra (Luna).' : 'Time of the greatest moment, in your time zone. The duration is that of the total or annular part at the centre of the path (Sun), or of the part in the shadow (Moon).'}</p>
 <p class="note">${es ? 'Mirar el Sol sin un filtro hecho para eso daña los ojos, también durante un eclipse.' : 'Looking at the Sun without a filter made for it harms the eyes, also during an eclipse.'}</p>`, { alt: true })
+    + section(l, es ? 'Meteoros' : 'Meteors', es ? 'Lluvias de estrellas' : 'Meteor showers', `<p class="prose">${es ? `Las ${big(meteorSnap.showers.length, l)} lluvias de estrellas establecidas por la IAU, con la fecha de su máximo cada año y el cometa del que vienen.` : `The ${big(meteorSnap.showers.length, l)} meteor showers established by the IAU, with the date of their peak each year and the comet they come from.`}</p>`, { aside: `<a class="btn" href="${href(l, METEORS_PATH)}">${es ? 'Ver las lluvias' : 'See the showers'}</a>` })
     + section(l, es ? 'Luna' : 'Moon', es ? 'Fases de los próximos meses' : 'Phases of the coming months', `<div class="table-wrap"><table class="phases"><thead><tr><th>${i18n.phases.new}</th><th>${i18n.phases.first}</th><th>${i18n.phases.full}</th><th>${i18n.phases.last}</th></tr></thead><tbody data-sky="phases"></tbody></table></div>
-<p class="src"><a href="${S.phases}" rel="noopener">${es ? 'Fases de la Luna 2001–2100, NASA' : 'Phases of the Moon 2001–2100, NASA'}</a>. ${es ? 'En tu zona horaria.' : 'In your time zone.'}</p>`)
+<p class="src"><a href="${S.phases}" rel="noopener">${es ? 'Fases de la Luna 2001–2100, NASA' : 'Phases of the Moon 2001–2100, NASA'}</a>. ${es ? 'En tu zona horaria.' : 'In your time zone.'}</p>`, { alt: true })
     + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
 <li><strong>${es ? 'Eclipse de Sol' : 'Solar eclipse'}.</strong> ${es ? 'La Luna pasa entre la Tierra y el Sol. Total: lo tapa por completo y se hace de noche unos minutos. Anular: queda un anillo de Sol. Parcial: tapa una parte. Híbrido: total en unos lugares, anular en otros. Solo se ve en una franja de la Tierra.' : 'The Moon passes between Earth and the Sun. Total: it covers it completely and night falls for a few minutes. Annular: a ring of Sun is left. Partial: it covers part of it. Hybrid: total in some places, annular in others. It is seen only along a strip of Earth.'}</li>
 <li><strong>${es ? 'Eclipse de Luna' : 'Lunar eclipse'}.</strong> ${es ? 'La Tierra pasa entre el Sol y la Luna. Total: la Luna entra entera en la sombra y se ve rojiza. Parcial: entra una parte. Penumbral: solo se oscurece un poco; cuesta notarlo. Se ve desde toda la mitad de la Tierra donde es de noche.' : 'Earth passes between the Sun and the Moon. Total: the Moon goes fully into the shadow and looks reddish. Partial: part of it does. Penumbral: it only dims a little; hard to notice. It is seen from the whole half of Earth where it is night.'}</li>
 <li><strong>${es ? 'Fases de la Luna' : 'Phases of the Moon'}.</strong> ${es ? 'Cuánto de su cara iluminada vemos. Nueva: nada. Cuarto creciente y menguante: la mitad. Llena: toda.' : 'How much of its lit face we see. New: none. First and last quarter: half. Full: all of it.'}</li>
-</ul>`, { alt: true })
+</ul>`)
     + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas del calendario' : 'Rules of the calendar', `<ol class="list prose">
 <li>${es ? 'Fuente: el sitio de eclipses de la NASA, cálculos de Fred Espenak (NASA Goddard). La NASA permite reproducir estos datos con su crédito. Copia tomada el' : 'Source: NASA\'s eclipse site, calculations by Fred Espenak (NASA Goddard). NASA allows reproducing these data with credit. Copy taken on'} ${date(skySnap.retrieved, l)}: <a href="/api/v1/sky/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
 <li>${es ? 'Las tablas de eclipses dan la hora en tiempo dinámico, unos 69 segundos adelante de la hora universal. Omniarch resta esos segundos y la muestra en tu zona horaria; puede variar un minuto.' : 'The eclipse tables give the time in dynamical time, about 69 seconds ahead of universal time. Omniarch takes those seconds off and shows it in your time zone; it may be a minute off.'}</li>
 <li>${es ? 'Las regiones donde se ve cada eclipse son las que escribe la NASA, traducidas por Omniarch.' : 'The regions where each eclipse can be seen are as NASA writes them.'}</li>
-</ol>`)
+</ol>`, { alt: true })
     + `</div>` + data('sky-i18n', i18n) + data('sky-data', skyData(l));
   page(l, SKY_PATH, { title: es ? 'Calendario del cielo' : 'Calendar of the sky', desc: lead, body, scripts: ['/sky.js'], current: 'observatory' });
 }
@@ -769,6 +774,41 @@ function cometsPage(l) {
 </ol>`)
     + data('comets-i18n', i18n);
   page(l, COMETS_PATH, { title: es ? 'Cometas' : 'Comets', desc: lead, body, scripts: ['/comets.js'], current: 'atlas' });
+}
+
+function meteorsPage(l) {
+  const es = l === 'es';
+  const all = meteorSnap.showers, withParent = all.filter((x) => x.parent).length;
+  const lead = es ? `Las ${big(all.length, l)} lluvias de estrellas establecidas por la Unión Astronómica Internacional: cuándo es su máximo este año, de qué parte del cielo vienen y de qué cometa o asteroide.` : `The ${big(all.length, l)} meteor showers established by the International Astronomical Union: when they peak this year, which part of the sky they come from, and from which comet or asteroid.`;
+  // The parent body, as a search: "109P/Swift-Tuttle" → "109P", "(3200) Phaethon" → "3200 Phaethon".
+  const q = (p) => { if (!p) return null; let m = /^(\d+[PD])\//.exec(p); if (m) return m[1]; m = /^\((\d+)\)\s*(.*)$/.exec(p); if (m) return `${m[1]} ${m[2]}`.trim(); return null; };
+  const rows = all.map((x) => [x.code, (es && SHOWER_ES[x.code]) || x.name, x.peak_sun, x.from_sun, x.to_sun, x.con ? CONS[x.con][es ? 'es' : 'en'] : null, x.speed_km_s, x.parent, q(x.parent), x.meteors, x.source.name, x.source.url]);
+  const i18n = {
+    none: es ? 'Nada coincide.' : 'Nothing matches.', active: es ? 'activa' : 'active', to: es ? 'al' : 'to', kms: 'km/s',
+    cols: es ? { when: 'Máximo', name: 'Lluvia', sky: 'Radiante en', speed: 'Velocidad', parent: 'Cuerpo de origen' } : { when: 'Peak', name: 'Shower', sky: 'Radiant in', speed: 'Speed', parent: 'Parent body' },
+    search: href(l, '/registry/'), unknown: es ? 'Sin identificar' : 'Not identified', yourTime: es ? 'Fechas de este año, en tu zona horaria' : 'This year\'s dates, in your time zone',
+  };
+  const chips = [['all', L('All', 'Todas')], ['parent', L('Parent body known', 'Con cuerpo de origen')], ['soon', L('Next 30 days', 'Próximos 30 días')]];
+  const S = meteorSnap.source;
+  const body = head({ l, crumbs: [[es ? 'Observatorio' : 'Observatory', '/observatory/'], [es ? 'Calendario' : 'Calendar', SKY_PATH], [es ? 'Lluvias de estrellas' : 'Meteor showers']], title: es ? 'Lluvias de estrellas' : 'Meteor showers', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status></span>` })
+    .replace('<header class="page-head">', '<div data-meteors><header class="page-head">')
+    + section(l, es ? 'Lista' : 'List', es ? 'De la próxima a la más lejana' : 'From the next to the farthest', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="table-wrap"><table class="meteors"><thead><tr><th>${i18n.cols.when}</th><th>${i18n.cols.name}</th><th>${i18n.cols.sky}</th><th class="n">${i18n.cols.speed}</th><th>${i18n.cols.parent}</th></tr></thead><tbody data-meteors="rows"></tbody></table></div>
+<p class="src"><a href="${S.url}" rel="noopener">${esc(S.name)}</a>${S.updated ? ` · ${es ? 'actualizada el' : 'updated'} ${esc(S.updated.replace(/,? \d\d:\d\d:\d\d UTC,?/, ','))}` : ''}</p>`)
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Lluvia de estrellas' : 'Meteor shower'}.</strong> ${es ? 'No son estrellas: son granos de polvo que dejó un cometa o un asteroide en su camino. Cada año la Tierra cruza ese camino en la misma fecha, y los granos arden al entrar al aire.' : 'They are not stars: they are grains of dust left by a comet or an asteroid along its path. Each year Earth crosses that path on the same date, and the grains burn up as they enter the air.'}</li>
+<li><strong>${es ? 'Radiante' : 'Radiant'}.</strong> ${es ? 'El punto del cielo del que parecen salir todos los meteoros de una lluvia. Su constelación le da nombre casi siempre.' : 'The point in the sky all the meteors of a shower seem to come from. Its constellation almost always gives the shower its name.'}</li>
+<li><strong>${es ? 'Máximo' : 'Peak'}.</strong> ${es ? 'La noche con más meteoros. Se ven mejor después de medianoche, lejos de las luces de la ciudad.' : 'The night with the most meteors. They are best seen after midnight, far from city lights.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Fuente: el' : 'Source: the'} <a href="${S.url}" rel="noopener">${es ? 'Centro de Datos de Meteoros de la IAU' : 'IAU Meteor Data Center'}</a>${es ? ', sus lluvias establecidas. Cada lluvia tiene varias mediciones, de distintos estudios: se usa la que reúne más meteoros, y el cuerpo de origen se toma de cualquiera de ellas. Copia tomada el' : ', its established showers. Each shower has several solutions, from different studies: the one with the most meteors is used, and the parent body is taken from any of them. Copy taken on'} ${date(meteorSnap.retrieved, l)}: <a href="/api/v1/meteors/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'La fuente da el máximo como la posición del Sol en el cielo, que se repite cada año. Omniarch la convierte en la fecha de este año; puede variar unas horas.' : 'The source gives the peak as the Sun\'s position in the sky, which repeats every year. Omniarch turns it into this year\'s date; it can be off by a few hours.'}</li>
+<li>${es ? 'La constelación de cada radiante es un cálculo de Omniarch con su posición y los límites oficiales. Algunas lluvias llevan el nombre de una constelación vecina: el radiante se mueve día a día.' : 'The constellation of each radiant is Omniarch\'s calculation from its position and the official boundaries. Some showers carry the name of a neighbouring constellation: the radiant moves day by day.'}</li>
+<li>${es ? `Cuerpo de origen conocido: ${big(withParent, l)} de ${big(all.length, l)}. El enlace busca ese cometa o asteroide en Omniarch.` : `Parent body known: ${big(withParent, l)} of ${big(all.length, l)}. The link looks for that comet or asteroid in Omniarch.`}</li>
+<li>${es ? 'La fuente no da cuántos meteoros se ven por hora; por eso la lista no dice cuáles son las más vistosas.' : 'The source does not give how many meteors are seen per hour; hence the list does not say which are the most striking.'}</li>
+</ol>`)
+    + `</div>` + data('meteors-i18n', i18n) + data('meteors-data', rows);
+  page(l, METEORS_PATH, { title: es ? 'Lluvias de estrellas' : 'Meteor showers', desc: lead, body, scripts: ['/meteors.js'], current: 'observatory' });
 }
 
 function blackHolesPage(l) {
@@ -1049,6 +1089,7 @@ function apiPage(l) {
     ['/api/v1/stars/source.json', L('Naked-eye stars: the copy of the four source tables, as taken.', 'Estrellas a simple vista: la copia de las cuatro tablas fuente, tal como se tomó.')],
     ['/api/v1/comets/index.json', L('Comets: every numbered periodic comet, how often it comes back, how close it goes to the Sun, its last and next pass, one file.', 'Cometas: cada cometa periódico numerado, cada cuánto vuelve, cuánto se acerca al Sol, su último y próximo paso, un archivo.')],
     ['/api/v1/comets/source.json', L('Comets: the copy of JPL\'s list, as taken.', 'Cometas: la copia de la lista de JPL, tal como se tomó.')],
+    ['/api/v1/meteors/source.json', L('Meteor showers: the copy of the IAU Meteor Data Center\'s established showers, with the constellation of each radiant.', 'Lluvias de estrellas: la copia de las lluvias establecidas del Centro de Datos de Meteoros de la IAU, con la constelación de cada radiante.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -1073,7 +1114,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1120,6 +1161,7 @@ put('api/v1/asteroids/source.json', asteroidsRaw);
 put('api/v1/sky/source.json', skyRaw);
 put('api/v1/stars/source.json', brightRaw);
 put('api/v1/comets/source.json', cometsRaw);
+put('api/v1/meteors/source.json', meteorsRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

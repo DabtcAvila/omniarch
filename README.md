@@ -18,6 +18,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Asteroids | Every asteroid NASA calls potentially hazardous (2,557), its size, how close its orbit comes, its passes near Earth in the next 100 years and whether it is on NASA's impact watch list | `content/asteroids.json` (dated copy of the sources), `src/asteroids.mjs`, `static/asteroids.js` |
 | Moons | Every moon of the planets and of Pluto with an orbit computed by JPL (460), its distance, turn, tilt, and size and mass where measured | `content/moons.json` (dated copy of the sources), `src/moons.mjs`, `static/moons.js` |
 | Calendar of the sky | Solar and lunar eclipses 2021–2040 (where each can be seen) and the phases of the Moon 2026–2040, shown in the visitor's time zone | `content/sky.json` (dated copy of NASA's eclipse tables), `src/sky.mjs`, `static/sky.js` |
+| Meteor showers | The IAU's established meteor showers (172): this year's peak in the visitor's time zone, the constellation of each radiant and the comet or asteroid it comes from | `content/meteors.json` (dated copy of the IAU Meteor Data Center), `static/meteors.js` |
 | Space missions | Who NASA's Deep Space Network is talking to now (every minute), where each of 27 spacecraft is (JPL Horizons, every three hours) and when Earth last received each one's signal (looked at every ten minutes) | `content/missions.mjs` (the list), `content/missions.json` (checked copy), `src/missions.mjs`, `static/missions.js` |
 | Earth's name system | Every top-level Internet name (.com, .mx, .space…): kind, manager, alphabet, servers, signature; log of every change | `src/names.mjs`, `static/names.js` |
 | Search | One search for everything: catalogue objects by any of their names or number, documents, institutions, top-level names (`/api/v1/search?q=`) | `src/search.mjs`, `static/search.js` |
@@ -57,6 +58,7 @@ npm run bright            # download a fresh dated copy of the naked-eye star ta
 npm run sync-stars        # load that copy into the database now
 npm run comets            # download a fresh dated copy of JPL's numbered periodic comets (then build and deploy)
 npm run sync-comets       # load that copy into the database now
+npm run meteors           # download a fresh dated copy of the IAU's established meteor showers (then build and deploy)
 npm run asteroids         # download a fresh dated copy of JPL's three asteroid services (then build and deploy)
 npm run sync-asteroids    # load that copy into the database now
 npm run moons             # download a fresh dated copy of JPL's two tables of moons (then build and deploy)

@@ -472,3 +472,9 @@ table.phases td { width: 25%; vertical-align: top; }
   table.comets th:last-child, table.comets td:last-child { padding-right: 0; }
   table.comets td .sub.mono { white-space: normal; }
 }
+
+/* Meteor showers */
+@media (max-width: 639px) {
+  table.meteors th:nth-child(4), table.meteors td:nth-child(4), table.meteors th:nth-child(3), table.meteors td:nth-child(3) { display: none; }
+  table.meteors td { white-space: normal; padding-right: .6rem; }
+}
