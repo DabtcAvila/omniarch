@@ -13,6 +13,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Nearby stars | Everything known within 10 parsecs (32.6 light-years) of the Sun, with a map in three dimensions | `content/neighbours.json` (dated copy of the source), `src/neighbours.mjs`, `static/neighbours.js` |
 | Nearby galaxies | The Milky Way, Andromeda and every confirmed galaxy around them up to 3.5 megaparsecs (about 11 million light-years), with a map in three dimensions | `content/galaxies.json` (dated copy of the source), `src/galaxies.mjs`, `static/galaxies.js` |
 | Black holes | Every black hole whose mass has been measured: at the centres of galaxies and born from stars, on one scale of mass | `content/black-holes.json` (dated copy of the sources), `src/blackholes.mjs`, `static/blackholes.js` |
+| Naked-eye stars | Every star of the Yale Bright Star Catalogue brighter than magnitude 6 (5,023) on a map of the whole sky: constellation, brightness, distance (Hipparcos), colour, IAU name | `content/bright.json` (dated copy of the sources), `src/bright.mjs`, `static/stars.js` |
 | Asteroids | Every asteroid NASA calls potentially hazardous (2,557), its size, how close its orbit comes, its passes near Earth in the next 100 years and whether it is on NASA's impact watch list | `content/asteroids.json` (dated copy of the sources), `src/asteroids.mjs`, `static/asteroids.js` |
 | Moons | Every moon of the planets and of Pluto with an orbit computed by JPL (460), its distance, turn, tilt, and size and mass where measured | `content/moons.json` (dated copy of the sources), `src/moons.mjs`, `static/moons.js` |
 | Calendar of the sky | Solar and lunar eclipses 2021–2040 (where each can be seen) and the phases of the Moon 2026–2040, shown in the visitor's time zone | `content/sky.json` (dated copy of NASA's eclipse tables), `src/sky.mjs`, `static/sky.js` |
@@ -51,6 +52,8 @@ npm run sync-galaxies     # load that copy into the database now
 npm run black-holes       # download a fresh dated copy of the two black-hole tables (then build and deploy)
 npm run sync-black-holes  # load that copy into the database now
 npm run sky               # download a fresh dated copy of NASA's eclipse and Moon-phase tables (then build and deploy)
+npm run bright            # download a fresh dated copy of the naked-eye star tables (then build and deploy)
+npm run sync-stars        # load that copy into the database now
 npm run asteroids         # download a fresh dated copy of JPL's three asteroid services (then build and deploy)
 npm run sync-asteroids    # load that copy into the database now
 npm run moons             # download a fresh dated copy of JPL's two tables of moons (then build and deploy)
@@ -98,6 +101,13 @@ Requires Node 20 or newer. `wrangler` is needed for `dev`, `deploy` and `backup`
 4. Every value keeps the study it comes from. Values that are not measurements (a companion's mass guessed from its type) and references the compilation does not list are held for review.
 5. A galaxy measured twice keeps the narrower measurement; the other is shown on its page. The rest were numbered from the nearest to the farthest.
 6. Omniarch calculates the width of the edge (4GM/c², as if it did not spin), writes the published powers of ten as plain numbers, and for each collision the years its wave travelled, from the published redshift with the Planck 2018 values (H0 = 67.4 km/s/Mpc, matter 0.315).
+
+## Naked-eye stars (enforced by `src/bright.mjs`)
+
+1. Four sources: the Yale Bright Star Catalogue, 5th edition (VizieR V/50), stars brighter than magnitude 6.0; the Hipparcos new reduction (van Leeuwen 2007, VizieR I/311), matched by position within one arcminute and brightness within one magnitude; the IAU Catalog of Star Names, matched by HD number; the official constellation boundaries (Roman 1987, VizieR VI/42). `npm run bright` takes a dated copy (`content/bright.json`, at `/api/v1/stars/source.json`).
+2. Each star's constellation is computed from its position (precessed to 1875, the boundaries' equinox). The copy is refused if any star whose designation names its constellation falls outside it; all 2,727 agree.
+3. A star the Atlas already held (nearby star or planet host, recognised by its HIP or HD number, or position within 1.5 arcminutes) keeps its number and gains this record. The rest are numbered from the brightest to the faintest.
+4. Distance only when the parallax is at least five times its margin. The light given off, in Suns, is Omniarch's calculation (the Sun: 4.83; dust not counted).
 
 ## Asteroids that could be dangerous (enforced by `src/asteroids.mjs`)
 

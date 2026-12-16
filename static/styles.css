@@ -451,3 +451,14 @@ table.phases td { width: 25%; vertical-align: top; }
   table.sky td, table.phases td { white-space: normal; padding-right: .6rem; }
   table.phases th { white-space: normal; letter-spacing: .06em; }
 }
+
+/* Naked-eye stars: the sky map keeps the shape of the oval */
+.plot.sky canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; cursor: crosshair; touch-action: manipulation; }
+@media (max-width: 1023px) { table.stars th { white-space: normal; } }
+@media (max-width: 639px) {
+  table.stars th:nth-child(2), table.stars td:nth-child(2), table.stars th:nth-child(5), table.stars td:nth-child(5) { display: none; }
+  table.stars th:first-child, table.stars td:first-child { width: 99%; }
+  table.stars th, table.stars td { padding-right: .7rem; }
+  table.stars th:last-child, table.stars td:last-child { padding-right: 0; }
+  table.stars td .sub.mono { white-space: normal; }
+}

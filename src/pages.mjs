@@ -8,6 +8,7 @@ import { BH_PATH, BH_SOURCES, EDGE_KM_PER_SUN, COSMOLOGY, travelYears, bhName, b
 import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_GM, planetName } from './moons.mjs';
 import { ASTEROIDS_PATH, LD_KM, asteroidName, asteroidAlso, sizeFromH } from './asteroids.mjs';
+import { BRIGHT_PATH, starName, starAlso, constellation, lightYears as plxLy } from './bright.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -78,6 +79,7 @@ function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'bright') return T(l, 'Added to the list of stars seen with the naked eye.', 'Añadida a la lista de estrellas que se ven a simple vista.');
   if (c.f === 'asteroid') return c.b === 'unlisted' ? T(l, 'NASA\'s list no longer lists it.', 'La lista de NASA ya no lo incluye.') : T(l, 'Asteroid data updated by JPL.', 'JPL actualizó los datos del asteroide.');
   if (c.f === 'moon') return c.b === 'unlisted' ? T(l, 'The list of moons no longer lists it.', 'La lista de lunas ya no la incluye.') : T(l, 'Moon data updated.', 'Datos de la luna actualizados.');
   if (c.f === 'orbit') return T(l, 'Orbit updated by JPL.', 'JPL actualizó su órbita.');
@@ -144,8 +146,9 @@ function nearRows(near, l) {
 }
 const lightYears = (near, l) => round(near.dist.pc * PC_LY, l);
 
-export function starPage(l, o, rec, planets, history, near = null) {
+export function starPage(l, o, rec, planets, history, near = null, bright = null) {
   const id = objId(o.n);
+  const title = bright && bright.iau ? bright.iau.name : rec.name;
   const some = planets.length > 0;
   const kind = near ? nearKind(near.type, l) : T(l, 'Star', 'Estrella');
   const away = near ? T(l, `${lightYears(near, l)} light-years from the Sun`, `a ${lightYears(near, l)} años luz del Sol`) : '';
@@ -154,12 +157,13 @@ export function starPage(l, o, rec, planets, history, near = null) {
     : `${kind}, ${away}.`;
   // One distance per page: for a nearby star, the one from the list of nearby stars (the same as on the map).
   const facts = starFacts(rec, l).filter((f) => !(near && f.key === 'dist'));
-  const names = [...new Set([...(near ? near.also || [] : []), ...(rec.ids || [])])].filter((x) => x !== rec.name);
+  const names = [...new Set([...(bright ? [rec.name, ...starAlso(bright)] : []), ...(near ? near.also || [] : []), ...(rec.ids || [])])].filter((x) => x !== title);
   const kindNote = near && NEAR_KINDS[near.type.replace('?', '')].note;
   const info = meta([
     [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
     [T(l, 'Kind', 'Tipo'), esc(kind) + (kindNote ? ` <span class="muted small">${esc(kindNote[l])}</span>` : '')],
     [T(l, 'Inside', 'Dentro de'), `<a href="${href(l, `/atlas/${MILKY_WAY}/`)}">${T(l, 'Milky Way', 'Vía Láctea')}</a>`],
+    bright ? [T(l, 'Seen with the naked eye', 'Se ve a simple vista'), `${T(l, `Brightness ${bright.v}`, `Brillo ${bright.v}`)}${constellation(bright, l) ? ` · ${esc(constellation(bright, l))}` : ''} · <a href="${href(l, BRIGHT_PATH)}">${T(l, 'Naked-eye stars', 'Estrellas a simple vista')}</a>`] : null,
     near && near.companions.length ? [T(l, 'Same system', 'Mismo sistema'), near.companions.map((c) => link(l, c.n, c.name)).join(' · ')] : null,
     near ? [T(l, 'List', 'Lista'), `<a href="${href(l, '/atlas/neighbours/')}">${T(l, 'Nearby stars', 'Estrellas vecinas')}</a>`] : null,
     rec.stars ? [T(l, 'Stars in the system', 'Estrellas en el sistema'), String(rec.stars)] : null,
@@ -170,11 +174,11 @@ export function starPage(l, o, rec, planets, history, near = null) {
   ]);
   const list = `<ul class="rows">${planets.map((p) => `<li><span class="id">${objId(p.n)}</span><span><a class="t" href="${href(l, `/atlas/${objId(p.n)}/`)}">${esc(p.name)}</a><span class="d">${esc(method(p.method, l))}</span></span><span class="r">${p.radius ? `${round(p.radius, l)} ${T(l, '× Earth', '× Tierra')}${p.radius_calc ? ` (${T(l, 'estimate', 'estimado')})` : ''} · ` : ''}${p.disc_year}</span></li>`).join('')}</ul>`;
   const list_ = !some && near ? [T(l, 'Nearby stars', 'Estrellas vecinas'), '/atlas/neighbours/'] : [T(l, 'Other worlds', 'Otros mundos'), '/atlas/worlds/'];
-  const body = head({ l, crumbs: [['Atlas', '/atlas/'], list_, [id]], title: rec.name, lead, extra: layerBadges(['OBSERVED']) })
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], list_, [id]], title, lead, extra: layerBadges(['OBSERVED']) })
     + `<section class="section"><div class="wrap cols even"><div class="stack">${notices(o, rec, l)}${facts.length || near ? factsTable(facts, rec, l, near ? nearRows(near, l) : []) : `<p class="note">${T(l, 'No measured facts with a source yet.', 'Aún sin datos medidos con fuente.')}</p>`}</div>${info}</div></section>`
     + section(l, T(l, 'Planets', 'Planetas'), some ? T(l, 'Its known planets', 'Sus planetas conocidos') : T(l, 'None known', 'Ninguno conocido'), some ? list : `<p class="prose">${T(l, 'The catalogue of other worlds lists no planet around it.', 'El catálogo de otros mundos no lista ningún planeta a su alrededor.')}</p>`, { alt: true })
     + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: ${[some || o.origin !== 'near' ? `<a href="${SOURCE.url}" rel="noopener">${esc(SOURCE.name)}</a>` : '', near ? `<a href="${NEAR_SOURCE.url}" rel="noopener">${esc(NEAR_SOURCE.name)}</a>` : ''].filter(Boolean).join(' · ')}</p>`);
-  return layout({ l, path: `/atlas/${id}/`, title: `${rec.name} · ${id}`, desc: lead, body, current: 'atlas' });
+  return layout({ l, path: `/atlas/${id}/`, title: `${title} · ${id}`, desc: lead, body, current: 'atlas' });
 }
 
 // The same record as data.
@@ -632,6 +636,59 @@ export function asteroidJson(o, a, sources, history) {
       source: { list: sources.list, passes: sources.passes, watch: sources.watch },
     } : null,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- stars seen with the naked eye ----------
+// Colour from the colour index B−V: blue to red, in plain words.
+const colourWord = (bv, l) => (bv == null ? null : bv < 0 ? T(l, 'bluish white', 'blanco azulado') : bv < 0.3 ? T(l, 'white', 'blanca') : bv < 0.6 ? T(l, 'yellowish white', 'blanco amarillento') : bv < 0.8 ? T(l, 'yellow', 'amarilla') : bv < 1.4 ? T(l, 'orange', 'anaranjada') : T(l, 'red', 'roja'));
+
+export function brightStarPage(l, o, s, sources, history) {
+  const id = objId(o.n), name = s ? starName(s) : o.name, con = s ? constellation(s, l) : null;
+  const ly = s ? plxLy(s.plx) : null;
+  const lead = s ? T(l, `A star seen with the naked eye${con ? `, in ${con}` : ''}.${ly ? ` ${round(ly, l, 2)} light-years away.` : ''}`, `Una estrella que se ve a simple vista${con ? `, en ${con}` : ''}.${ly ? ` A ${round(ly, l, 2)} años luz.` : ''}`) : T(l, 'A star.', 'Una estrella.');
+  const link_ = (src, text) => `<a href="${esc(src.bib ? refUrl(src.bib) : src.data || src.url)}" rel="noopener">${esc(text)}</a>`;
+  const row = (k, v, sub, src) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${src}</td></tr>`;
+  const rows = [];
+  if (s) {
+    const bsc = link_(sources.stars, 'Hoffleit & Warren (1991)'), hip = link_(sources.parallax, 'van Leeuwen (2007)');
+    rows.push(row(T(l, 'Brightness in our sky', 'Brillo en nuestro cielo'), esc(String(s.v).replace('-', '−')), T(l, 'Magnitude: the smaller, the brighter. The naked eye reaches about 6; Sirius, the brightest star, is −1.46.', 'Magnitud: cuanto menor, más brillante. A simple vista se llega a unos 6; Sirio, la estrella más brillante, es −1.46.'), bsc));
+    if (s.plx) {
+      const good = plxLy(s.plx);
+      const d = good ? shown({ v: good, m: s.plx.e ? good - 3261.5638 / (s.plx.v + s.plx.e) : null, p: s.plx.e && s.plx.v > s.plx.e ? 3261.5638 / (s.plx.v - s.plx.e) - good : null }, l) : null;
+      rows.push(row(T(l, 'Distance', 'Distancia'), d ? `${esc(d.value)}${d.margin ? ` <small>${esc(d.margin)}</small>` : ''} <small>${T(l, 'light-years', 'años luz')}</small>` : esc(T(l, 'Not well known', 'No se conoce bien')), T(l, `Published as a parallax of ${s.plx.v}${s.plx.e ? ` ± ${s.plx.e}` : ''} thousandths of an arcsecond.${good ? '' : ' The margin is too large for a distance.'}`, `Publicado como paralaje de ${s.plx.v}${s.plx.e ? ` ± ${s.plx.e}` : ''} milésimas de segundo de arco.${good ? '' : ' El margen es demasiado grande para dar una distancia.'}`), hip));
+      if (good) { const L = 10 ** (-0.4 * (s.v - 5 * Math.log10(good / 32.6156) - 4.83)); rows.push(row(T(l, 'Light it gives off', 'Luz que emite'), `${esc(round(L, l, 2))} <small>${T(l, 'Suns', 'Soles')}</small>`, T(l, 'Visible light. Omniarch\'s calculation from its brightness and distance (the Sun: 4.83); dust on the way is not counted.', 'Luz visible. Cálculo de Omniarch con su brillo y su distancia (el Sol: 4.83); no cuenta el polvo del camino.'), `${bsc}<br>${hip}`)); }
+    }
+    if (s.sp || s.bv != null) rows.push(row(T(l, 'Colour and type', 'Color y tipo'), esc([colourWord(s.bv, l), s.sp].filter(Boolean).join(' · ')), s.bv != null ? T(l, `Colour index B−V ${s.bv}.`, `Índice de color B−V ${s.bv}.`) : '', bsc));
+    if (con) rows.push(row(T(l, 'Constellation', 'Constelación'), esc(con), T(l, 'From its position and the official boundaries.', 'Por su posición y los límites oficiales.'), link_(sources.constellations, 'Roman (1987)')));
+    rows.push(row(T(l, 'Position in the sky', 'Posición en el cielo'), `<span class="mono">${s.ra}°, ${s.dec}°</span>`, T(l, 'Right ascension and declination, J2000.', 'Ascensión recta y declinación, J2000.'), bsc));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const also = s ? starAlso(s) : [];
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Star', 'Estrella')],
+    [T(l, 'Inside', 'Dentro de'), `<a href="${href(l, `/atlas/${MILKY_WAY}/`)}">${T(l, 'Milky Way', 'Vía Láctea')}</a>`],
+    s && s.iau ? [T(l, 'Official name', 'Nombre oficial'), `${esc(s.iau.name)} <span class="muted small">${T(l, `IAU, ${date(s.iau.adopted, l)}`, `IAU, ${date(s.iau.adopted, l)}`)}</span>`] : null,
+    also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, BRIGHT_PATH)}">${T(l, 'Naked-eye stars', 'Estrellas a simple vista')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Naked-eye stars', 'Estrellas a simple vista'), BRIGHT_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Sources', 'Fuentes')}: ${[sources.stars, sources.parallax, sources.names, sources.constellations].map((x) => link_(x, x.name)).join(' · ')}</p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function brightStarJson(o, s, sources, history) {
+  const id = objId(o.n), ly = s ? plxLy(s.plx) : null;
+  return {
+    id, class: 'OBJ', kind: 'star', name: s ? starName(s) : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    naked_eye: s ? { magnitude_v: s.v, b_v: s.bv, spectral_type: s.sp, constellation: s.con, ra_deg: s.ra, dec_deg: s.dec, parallax_mas: s.plx ? { value: s.plx.v, error: s.plx.e } : null, distance_ly: ly ? Number(ly.toPrecision(4)) : null, official_name: s.iau || null, other_names: starAlso(s), hr: s.hr, hd: s.hd, hip: s.hip || null } : null,
+    sources, history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };
 }

@@ -24,6 +24,8 @@
       "/api/v1/moons/sync",
       "/api/v1/asteroids/index.json",
       "/api/v1/asteroids/sync",
+      "/api/v1/stars/index.json",
+      "/api/v1/stars/sync",
       "/api/v1/missions/sync",
       "/api/v1/names/*",
       "/api/v1/search",

@@ -208,7 +208,8 @@ export async function sync(db, { fetcher = fetch, now = new Date() } = {}) {
     let next = have.reduce((max, h) => Math.max(max, h.n), FIRST_NUMBER - 1) + 1;
     const fresh = [], changed = [], renamed = [];
     const orphanP = have.filter((h) => h.kind === 'planet' && !planets.has(h.name));
-    const orphanS = have.filter((h) => h.kind === 'star' && h.origin !== 'near' && !stars.has(h.name));
+    // Only NASA's own stars can leave NASA's list. Stars from the other lists (nearby, naked-eye) are not NASA's to remove.
+    const orphanS = have.filter((h) => h.kind === 'star' && h.origin === 'exo' && !stars.has(h.name));
     const adopted = new Set();
     const starNumber = new Map();
     const entry = async (kind, r, n, host_n, extra) => ({ n, kind, name: r.rec.name, host_n, day, fp: await fingerprint(r.rec), ra: r.ra, dec: r.dec, ...columns(kind, r), data: r.rec, ...extra });
@@ -289,6 +290,7 @@ import { groupOf, suns } from './galaxies.mjs';
 import { BH_HAND } from './blackholes.mjs';
 import { MOON_GM } from './moons.mjs';
 import { asteroidName } from './asteroids.mjs';
+import { starName, lightYears } from './bright.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
 export async function rebuild(db, now = new Date()) {
@@ -378,9 +380,18 @@ export async function rebuild(db, now = new Date()) {
   const asteroidsBlob = { ...(ainfo ? JSON.parse(ainfo.body) : {}), built: stamp, passes_fields: ['number', 'date', 'distance_au'], passes: astPasses, fields: ['number', 'name', 'diameter_km', 'h', 'moid_au', 'next_pass', 'next_pass_au', 'passes_in_100_years', 'impact_chance', 'has_proper_name'],
     notes: { diameter_km: 'Measured; null when only its brightness (h) is known.', moid_au: 'Closest distance between its orbit and Earth\'s.', next_pass: 'Next pass within 0.05 au of Earth in the next 100 years.', impact_chance: 'From NASA\'s Sentry list, when it is on it.' }, rows: astRows };
   stats.asteroids = astRows.length;
+  // Stars seen with the naked eye: one file for the sky map and the list, brightest first.
+  const brightRows = (await db.prepare('SELECT b.n, b.data, o.name FROM bright b LEFT JOIN objects o ON o.n = b.n ORDER BY b.v').all()).results.map(({ n, data }) => {
+    const s = JSON.parse(data), ly = lightYears(s.plx);
+    return [n, starName(s), s.con, s.v, s.bv, ly == null ? null : round(ly, 4), s.sp, s.iau ? 1 : 0, s.ra, s.dec];
+  });
+  const binfo2 = await db.prepare("SELECT body FROM blobs WHERE key = 'bright-info'").first();
+  const brightBlob = { ...(binfo2 ? JSON.parse(binfo2.body) : {}), built: stamp, fields: ['number', 'name', 'constellation', 'magnitude', 'b_v', 'distance_ly', 'spectral_type', 'iau_name', 'ra_deg', 'dec_deg'],
+    notes: { magnitude: 'Apparent brightness: the smaller, the brighter.', distance_ly: 'From the Hipparcos parallax; null when it is not good enough (under five times its margin).', b_v: 'Colour index: the higher, the redder.' }, rows: brightRows };
+  stats.bright = brightRows.length;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob)]);
   return stats;
 }

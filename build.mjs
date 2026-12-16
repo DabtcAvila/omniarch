@@ -24,6 +24,7 @@ import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './src/missions.mjs';
 import { MOONS_PATH, PLANETS, MOON_HAND } from './src/moons.mjs';
 import { ASTEROIDS_PATH, AU_KM, LD_KM } from './src/asteroids.mjs';
 import { SKY_PATH, whereEs, whereEn } from './src/sky.mjs';
+import { BRIGHT_PATH, CONS } from './src/bright.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -76,6 +77,9 @@ const skyData = (l) => ({
   eclipses: skySnap.eclipses.map((e) => [e.date, e.td, e.sun ? 1 : 0, e.type, e.duration, l === 'es' ? whereEs(e.where) : whereEn(e.where)]),
   phases: skySnap.phases.map((p) => [p.at, p.phase, p.eclipse]),
 });
+// Stars seen with the naked eye: the dated copy of the bright-star tables.
+const brightRaw = await readFile(join(ROOT, 'content/bright.json'), 'utf8');
+const brightSnap = JSON.parse(brightRaw);
 const BH_LIST = new Set(Object.values(BH_HAND).map((h) => `OMN-OBJ-${String(h.n).padStart(8, '0')}`));
 const images = existsSync(join(ROOT, 'content/images.json')) ? JSON.parse(await readFile(join(ROOT, 'content/images.json'), 'utf8')) : [];
 const imageOf = (slug) => images.find((i) => i.slug === slug && existsSync(join(ROOT, 'static', i.file)));
@@ -111,6 +115,7 @@ const counts = {
   missions: missionSnap.missions.length,
   moons: moonSnap.moons.length,
   asteroids: astSnap.asteroids.length,
+  bright: brightSnap.stars.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -287,11 +292,13 @@ function atlas(l) {
 <p class="note">${es ? 'Cada luna a su distancia de su planeta, con su vuelta y su tamaño si se midió. Cada una con su número, su página y sus fuentes.' : 'Each moon at its distance from its planet, with its turn and its size where measured. Each with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MOONS_PATH)}">${es ? 'Ver las lunas' : 'See the moons'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Asteroides que podrían ser peligrosos' : 'Asteroids that could be dangerous', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'En la lista de la NASA' : 'On NASA\'s list'}</p><p class="big">${big(astSnap.asteroids.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Pasarán cerca en 100 años' : 'Will pass near in 100 years'}</p><p class="big">${big(astSnap.asteroids.filter((a) => a.passes).length, l)}</p></div></div>
 <p class="note">${es ? 'Su órbita pasa cerca de la de la Tierra y miden más de unos 140 m. Estar en la lista no quiere decir que vayan a chocar. Cada uno con su número, sus pasos cercanos y sus fuentes.' : 'Their orbit comes near Earth\'s and they are larger than about 140 m. Being on the list does not mean they will hit. Each with its number, its close passes and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, ASTEROIDS_PATH)}">${es ? 'Ver los pasos' : 'See the passes'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
+    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Estrellas a simple vista' : 'Naked-eye stars', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Estrellas que se ven sin telescopio' : 'Stars seen without a telescope'}</p><p class="big">${big(brightSnap.stars.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Con nombre oficial' : 'With an official name'}</p><p class="big">${big(brightSnap.stars.filter((x) => x.iau).length, l)}</p></div></div>
+<p class="note">${es ? 'El cielo entero en un mapa: cada estrella con su constelación, su brillo, su distancia y su número.' : 'The whole sky on one map: each star with its constellation, brightness, distance and number.'}</p>`, { aside: `<a class="btn solid" href="${href(l, BRIGHT_PATH)}">${es ? 'Ver el cielo' : 'See the sky'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
-    + nextSection(d, l);
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
+    + nextSection(d, l, { alt: false });
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -671,6 +678,52 @@ function skyPage(l) {
   page(l, SKY_PATH, { title: es ? 'Calendario del cielo' : 'Calendar of the sky', desc: lead, body, scripts: ['/sky.js'], current: 'observatory' });
 }
 
+function starsPage(l) {
+  const es = l === 'es';
+  const all = brightSnap.stars, named = all.filter((x) => x.iau).length;
+  const ly = (x) => (x.plx && x.plx.v > 0 && (!x.plx.e || x.plx.v / x.plx.e >= 5) ? 3261.5638 / x.plx.v : null);
+  const within = all.filter((x) => ly(x) && ly(x) <= 100).length;
+  const lead = es ? `Las ${big(all.length, l)} estrellas que se ven sin telescopio en una noche oscura, en un solo mapa del cielo. Cada una con su número.` : `The ${big(all.length, l)} stars seen without a telescope on a dark night, on one map of the sky. Each with its number.`;
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'El cielo entero, visto desde la Tierra' : 'The whole sky, as seen from Earth',
+    hint: es ? 'Toca una estrella para verla.' : 'Touch a star to see it.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    cons: Object.fromEntries(Object.entries(CONS).map(([k, c]) => [k, c[es ? 'es' : 'en']])), ly: es ? 'años luz' : 'light-years', mag: es ? 'brillo' : 'brightness',
+    colours: es ? ['blanco azulado', 'blanca', 'blanco amarillento', 'amarilla', 'anaranjada', 'roja'] : ['bluish white', 'white', 'yellowish white', 'yellow', 'orange', 'red'],
+    cols: es ? { name: 'Estrella', con: 'Constelación', v: 'Brillo', dist: 'Distancia (años luz)', colour: 'Color' } : { name: 'Star', con: 'Constellation', v: 'Brightness', dist: 'Distance (light-years)', colour: 'Colour' },
+    north: es ? 'Norte' : 'North', south: es ? 'Sur' : 'South', equator: es ? 'Ecuador celeste' : 'Celestial equator',
+    label: es ? 'Mapa del cielo entero con las estrellas que se ven a simple vista. La misma información está en la lista de abajo.' : 'Map of the whole sky with the stars seen with the naked eye. The same information is in the list below.',
+  };
+  const chips = [['all', L('All', 'Todas')], ['bright', L('Brightest', 'Las más brillantes')], ['named', L('With a name', 'Con nombre')], ['near', L('Within 100 light-years', 'A menos de 100 años luz')]];
+  const tile = (label, value, sub = '') => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p>${sub ? `<p class="small muted">${sub}</p>` : ''}</div>`;
+  const S = brightSnap.sources, ads = (bib) => `https://ui.adsabs.harvard.edu/abs/${encodeURIComponent(bib)}`;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Catálogo' : 'Catalogue']], title: es ? 'Estrellas a simple vista' : 'Naked-eye stars', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando el cielo' : 'Loading the sky'}</span>` })
+    .replace('<header class="page-head">', '<div data-stars><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Estrellas' : 'Stars', big(all.length, l))}${tile(es ? 'Con nombre oficial' : 'With an official name', big(named, l))}${tile(es ? 'A menos de 100 años luz' : 'Within 100 light-years', big(within, l))}${tile(es ? 'Constela&shy;ciones' : 'Constel&shy;lations', '88')}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Mapa' : 'Map', es ? 'El cielo entero' : 'The whole sky', `<div class="plot sky"><canvas tabindex="0" role="img" aria-label="${esc(i18n.label)}"></canvas>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Todo el cielo, el del norte arriba y el del sur abajo, como un globo abierto. El tamaño del punto sigue su brillo; el color, el de la estrella. Las de una misma constelación se ven a la vez solo desde algunos lugares y en algunas épocas.' : 'The whole sky, north above and south below, like an opened globe. The size of each dot follows its brightness; the colour, the star\'s. Stars of one constellation are seen together only from some places and at some times of year.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'De la más brillante a la más tenue' : 'From the brightest to the faintest', `<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'Nombre, constelación o número' : 'Name, constellation or number'}"><span class="src" data-count></span></div>
+<div class="table-wrap"><table class="stars"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Palabras' : 'Words', es ? 'Qué es cada cosa' : 'What each thing is', `<ul class="list prose">
+<li><strong>${es ? 'Brillo (magnitud)' : 'Brightness (magnitude)'}.</strong> ${es ? 'Cuanto menor el número, más brillante. Las más brillantes tienen números negativos. A simple vista, en una noche oscura, se ve hasta cerca de 6.' : 'The smaller the number, the brighter. The brightest have negative numbers. With the naked eye, on a dark night, one sees down to about 6.'}</li>
+<li><strong>${es ? 'Constelación' : 'Constellation'}.</strong> ${es ? 'Una de las 88 zonas en que se divide el cielo, con límites oficiales desde 1930.' : 'One of the 88 areas the sky is divided into, with official boundaries since 1930.'}</li>
+<li><strong>${es ? 'Letra griega' : 'Greek letter'}.</strong> ${es ? 'Como «α Tauri»: una letra y la constelación en latín. Casi siempre α es la más brillante de su constelación.' : 'Like "α Tauri": a letter and the constellation in Latin. α is usually the brightest of its constellation.'}</li>
+<li><strong>${es ? 'Nombre oficial' : 'Official name'}.</strong> ${es ? 'Los nombres propios que aprobó la Unión Astronómica Internacional, como Aldebaran o Polaris.' : 'The proper names approved by the International Astronomical Union, such as Aldebaran or Polaris.'}</li>
+</ul>`, { alt: true })
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Las estrellas: el' : 'The stars: the'} <a href="${S.stars.data}" rel="noopener">${es ? 'Catálogo de Estrellas Brillantes de Yale' : 'Yale Bright Star Catalogue'}</a> ${es ? '(5.ª edición), las de brillo menor que 6. La distancia: el paralaje de' : '(5th edition), those brighter than magnitude 6. The distance: the parallax from'} <a href="${ads(S.parallax.bib)}" rel="noopener">Hipparcos (van Leeuwen 2007)</a>${es ? ', emparejado por posición y brillo. Los nombres:' : ', matched by position and brightness. The names:'} <a href="${S.names.url}" rel="noopener">${es ? 'catálogo de nombres de estrellas de la IAU' : 'IAU Catalog of Star Names'}</a>. ${es ? 'Las constelaciones:' : 'The constellations:'} <a href="${ads(S.constellations.bib)}" rel="noopener">${es ? 'límites oficiales (Roman 1987)' : 'official boundaries (Roman 1987)'}</a>. ${es ? 'Copia tomada el' : 'Copy taken on'} ${date(brightSnap.retrieved, l)}: <a href="/api/v1/stars/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'La constelación de cada estrella sale de su posición y de los límites oficiales. Se comprobó: las 2,727 que traen su constelación en el nombre caen dentro de ella.' : 'Each star\'s constellation comes from its position and the official boundaries. It was checked: the 2,727 that carry their constellation in their name fall inside it.'}</li>
+<li>${es ? 'Una estrella que el Atlas ya tenía (vecina del Sol o con planetas) conserva su número. Las demás se numeraron de la más brillante a la más tenue.' : 'A star the Atlas already held (a neighbour of the Sun, or one with planets) keeps its number. The rest were numbered from the brightest to the faintest.'}</li>
+<li>${es ? 'La distancia se da solo cuando el paralaje es al menos cinco veces su margen. La luz que emite es un cálculo de Omniarch con su brillo y su distancia.' : 'The distance is given only when the parallax is at least five times its margin. The light it gives off is Omniarch\'s calculation from its brightness and distance.'}</li>
+</ol>`)
+    + data('stars-i18n', i18n);
+  page(l, BRIGHT_PATH, { title: es ? 'Estrellas a simple vista' : 'Naked-eye stars', desc: lead, body, scripts: ['/stars.js'], current: 'atlas' });
+}
+
 function blackHolesPage(l) {
   const es = l === 'es';
   const near = bh.nearest, heavy = bh.heaviest;
@@ -945,6 +998,8 @@ function apiPage(l) {
     ['/api/v1/asteroids/index.json', L('Asteroids that could be dangerous: each one, its size, how close its orbit comes, and every pass near Earth in the next 100 years, one file.', 'Asteroides que podrían ser peligrosos: cada uno, su tamaño, cuánto se acerca su órbita, y cada paso cerca de la Tierra en los próximos 100 años, un archivo.')],
     ['/api/v1/asteroids/source.json', L('Asteroids: the copy of JPL\'s three services, as taken.', 'Asteroides: la copia de los tres servicios de JPL, tal como se tomó.')],
     ['/api/v1/sky/source.json', L('Calendar of the sky: solar and lunar eclipses 2021–2040 and the phases of the Moon 2026–2040, from NASA\'s eclipse site.', 'Calendario del cielo: eclipses de Sol y de Luna 2021–2040 y fases de la Luna 2026–2040, del sitio de eclipses de la NASA.')],
+    ['/api/v1/stars/index.json', L('Stars seen with the naked eye: each one, its constellation, brightness, distance, colour and position, one file.', 'Estrellas a simple vista: cada una, su constelación, brillo, distancia, color y posición, un archivo.')],
+    ['/api/v1/stars/source.json', L('Naked-eye stars: the copy of the four source tables, as taken.', 'Estrellas a simple vista: la copia de las cuatro tablas fuente, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
     ['/api/v1/live/exoplanets', L('Live. Confirmed planets around other stars (NASA). Refreshed every 6 hours.', 'En vivo. Planetas confirmados en otras estrellas (NASA). Se renueva cada 6 horas.')],
     ['/api/v1/live/neo', L('Live. Objects passing near Earth (NASA/JPL). Refreshed every hour.', 'En vivo. Objetos que pasan cerca de la Tierra (NASA/JPL). Se renueva cada hora.')],
@@ -969,7 +1024,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); atlas(l); moonsPage(l); asteroidsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1014,6 +1069,7 @@ put('api/v1/missions/source.json', missionsRaw);
 put('api/v1/moons/source.json', moonsRaw);
 put('api/v1/asteroids/source.json', asteroidsRaw);
 put('api/v1/sky/source.json', skyRaw);
+put('api/v1/stars/source.json', brightRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

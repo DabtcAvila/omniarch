@@ -2,6 +2,7 @@
 // registered by hand, documents, institutions and Earth's top-level Internet names. Spacecraft are catalogue objects too.
 import { objId } from './render.mjs';
 import { asteroidAlso } from './asteroids.mjs';
+import { starName, starAlso } from './bright.mjs';
 
 // Compared without capitals, accents, spaces or punctuation, word by word.
 // "Próxima b" finds "Proxima Cen b"; "trappist 1" finds "TRAPPIST-1"; "Gliese 581" finds "GJ 581";
@@ -42,12 +43,13 @@ const ORDER = { reg: 0, spacecraft: 1, moon: 1, asteroid: 1, galaxy: 1, blackhol
 // A black hole without a name of its own is named by its galaxy, in both languages: { en, es }.
 export async function searchRows(db, nearRows) {
   const near = new Map(nearRows.map((r) => [r.n, JSON.parse(r.data)]));
-  const r = await db.prepare(`SELECT o.n, o.kind, o.name, o.host_n, CASE WHEN o.kind = 'star' THEN json_extract(o.data, '$.ids') END AS ids, b.data AS bh, s.data AS sc, a.data AS ast
-    FROM objects o LEFT JOIN black_holes b ON b.n = o.n AND o.kind = 'blackhole' LEFT JOIN spacecraft s ON s.n = o.n AND o.kind = 'spacecraft' LEFT JOIN asteroids a ON a.n = o.n AND o.kind = 'asteroid' WHERE o.status = 'listed' ORDER BY o.n`).all();
+  const r = await db.prepare(`SELECT o.n, o.kind, o.name, o.host_n, CASE WHEN o.kind = 'star' THEN json_extract(o.data, '$.ids') END AS ids, b.data AS bh, s.data AS sc, a.data AS ast, br.data AS br
+    FROM objects o LEFT JOIN black_holes b ON b.n = o.n AND o.kind = 'blackhole' LEFT JOIN spacecraft s ON s.n = o.n AND o.kind = 'spacecraft' LEFT JOIN asteroids a ON a.n = o.n AND o.kind = 'asteroid' LEFT JOIN bright br ON br.n = o.n AND o.kind = 'star' WHERE o.status = 'listed' ORDER BY o.n`).all();
   return r.results.map((o) => {
-    const d = near.get(o.n), b = o.bh ? JSON.parse(o.bh) : null, sc = o.sc ? JSON.parse(o.sc) : null, ast = o.ast ? JSON.parse(o.ast) : null;
+    const d = near.get(o.n), b = o.bh ? JSON.parse(o.bh) : null, sc = o.sc ? JSON.parse(o.sc) : null, ast = o.ast ? JSON.parse(o.ast) : null, br = o.br ? JSON.parse(o.br) : null;
     const kind = ['planet', 'galaxy', 'blackhole', 'spacecraft', 'moon', 'asteroid'].includes(o.kind) ? o.kind : d ? d.type.replace('?', '').replace('*', 'star') : 'star';
-    const also = [...(o.ids ? JSON.parse(o.ids) : []), ...(d ? [d.name, d.key, ...(d.also || [])] : []), ...(b ? [b.host, ...(b.also || [])] : []), ...(sc ? [sc.horizons_name, sc.dsn_name, sc.cospar] : []), ...(ast ? asteroidAlso(ast) : [])].filter((x, i, all) => x && x !== o.name && all.indexOf(x) === i);
+    const also = [...(o.ids ? JSON.parse(o.ids) : []), ...(d ? [d.name, d.key, ...(d.also || [])] : []), ...(b ? [b.host, ...(b.also || [])] : []), ...(sc ? [sc.horizons_name, sc.dsn_name, sc.cospar] : []), ...(ast ? asteroidAlso(ast) : []), ...(br ? [starName(br), ...starAlso(br)] : [])].filter((x, i, all) => x && x !== o.name && all.indexOf(x) === i);
+    if (br && br.iau && br.iau.name !== o.name) return [o.n, kind, br.iau.name, [o.name, ...also.filter((x) => x !== br.iau.name)]];
     if (b && !b.own) return [o.n, kind, { en: `Black hole in ${b.host}`, es: `Agujero negro de ${b.host}` }, [o.name, ...also]];
     return o.kind === 'planet' ? [o.n, kind, o.name, also, o.host_n] : [o.n, kind, o.name, also];
   });
