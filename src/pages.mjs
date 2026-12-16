@@ -13,7 +13,7 @@ import { COMETS_PATH, nextReturn } from './comets.mjs';
 import { MESSIER_PATH, messierKind, messierName, messierAlso, distanceDigits } from './messier.mjs';
 import { CONS } from './bright.mjs';
 import { DWARFS_PATH, dwarfName, dwarfAlso, moonKg, digitsOf } from './dwarfs.mjs';
-import { NGC_PATH, NGC_LICENCE, ngcType, commonEs } from './ngc.mjs';
+import { NGC_PATH, NGC_LICENCE, ngcType, commonEs, CF4_WORDS, methodWords } from './ngc.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -83,6 +83,11 @@ const BH_FIELDS = { companion: ['Companion star (Suns)', 'Estrella compañera (S
 function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
+  if (['messier', 'ngc', 'dwarf'].includes(c.f) && Array.isArray(c.k)) {
+    const W = { distance: ['distance', 'distancia'], cf4: ['distance', 'distancia'], size: ['size', 'tamaño'], size_arcmin: ['size', 'tamaño'], v: ['brightness', 'brillo'], b: ['brightness', 'brillo'], mass: ['mass', 'masa'], rotation_hours: ['rotation', 'rotación'], orbit: ['orbit', 'órbita'], moons: ['moons', 'lunas'], discovery: ['discovery', 'descubrimiento'], ra: ['position', 'posición'], dec: ['position', 'posición'], con: ['constellation', 'constelación'], hubble: ['shape class', 'clase de forma'], rv: ['speed', 'velocidad'] };
+    const what = [...new Set(c.k.map((k) => (W[k] || ['other data', 'otros datos'])[l === 'es' ? 1 : 0]))];
+    return T(l, `Updated from the source: ${what.join(', ')}.`, `Actualizado desde la fuente: ${what.join(', ')}.`);
+  }
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
   if (c.f === 'comet') return c.b === 'unlisted' ? T(l, 'JPL\'s list no longer lists it.', 'La lista de JPL ya no lo incluye.') : T(l, 'Comet data updated by JPL.', 'JPL actualizó los datos del cometa.');
   if (c.f === 'bright') return T(l, 'Added to the list of stars seen with the naked eye.', 'Añadida a la lista de estrellas que se ven a simple vista.');
@@ -771,7 +776,9 @@ export function messierPage(l, o, m, source, history) {
       // With a margin, as many digits as the margin allows; without one, as many as the study published.
       const sig = distanceDigits(d);
       const s2 = d.plus != null ? shown({ v: d.pc * k2, p: d.plus * k2, m: (d.minus ?? d.plus) * k2 }, l) : { value: round(d.pc * k2, l, sig), margin: '' };
-      rows.push(row(T(l, 'Distance', 'Distancia'), `${esc(s2.value)}${s2.margin ? ` <small>${esc(s2.margin)}</small>` : ''} <small>${esc(unitWords(sc, l, 'light-years', 'años luz'))}</small>`, T(l, `Published as ${pcWords(d.published, d.pc, l)}. ${d.measurements === 1 ? 'The only measurement in SIMBAD.' : `Of ${d.measurements} measurements in SIMBAD, the most recent${d.plus != null ? ' that gives a margin' : ''}.`}`, `Publicado como ${pcWords(d.published, d.pc, l)}. ${d.measurements === 1 ? 'La única medición en SIMBAD.' : `De ${d.measurements} mediciones en SIMBAD, la más reciente${d.plus != null ? ' que da margen' : ''}.`}`), `<a href="${esc(refUrl(d.bib))}" rel="noopener">${esc(citation(d.bib))}</a>`));
+      const how = d.cf4 ? T(l, `Cosmicflows-4 combines, for this galaxy: ${d.cf4.methods.map((x) => CF4_WORDS[x][0]).join(', ')}. Distance modulus ${d.cf4.dm} ± ${d.cf4.e}.`, `Cosmicflows-4 combina, para esta galaxia: ${d.cf4.methods.map((x) => CF4_WORDS[x][1]).join(', ')}. Módulo de distancia ${d.cf4.dm} ± ${d.cf4.e}.`)
+        : d.rule === 'best-method' ? T(l, `Published as ${pcWords(d.published, d.pc, l)}. Of ${d.measurements} measurements in SIMBAD, the one made with the most precise kind of method${methodWords(d.method || '', 'en') ? ` (${methodWords(d.method, 'en')})` : ''}, the most recent with a margin.`, `Publicado como ${pcWords(d.published, d.pc, l)}. De ${d.measurements} mediciones en SIMBAD, la hecha con el tipo de método más preciso${methodWords(d.method || '', 'es') ? ` (${methodWords(d.method, 'es')})` : ''}, la más reciente con margen.`) : null;
+      rows.push(row(T(l, 'Distance', 'Distancia'), `${esc(s2.value)}${s2.margin ? ` <small>${esc(s2.margin)}</small>` : ''} <small>${esc(unitWords(sc, l, 'light-years', 'años luz'))}</small>`, how || T(l, `Published as ${pcWords(d.published, d.pc, l)}. ${d.measurements === 1 ? 'The only measurement in SIMBAD.' : `Of ${d.measurements} measurements in SIMBAD, the most recent${d.plus != null ? ' that gives a margin' : ''}.`}`, `Publicado como ${pcWords(d.published, d.pc, l)}. ${d.measurements === 1 ? 'La única medición en SIMBAD.' : `De ${d.measurements} mediciones en SIMBAD, la más reciente${d.plus != null ? ' que da margen' : ''}.`}`), `<a href="${esc(refUrl(d.bib))}" rel="noopener">${esc(citation(d.bib))}</a>`));
     }
     if (m.v != null) rows.push(row(T(l, 'Brightness in our sky', 'Brillo en nuestro cielo'), esc(String(m.v).replace('-', '−')), T(l, 'Magnitude: the smaller, the brighter; the naked eye reaches about 6.', 'Magnitud: cuanto menor, más brillante; a simple vista se llega a unos 6.')));
     if (m.size_arcmin) rows.push(row(T(l, 'Apparent size', 'Tamaño aparente'), `${esc(m.size_arcmin.map((x) => round(x, l, 3)).join(' × '))} <small>${T(l, 'arcminutes', 'minutos de arco')}</small>`, T(l, 'The full Moon is about 31.', 'La Luna llena mide unos 31.')));
@@ -916,6 +923,14 @@ export function ngcPage(l, o, d, info, history) {
     const mag = d.v ?? d.b, band = d.v != null ? 'V-Mag' : 'B-Mag';
     if (mag != null) rows.push(row(T(l, 'Brightness in our sky', 'Brillo en nuestro cielo'), esc(String(mag).replace('-', '−')), T(l, `Magnitude${d.v == null ? ' in blue light' : ''}: the smaller, the brighter; the naked eye reaches about 6.`, `Magnitud${d.v == null ? ' en luz azul' : ''}: cuanto menor, más brillante; a simple vista se llega a unos 6.`), ngcSrc(d, band, info)));
     if (d.size && d.size[0] != null) rows.push(row(T(l, 'Apparent size', 'Tamaño aparente'), `${esc([d.size[0], d.size[1]].filter((x) => x != null).map((x) => round(x, l, 4)).join(' × '))} <small>${T(l, 'arcminutes', 'minutos de arco')}</small>`, T(l, 'The full Moon is about 31.', 'La Luna llena mide unos 31.'), ngcSrc(d, 'MajAx', info)));
+    if (d.cf4) {
+      // Distance modulus → light-years; the margin from the modulus's, both sides.
+      const pc = 10 ** ((d.cf4.dm + 5) / 5), lyv = pc * PC_LY, [sc] = scaleOf(lyv), k2 = PC_LY / sc;
+      const sh = shown({ v: pc * k2, p: pc * (10 ** (d.cf4.e / 5) - 1) * k2, m: pc * (1 - 10 ** (-d.cf4.e / 5)) * k2 }, l);
+      const cf = `<a href="${esc(info.distances.url)}" rel="noopener">${esc(citation(info.distances.bib))}</a>`;
+      rows.push(row(T(l, 'Distance', 'Distancia'), `${esc(sh.value)}${sh.margin ? ` <small>${esc(sh.margin)}</small>` : ''} <small>${esc(unitWords(sc, l, 'light-years', 'años luz'))}</small>`, T(l, `Cosmicflows-4 combines, for this galaxy: ${d.cf4.methods.map((x) => CF4_WORDS[x][0]).join(', ')}. Distance modulus ${d.cf4.dm} ± ${d.cf4.e}.`, `Cosmicflows-4 combina, para esta galaxia: ${d.cf4.methods.map((x) => CF4_WORDS[x][1]).join(', ')}. Módulo de distancia ${d.cf4.dm} ± ${d.cf4.e}.`), cf));
+      if (d.size && d.size[0] != null) { const w = 2 * lyv * Math.tan(((d.size[0] / 60 / 2) * Math.PI) / 180); rows.push(row(T(l, 'Real width', 'Ancho real'), esc(inWords(w, l, 'light-years', 'años luz', 2)), T(l, 'Omniarch\'s calculation from its apparent size and distance.', 'Cálculo de Omniarch con su tamaño aparente y su distancia.'), esc(T(l, 'Omniarch calculation', 'Cálculo de Omniarch')))); }
+    }
     if (d.rv != null && d.kind === 'galaxy') rows.push(row(d.rv >= 0 ? T(l, 'Moving away from us at', 'Se aleja de nosotros a') : T(l, 'Coming towards us at', 'Se acerca a nosotros a'), `${esc(new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(Math.abs(d.rv)))} <small>km/s</small>`, T(l, 'Measured from the shift of its light. Seen from the Sun.', 'Medido por el corrimiento de su luz. Visto desde el Sol.'), ngcSrc(d, 'RadVel', info)));
     if (d.hubble && d.kind === 'galaxy') { const w = HUBBLE_WORDS(d.hubble, l); rows.push(row(T(l, 'Shape class', 'Clase de forma'), `<span class="mono">${esc(d.hubble)}</span>`, w ? T(l, `Its shape: ${w}.`, `Su forma: ${w}.`) : '', ngcSrc(d, 'Hubble', info))); }
     if (con) rows.push(row(T(l, 'Constellation', 'Constelación'), esc(con), '', `<a href="${esc(info.source.url)}" rel="noopener">OpenNGC</a>`));

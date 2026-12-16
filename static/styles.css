@@ -526,3 +526,7 @@ table.passes td { white-space: normal; }
 @media (max-width: 639px) {
   table.passes th:nth-child(2), table.passes td:nth-child(2), table.passes th:nth-child(4), table.passes td:nth-child(4) { display: none; }
 }
+@media (max-width: 639px) {
+  table.ngc th:nth-child(3), table.ngc td:nth-child(3), table.ngc th:nth-child(4), table.ngc td:nth-child(4) { display: none; }
+  table.ngc td { white-space: normal; }
+}

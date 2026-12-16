@@ -295,6 +295,22 @@ import { nextReturn } from './comets.mjs';
 import { messierKind, distanceDigits } from './messier.mjs';
 
 // Ready-made answers for the explorer and the counters. One row to read instead of thousands.
+// A record whose source data changed: one more version, and a history line naming what changed ("distance, size").
+// Objects registered by hand (not in the objects table) keep their own history and are skipped.
+export function changedKeys(a, b) {
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  return [...keys].filter((k) => JSON.stringify((a || {})[k] ?? null) !== JSON.stringify((b || {})[k] ?? null)).sort();
+}
+export async function recordChanges(db, changes, day, tag) {
+  if (!changes.length) return 0;
+  const versions = new Map();
+  for (const part of pieces(changes, 90)) for (const r of (await db.prepare(`SELECT n, version FROM objects WHERE n IN (${part.map(() => '?').join(',')})`).bind(...part.map((c) => c.n)).all()).results) versions.set(r.n, r.version);
+  const lines = changes.filter((c) => versions.has(c.n)).map((c) => ({ n: c.n, version: versions.get(c.n) + 1, change: [{ f: tag, k: c.keys }] }));
+  for (const part of pieces(lines, 2000)) await db.prepare("INSERT INTO history (n, version, date, change) SELECT json_extract(value,'$.n'), json_extract(value,'$.version'), ?2, json_extract(value,'$.change') FROM json_each(?1)").bind(JSON.stringify(part), day).run();
+  for (const part of pieces(lines, 90)) await db.prepare(`UPDATE objects SET version = version + 1, updated = ? WHERE n IN (${part.map(() => '?').join(',')})`).bind(day, ...part.map((c) => c.n)).run();
+  return lines.length;
+}
+
 export async function rebuild(db, now = new Date()) {
   const r = await db.prepare(`SELECT p.n, p.name, p.host_n, s.name AS host, s.dist_pc, p.radius, p.radius_calc, p.mass, p.mass_calc, p.period, p.light, p.light_calc, p.temp, p.disc_pubdate, p.method, p.disputed
     FROM objects p LEFT JOIN objects s ON s.n = p.host_n WHERE p.kind = 'planet' AND p.status = 'listed' ORDER BY p.n`).all();
@@ -404,10 +420,10 @@ export async function rebuild(db, now = new Date()) {
   const ngcKind = { galaxy: 'g', cluster: 'c', nebula: 'n' };
   const ngcRows = (await db.prepare('SELECT n, data FROM ngc').all()).results.map(({ n, data }) => {
     const d = JSON.parse(data), mag = d.v ?? d.b;
-    return [n, d.name, ngcKind[d.kind] || 'g', d.type, d.con, mag != null ? Math.round(mag * 10) / 10 : null, d.size && d.size[0] != null ? Math.round(d.size[0] * 10) / 10 : null, Math.round(d.ra * 1000) / 1000, Math.round(d.dec * 1000) / 1000, d.m || null, d.common && d.common[0] ? d.common[0] : null];
+    return [n, d.name, ngcKind[d.kind] || 'g', d.type, d.con, mag != null ? Math.round(mag * 10) / 10 : null, d.size && d.size[0] != null ? Math.round(d.size[0] * 10) / 10 : null, Math.round(d.ra * 1000) / 1000, Math.round(d.dec * 1000) / 1000, d.m || null, d.common && d.common[0] ? d.common[0] : null, d.cf4 ? Number((10 ** ((d.cf4.dm + 5) / 5) * 3.2615638 / 1e6).toPrecision(3)) : null];
   }).sort((a, b) => (a[1].startsWith('NGC') === b[1].startsWith('NGC') ? Number(/\d+/.exec(a[1])[0]) - Number(/\d+/.exec(b[1])[0]) || a[1].localeCompare(b[1]) : a[1].startsWith('NGC') ? -1 : 1));
   const ngcInfo = await db.prepare("SELECT body FROM blobs WHERE key = 'ngc-info'").first();
-  const ngcBlob = { ...(ngcInfo ? JSON.parse(ngcInfo.body) : {}), built: stamp, licence: 'CC BY-SA 4.0, as OpenNGC', fields: ['number', 'name', 'kind', 'openngc_type', 'constellation', 'magnitude', 'size_arcmin', 'ra_deg', 'dec_deg', 'messier', 'common_name'], rows: ngcRows };
+  const ngcBlob = { ...(ngcInfo ? JSON.parse(ngcInfo.body) : {}), built: stamp, licence: 'CC BY-SA 4.0, as OpenNGC', fields: ['number', 'name', 'kind', 'openngc_type', 'constellation', 'magnitude', 'size_arcmin', 'ra_deg', 'dec_deg', 'messier', 'common_name', 'distance_million_ly'], rows: ngcRows };
   stats.ngc = ngcRows.length;
   // The dwarf planets: their numbers, for the list's links.
   const dwarfRows = (await db.prepare('SELECT n, key FROM dwarfs ORDER BY CAST(key AS INTEGER)').all()).results.map(({ n, key }) => [n, Number(key)]);

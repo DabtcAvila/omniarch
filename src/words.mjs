@@ -66,7 +66,7 @@ export const classLetter = (sp) => (/[OBAFGKMLTYD]/.exec((sp || '').replace(/^sd
 export const colourOf = (sp, l) => (COLOURS[classLetter(sp)] ? COLOURS[classLetter(sp)][l] : '');
 
 // A reference code (bibcode) → a short readable citation and its address.
-const KNOWN_REFS = { '2020yCat.1350....0G': 'Gaia EDR3 (2020)', '2018yCat.1345....0G': 'Gaia DR2 (2018)', '2022yCat.1355....0G': 'Gaia DR3 (2022)', '2007A&A...474..653V': 'Hipparcos, van Leeuwen (2007)' };
+const KNOWN_REFS = { '2020yCat.1350....0G': 'Gaia EDR3 (2020)', '2018yCat.1345....0G': 'Gaia DR2 (2018)', '2022yCat.1355....0G': 'Gaia DR3 (2022)', '2007A&A...474..653V': 'Hipparcos, van Leeuwen (2007)', '2023ApJ...944...94T': 'Cosmicflows-4, Tully et al. (2023)' };
 export const citation = (bib) => {
   if (KNOWN_REFS[bib]) return KNOWN_REFS[bib];
   const journal = bib.slice(4, 9).replace(/\./g, ''), volume = bib.slice(9, 13).replace(/\./g, '');

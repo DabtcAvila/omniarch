@@ -2,7 +2,7 @@
 // An object the Atlas already holds keeps its number: a Messier object (by OpenNGC's Messier number) or a nearby
 // galaxy (by name). The rest get the next free numbers, NGC first, in catalogue order.
 // OpenNGC is shared under CC BY-SA 4.0; so are these records and pages.
-import { fingerprint, pieces, rebuild } from './catalog.mjs';
+import { fingerprint, pieces, rebuild, changedKeys, recordChanges } from './catalog.mjs';
 
 export const NGC_SNAPSHOT = '/api/v1/ngc/source.json';
 export const NGC_PATH = '/atlas/ngc/';
@@ -13,6 +13,16 @@ export const NGC_TYPES = {
   OCl: T('cluster', 'Open cluster', 'Cúmulo abierto'), GCl: T('cluster', 'Globular cluster', 'Cúmulo globular'), 'Cl+N': T('cluster', 'Star cluster with a nebula', 'Cúmulo con nebulosa'), '*Ass': T('cluster', 'Group of young stars', 'Grupo de estrellas jóvenes'),
   PN: T('nebula', 'Planetary nebula', 'Nebulosa planetaria'), HII: T('nebula', 'Glowing gas where stars are born', 'Gas que brilla donde nacen estrellas'), EmN: T('nebula', 'Emission nebula', 'Nebulosa de emisión'), Neb: T('nebula', 'Nebula', 'Nebulosa'),
   RfN: T('nebula', 'Reflection nebula', 'Nebulosa de reflexión'), SNR: T('nebula', 'Remains of an exploded star', 'Restos de una estrella que estalló'), DrkN: T('nebula', 'Dark nebula', 'Nebulosa oscura'),
+};
+// How a distance was measured, in plain words: Cosmicflows-4's methods and SIMBAD's method codes.
+export const CF4_WORDS = {
+  snIa: ['Type Ia supernovae', 'supernovas tipo Ia'], tf: ['how fast it spins (Tully–Fisher)', 'qué tan rápido gira (Tully–Fisher)'], fp: ['how its stars move (fundamental plane)', 'cómo se mueven sus estrellas (plano fundamental)'],
+  sbf: ['the graininess of its light', 'el granulado de su luz'], snII: ['core-collapse supernovae', 'supernovas de colapso'], trgb: ['its brightest red giants', 'sus gigantes rojas más brillantes'],
+  ceph: ['Cepheid stars', 'estrellas cefeidas'], mas: ['a maser, by geometry', 'un máser, por geometría'],
+};
+export const methodWords = (m, l = 'en') => {
+  const k = /^(mas|maser)/i.test(m) ? 'mas' : /^cep/i.test(m) ? 'ceph' : /^(t-?rgb|t-rdb)/i.test(m) ? 'trgb' : /^sbf/i.test(m) ? 'sbf' : /^sn ?ia/i.test(m) ? 'snIa' : /^t-?f$/i.test(m) ? 'tf' : null;
+  return k ? CF4_WORDS[k][l === 'es' ? 1 : 0] : null;
 };
 export const ngcType = (d) => NGC_TYPES[d.type] || T(d.kind, d.kind, d.kind);
 // Spanish names of the best known, where one is in common use; the rest keep the English name.
@@ -37,13 +47,13 @@ export async function loadNgc(db, snapshot, { now = new Date(), force = false } 
   const stamp = `${snapshot.source.release} · ${snapshot.retrieved} · ${src.length}`;
   const last = await db.prepare("SELECT body FROM blobs WHERE key = 'ngc-source'").first();
   if (last && last.body === stamp && !force) return { unchanged: true };
-  const have = new Map((await db.prepare('SELECT n, key, fp FROM ngc').all()).results.map((h) => [h.key, h]));
+  const have = new Map((await db.prepare('SELECT n, key, fp, data FROM ngc').all()).results.map((h) => [h.key, h]));
   // Objects the Atlas already holds: Messier objects by number, nearby galaxies by name.
   const messier = new Map((await db.prepare('SELECT n, key FROM messier').all()).results.map((r) => [Number(r.key.slice(1)), r.n]));
   const galaxies = new Map((await db.prepare("SELECT n, name FROM objects WHERE origin = 'lvdb'").all()).results.map((r) => [r.name.replace(/\s+/g, ' '), r.n]));
   const taken = new Set((await db.prepare('SELECT n FROM ngc').all()).results.map((r) => r.n));
   let next = Math.max((await db.prepare('SELECT max(n) AS n FROM objects').first()).n || 0, 1000) + 1;
-  const rows = [], fresh = [], history = [];
+  const rows = [], fresh = [], history = [], changes = [];
   let joined = 0, changed = 0;
   for (const d of src) {
     const old = have.get(d.name), fp = await fingerprint(d);
@@ -56,7 +66,7 @@ export async function loadNgc(db, snapshot, { now = new Date(), force = false } 
     if (!n) { n = next++; isNew = true; }
     taken.add(n);
     rows.push({ n, key: d.name, fp, data: d });
-    if (old) changed++;
+    if (old) { changed++; changes.push({ n, keys: changedKeys(JSON.parse(old.data), d) }); }
     if (isNew) { fresh.push({ n, kind: d.kind, name: d.name, ra: d.ra, dec: d.dec, data: { name: d.name } }); history.push({ n, version: 1, change: [{ f: 'registered' }] }); }
   }
   for (const part of pieces(fresh, 100)) {
@@ -67,8 +77,9 @@ export async function loadNgc(db, snapshot, { now = new Date(), force = false } 
     await db.prepare(`INSERT INTO ngc (n, key, fp, data) SELECT json_extract(value,'$.n'), json_extract(value,'$.key'), json_extract(value,'$.fp'), json_extract(value,'$.data') FROM json_each(?1) WHERE true
       ON CONFLICT (n) DO UPDATE SET key = excluded.key, fp = excluded.fp, data = excluded.data`).bind(JSON.stringify(part)).run();
   }
+  await recordChanges(db, changes, day, 'ngc');
   for (const part of pieces(history, 2000)) await db.prepare("INSERT INTO history (n, version, date, change) SELECT json_extract(value,'$.n'), json_extract(value,'$.version'), ?2, json_extract(value,'$.change') FROM json_each(?1)").bind(JSON.stringify(part), day).run();
-  const info = { source: snapshot.source, value_sources: snapshot.value_sources, retrieved: snapshot.retrieved, scope: snapshot.scope, left_out: snapshot.left_out, duplicates_joined: snapshot.duplicates_joined };
+  const info = { source: snapshot.source, value_sources: snapshot.value_sources, distances: snapshot.distances, retrieved: snapshot.retrieved, scope: snapshot.scope, left_out: snapshot.left_out, duplicates_joined: snapshot.duplicates_joined };
   await db.batch([
     db.prepare("INSERT INTO blobs (key, body, updated) VALUES ('ngc-source', ?1, ?2) ON CONFLICT (key) DO UPDATE SET body = ?1, updated = ?2").bind(stamp, now.toISOString()),
     db.prepare("INSERT INTO blobs (key, body, updated) VALUES ('ngc-info', ?1, ?2) ON CONFLICT (key) DO UPDATE SET body = ?1, updated = ?2").bind(JSON.stringify(info), now.toISOString()),

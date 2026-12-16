@@ -13,12 +13,12 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-  const N = 0, NAME = 1, KIND = 2, TYPE = 3, CON = 4, MAG = 5, RA = 7, DEC = 8, M = 9, COMMON = 10;
+  const N = 0, NAME = 1, KIND = 2, TYPE = 3, CON = 4, MAG = 5, RA = 7, DEC = 8, M = 9, COMMON = 10, DIST = 11;
   const COLOUR = { g: '#8fa6c8', c: '#c4ad72', n: '#d99ab8' };
   const PAGE = 50;
   let rows = [], view = [], inView = new Set(), picked = null, shown = [];
   const state = { preset: 'all', q: '', page: 0 };
-  const PRESETS = { all: () => true, g: (r) => r[KIND] === 'g', c: (r) => r[KIND] === 'c', n: (r) => r[KIND] === 'n', named: (r) => !!r[COMMON] || !!r[M], eye: (r) => r[MAG] != null && r[MAG] < 9 };
+  const PRESETS = { all: () => true, g: (r) => r[KIND] === 'g', c: (r) => r[KIND] === 'c', n: (r) => r[KIND] === 'n', named: (r) => !!r[COMMON] || !!r[M], eye: (r) => r[MAG] != null && r[MAG] < 9, dist: (r) => r[DIST] != null };
   const common = (r) => (r[COMMON] ? T.common[r[COMMON]] || r[COMMON] : null);
   const label = (r) => [r[NAME], r[M] ? `M ${r[M]}` : null, common(r)].filter(Boolean).join(' · ');
 
@@ -32,7 +32,7 @@
     $('input').addEventListener('input', (e) => { state.q = e.target.value; state.page = 0; update(); });
     root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { state.preset = b.dataset.preset; state.page = 0; update(); }));
     const tr = $('thead tr');
-    [[T.cols.name], [T.cols.kind], [T.cols.con], [T.cols.mag, 'n']].forEach(([t, cls]) => tr.append(el('th', cls || null, t)));
+    [[T.cols.name], [T.cols.kind], [T.cols.con], [T.cols.mag, 'n'], [T.cols.dist, 'n']].forEach(([t, cls]) => tr.append(el('th', cls || null, t)));
     $('[data-prev]').addEventListener('click', () => { state.page--; table(); });
     $('[data-next]').addEventListener('click', () => { state.page++; table(); });
     root.querySelector('[data-ready]').hidden = false;
@@ -63,10 +63,10 @@
       const tr = el('tr'), td = el('td'), a = el('a', 'strong', label(r));
       a.href = `${base}/atlas/${id(r[N])}/`;
       td.append(a, el('span', 'sub mono', id(r[N])));
-      tr.append(td, el('td', null, T.types[r[TYPE]] || r[TYPE]), el('td', null, T.cons[r[CON]] || r[CON] || '—'), el('td', 'n', r[MAG] != null ? String(r[MAG]) : '—'));
+      tr.append(td, el('td', null, T.types[r[TYPE]] || r[TYPE]), el('td', null, T.cons[r[CON]] || r[CON] || '—'), el('td', 'n', r[MAG] != null ? String(r[MAG]) : '—'), el('td', 'n', r[DIST] != null ? new Intl.NumberFormat(loc, { maximumSignificantDigits: 3 }).format(r[DIST]) : '—'));
       return tr;
     }));
-    if (!slice.length) { const tr = el('tr'), td = el('td', 'muted', T.none); td.colSpan = 4; tr.append(td); $('tbody').append(tr); }
+    if (!slice.length) { const tr = el('tr'), td = el('td', 'muted', T.none); td.colSpan = 5; tr.append(td); $('tbody').append(tr); }
     $('[data-range]').textContent = view.length ? `${int(state.page * PAGE + 1)}–${int(Math.min(view.length, (state.page + 1) * PAGE))} / ${int(view.length)}` : '';
     $('[data-prev]').disabled = state.page === 0;
     $('[data-next]').disabled = state.page >= pages - 1;

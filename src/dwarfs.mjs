@@ -1,6 +1,6 @@
 // The dwarf planets: the five the IAU recognizes, from JPL and the studies that measured them (see scripts/dwarfs.mjs).
 // Numbers are issued in the order of their minor-planet numbers: Ceres, Pluto, Haumea, Eris, Makemake.
-import { fingerprint, pieces, rebuild } from './catalog.mjs';
+import { fingerprint, pieces, rebuild, changedKeys, recordChanges } from './catalog.mjs';
 
 export const DWARFS_SNAPSHOT = '/api/v1/dwarfs/source.json';
 export const DWARFS_PATH = '/atlas/dwarf-planets/';
@@ -19,16 +19,16 @@ export async function loadDwarfs(db, snapshot, { now = new Date(), force = false
   const stamp = `${snapshot.retrieved} · ${src.length}`;
   const last = await db.prepare("SELECT body FROM blobs WHERE key = 'dwarfs-source'").first();
   if (last && last.body === stamp && !force) return { unchanged: true };
-  const have = new Map((await db.prepare('SELECT n, key, fp FROM dwarfs').all()).results.map((h) => [h.key, h]));
+  const have = new Map((await db.prepare('SELECT n, key, fp, data FROM dwarfs').all()).results.map((h) => [h.key, h]));
   let next = Math.max((await db.prepare('SELECT max(n) AS n FROM objects').first()).n || 0, 1000) + 1;
-  const rows = [], fresh = [], history = [];
+  const rows = [], fresh = [], history = [], changes = [];
   let changed = 0;
   for (const d of [...src].sort((a, b) => a.number - b.number)) {
     const key = String(d.number), old = have.get(key), fp = await fingerprint(d);
     if (old && old.fp === fp) continue;
     const n = old ? old.n : next++;
     rows.push({ n, key, fp, data: d });
-    if (old) changed++;
+    if (old) { changed++; changes.push({ n, keys: changedKeys(JSON.parse(old.data), d) }); }
     else { fresh.push({ n, name: d.name, data: { name: d.name } }); history.push({ n, version: 1, change: [{ f: 'registered' }] }); }
   }
   for (const part of pieces(fresh, 100)) {
@@ -39,6 +39,7 @@ export async function loadDwarfs(db, snapshot, { now = new Date(), force = false
     await db.prepare(`INSERT INTO dwarfs (n, key, fp, data) SELECT json_extract(value,'$.n'), json_extract(value,'$.key'), json_extract(value,'$.fp'), json_extract(value,'$.data') FROM json_each(?1) WHERE true
       ON CONFLICT (n) DO UPDATE SET key = excluded.key, fp = excluded.fp, data = excluded.data`).bind(JSON.stringify(part)).run();
   }
+  await recordChanges(db, changes, day, 'dwarf');
   for (const part of pieces(history, 2000)) await db.prepare("INSERT INTO history (n, version, date, change) SELECT json_extract(value,'$.n'), json_extract(value,'$.version'), ?2, json_extract(value,'$.change') FROM json_each(?1)").bind(JSON.stringify(part), day).run();
   const info = { source: snapshot.source, list: snapshot.list, moon: snapshot.moon, G: snapshot.G, retrieved: snapshot.retrieved, scope: snapshot.scope };
   await db.batch([

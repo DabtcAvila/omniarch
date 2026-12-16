@@ -1,10 +1,13 @@
 // The Messier catalogue: a dated copy, content/messier.json, of the 110 objects, from SIMBAD (CDS; Harvard mirror):
-// kind, position, apparent size, brightness, common name, and a measured distance with its study. For the distance,
-// the most recent measurement that gives a margin of error (a margin of 0 counts as none); if none gives one, the most recent. The constellation
+// kind, position, apparent size, brightness, common name, and a measured distance with its study. For star clusters
+// and nebulae, the most recent measurement that gives a margin of error (a margin of 0 counts as none); if none gives
+// one, the most recent. For galaxies, see below. Needs content/ngc.json (npm run ngc) for Cosmicflows-4. The constellation
 // comes from the official boundaries (Roman 1987, VizieR VI/42).
 // Run: npm run messier   (then build and deploy; the daily update loads the copy into the database)
 import { writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { constellationOf } from '../src/constellation.mjs';
+import { KINDS } from '../src/messier.mjs';
 
 const UA = { 'user-agent': 'omniarch-atlas/1.0' };
 const OUT = new URL('../content/messier.json', import.meta.url);
@@ -32,19 +35,32 @@ const bounds = await (async () => {
 if (bounds.length < 350) throw new Error('the constellation boundaries were not read');
 
 const PC = { pc: 1, kpc: 1e3, Mpc: 1e6 };
+// Galaxies: Cosmicflows-4 when it lists them (through the NGC copy, which matches it by PGC number); otherwise the
+// SIMBAD measurement made with the most precise kind of method available, then the most recent with a margin.
+// Distances worked out from redshift, from flows or from motions are not measurements of distance and are not used.
+const ngc = JSON.parse(await readFile(new URL('../content/ngc.json', import.meta.url), 'utf8'));
+const cf4ByM = new Map(ngc.objects.filter((o) => o.m && o.cf4).map((o) => [o.m, o.cf4]));
+const TIER = (m) => (/^(mas|maser)/i.test(m) ? 0 : /^cep/i.test(m) ? 1 : /^(t-?rgb|t-rdb)/i.test(m) ? 2 : /^(sbf|sn ?ia|snia)/i.test(m) ? 3 : /^(pnlf|gclf|mult)/i.test(m) ? 4 : /^t-?f$/i.test(m) ? 6 : 5);
+const NOT_DISTANCE = /^(redshift|kin|flow)$/i;
 const objects = base.map((b) => {
   const n = Number(b.m.slice(1));
   const mine = dists.filter((d) => d.oidref === b.oid && PC[d.unit.trim()] && d.dist > 0)
     .map((d) => ({ published: `${d.dist} ${d.unit.trim()}`, pc: d.dist * PC[d.unit.trim()], plus: d.plus_err ? Math.abs(d.plus_err) * PC[d.unit.trim()] : null, minus: d.minus_err ? Math.abs(d.minus_err) * PC[d.unit.trim()] : null, method: (d.method || '').trim() || null, bib: d.bibcode }));
   const year = (x) => Number(x.bib.slice(0, 4));
-  const pick = mine.filter((x) => x.plus != null).sort((x, y) => year(y) - year(x))[0] || mine.sort((x, y) => year(y) - year(x))[0] || null;
+  const galaxy = !KINDS[b.otype.trim()], cf4 = galaxy ? cf4ByM.get(n) : null;
+  const usable = galaxy ? mine.filter((x) => !NOT_DISTANCE.test(x.method || '')) : mine;
+  const byTier = (x, y) => TIER(x.method || '') - TIER(y.method || '') || year(y) - year(x) || (x.plus ?? Infinity) - (y.plus ?? Infinity);
+  const pick = galaxy
+    ? usable.filter((x) => x.plus != null).sort(byTier)[0] || usable.sort(byTier)[0] || null
+    : mine.filter((x) => x.plus != null).sort((x, y) => year(y) - year(x))[0] || mine.sort((x, y) => year(y) - year(x))[0] || null;
   const v = fluxes.find((f) => f.oidref === b.oid);
   return {
     messier: n, simbad: b.main_id.replace(/\s+/g, ' '), otype: b.otype.trim(), morph: b.morph ? b.morph.trim() : null,
     names: names.filter((x) => x.oidref === b.oid).map((x) => x.id.replace(/^NAME /, '').trim()),
     ra: b.ra, dec: b.dec, con: constellationOf(bounds, b.ra, b.dec),
     size_arcmin: b.major != null ? [b.major, b.minor ?? b.major] : null, v: v && v.V != null ? v.V : null,
-    distance: pick ? { published: pick.published, pc: Number(pick.pc.toPrecision(6)), plus: pick.plus, minus: pick.minus, method: pick.method, bib: pick.bib, measurements: mine.length } : null,
+    distance: cf4 ? (() => { const pc = 10 ** ((cf4.dm + 5) / 5); return { cf4: { dm: cf4.dm, e: cf4.e, methods: cf4.methods, pgc: cf4.pgc }, pc: Number(pc.toPrecision(6)), plus: Number((pc * (10 ** (cf4.e / 5) - 1)).toPrecision(3)), minus: Number((pc * (1 - 10 ** (-cf4.e / 5))).toPrecision(3)), method: 'Cosmicflows-4', bib: ngc.distances.bib, measurements: null }; })()
+      : pick ? { published: pick.published, pc: Number(pick.pc.toPrecision(6)), plus: pick.plus, minus: pick.minus, method: pick.method, bib: pick.bib, measurements: mine.length, rule: galaxy ? 'best-method' : 'latest' } : null,
   };
 }).sort((a, b) => a.messier - b.messier);
 

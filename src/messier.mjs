@@ -1,7 +1,7 @@
 // The Messier catalogue: 110 star clusters, nebulae and galaxies, from SIMBAD (see scripts/messier.mjs).
 // An object the Atlas already held (Andromeda, Triangulum, the small galaxies near Andromeda) keeps its number;
 // the rest get the next free ones, in Messier's order.
-import { fingerprint, pieces, rebuild } from './catalog.mjs';
+import { fingerprint, pieces, rebuild, changedKeys, recordChanges } from './catalog.mjs';
 
 export const MESSIER_SNAPSHOT = '/api/v1/messier/source.json';
 export const MESSIER_PATH = '/atlas/messier/';
@@ -38,12 +38,12 @@ export async function loadMessier(db, snapshot, { now = new Date(), force = fals
   const stamp = `${snapshot.retrieved} · ${src.length}`;
   const last = await db.prepare("SELECT body FROM blobs WHERE key = 'messier-source'").first();
   if (last && last.body === stamp && !force) return { unchanged: true };
-  const have = new Map((await db.prepare('SELECT n, key, fp FROM messier').all()).results.map((h) => [h.key, h]));
+  const have = new Map((await db.prepare('SELECT n, key, fp, data FROM messier').all()).results.map((h) => [h.key, h]));
   // Galaxies the Atlas holds, by position: Andromeda and Triangulum (registered by hand) and the list of nearby galaxies.
   const gals = (await db.prepare("SELECT n, json_extract(data, '$.ra') AS ra, json_extract(data, '$.dec') AS dec FROM galaxies").all()).results;
   const HAND = { 31: 4, 33: 5 };
   let next = Math.max((await db.prepare('SELECT max(n) AS n FROM objects').first()).n || 0, 1000) + 1;
-  const rows = [], fresh = [], history = [];
+  const rows = [], fresh = [], history = [], changes = [];
   let joined = 0, changed = 0;
   for (const o of src) {
     const key = `M${o.messier}`, old = have.get(key);
@@ -56,7 +56,7 @@ export async function loadMessier(db, snapshot, { now = new Date(), force = fals
     const fp = await fingerprint(o);
     if (old && old.fp === fp) continue;
     rows.push({ n, key, fp, data: o });
-    if (old) changed++;
+    if (old) { changed++; changes.push({ n, keys: changedKeys(JSON.parse(old.data), o) }); }
     if (isNew) { fresh.push({ n, kind: messierKind(o).kind, name: `M ${o.messier}`, ra: o.ra, dec: o.dec, data: { name: `M ${o.messier}` } }); history.push({ n, version: 1, change: [{ f: 'registered' }] }); }
   }
   for (const part of pieces(fresh, 100)) {
@@ -67,6 +67,7 @@ export async function loadMessier(db, snapshot, { now = new Date(), force = fals
     await db.prepare(`INSERT INTO messier (n, key, fp, data) SELECT json_extract(value,'$.n'), json_extract(value,'$.key'), json_extract(value,'$.fp'), json_extract(value,'$.data') FROM json_each(?1) WHERE true
       ON CONFLICT (n) DO UPDATE SET key = excluded.key, fp = excluded.fp, data = excluded.data`).bind(JSON.stringify(part)).run();
   }
+  await recordChanges(db, changes, day, 'messier');
   for (const part of pieces(history, 2000)) await db.prepare("INSERT INTO history (n, version, date, change) SELECT json_extract(value,'$.n'), json_extract(value,'$.version'), ?2, json_extract(value,'$.change') FROM json_each(?1)").bind(JSON.stringify(part), day).run();
   const info = { source: snapshot.source, retrieved: snapshot.retrieved, scope: snapshot.scope };
   await db.batch([
