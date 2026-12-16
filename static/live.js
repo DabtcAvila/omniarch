@@ -87,3 +87,25 @@
     })
     .catch(() => { set('count', '—'); set('names', ''); set('date', es ? 'La fuente no responde ahora. Intenta más tarde.' : 'The source is not answering now. Try later.'); });
 })();
+
+// The planets tonight: when each one is seen, from JPL Horizons (asked every six hours).
+(() => {
+  'use strict';
+  const box = document.querySelector('[data-planets]'), i18n = document.getElementById('planets-i18n');
+  if (!box || !i18n) return;
+  const T = JSON.parse(i18n.textContent), es = document.documentElement.lang === 'es';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const rows = box.querySelector('[data-planets="rows"]'), date = document.querySelector('[data-planets="date"]');
+  fetch('/api/v1/planets/now', { headers: { accept: 'application/json' } })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => {
+      rows.replaceChildren(...d.rows.map((p) => {
+        const tr = el('tr'), name = el('td'), a = el('a', 'strong', T.names[p.key]);
+        a.href = `${T.base}/atlas/${T.ids[p.key]}/`; name.append(a);
+        tr.append(name, el('td', p.when === 'sun' ? 'muted' : null, T.when[p.when]), el('td', null, T.eye[p.naked_eye]), el('td', null, (p.con && T.cons[p.con]) || '—'), el('td', 'n', String(p.mag).replace('-', '−')));
+        return tr;
+      }));
+      if (date) date.textContent = `${T.at}: ${new Date(d.computed_at).toLocaleString(es ? 'es-MX' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`;
+    })
+    .catch(() => { const tr = el('tr'), td = el('td', 'muted', T.fail); td.colSpan = 5; tr.append(td); rows.replaceChildren(tr); });
+})();

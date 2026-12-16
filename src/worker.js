@@ -21,6 +21,7 @@ import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
 import { search } from './search.mjs';
 import { simbadLookup } from './simbad.mjs';
+import { refreshPlanets } from './planets.mjs';
 
 const AU_KM = 149597870.7; // IAU 2012, exact
 const MOON_KM = 384400; // mean Earth–Moon distance
@@ -51,6 +52,7 @@ export default {
     if (path === '/api/v1/comets/sync') return admin(request, env, async () => loadComets(env.DB, await snapshot(env, COMETS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/stars/sync') return admin(request, env, async () => loadBright(env.DB, await snapshot(env, BRIGHT_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/asteroids/sync') return admin(request, env, async () => loadAsteroids(env.DB, await snapshot(env, ASTEROIDS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
+    if (path === '/api/v1/planets/sync') return admin(request, env, () => refreshPlanets(env.DB, { force: true }), url.origin);
     if (path === '/api/v1/moons/sync') return admin(request, env, async () => loadMoons(env.DB, await snapshot(env, MOONS_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/missions/sync') return admin(request, env, async () => { const s = await snapshot(env, MISSIONS_SNAPSHOT), force = url.searchParams.has('force'); return { numbers: await loadMissions(env.DB, s, { force }), network: await logDsn(env.DB), positions: await refreshMissions(env.DB, s, { force }) }; }, url.origin);
     if (path === '/api/v1/black-holes/sync') return admin(request, env, async () => loadBlackHoles(env.DB, await snapshot(env, BH_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
@@ -88,6 +90,7 @@ export default {
       ctx.waitUntil((async () => {
         await logDsn(env.DB).catch((e) => console.error('network log failed', e));
         await snapshot(env, MISSIONS_SNAPSHOT).then((s) => refreshMissions(env.DB, s)).catch((e) => console.error('mission positions failed', e));
+        await refreshPlanets(env.DB).catch((e) => console.error('planets tonight failed', e));
       })());
       return;
     }
@@ -229,6 +232,7 @@ function catalogue(path) {
   if (path === '/api/v1/galaxies/index.json') return blob('galaxies', 3600);
   if (path === '/api/v1/black-holes/index.json') return blob('black-holes', 3600);
   if (path === '/api/v1/moons/index.json') return blob('moons', 3600);
+  if (path === '/api/v1/planets/now') return blob('planets-now', 1800);
   if (path === '/api/v1/asteroids/index.json') return blob('asteroids', 3600);
   if (path === '/api/v1/stars/index.json') return blob('bright', 3600);
   if (path === '/api/v1/comets/index.json') return blob('comets', 3600);
@@ -295,7 +299,7 @@ async function simbad(request, url, ctx) {
 }
 
 // Summaries kept in this data centre's cache; a manual update clears them so the result shows at once.
-const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/missions/index.json', '/api/v1/moons/index.json', '/api/v1/asteroids/index.json', '/api/v1/stars/index.json', '/api/v1/comets/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
+const SUMMARIES = ['/api/v1/worlds/index.json', '/api/v1/worlds/stats', '/api/v1/worlds/recent', '/api/v1/worlds/changes', '/api/v1/worlds/review', '/api/v1/neighbours/index.json', '/api/v1/galaxies/index.json', '/api/v1/black-holes/index.json', '/api/v1/missions/index.json', '/api/v1/moons/index.json', '/api/v1/planets/now', '/api/v1/asteroids/index.json', '/api/v1/stars/index.json', '/api/v1/comets/index.json', '/api/v1/names/index.json', '/api/v1/names/summary', '/api/v1/names/changes', '/sitemap-worlds.xml'];
 
 // Manual update, for the administrator. Needs the secret token.
 async function admin(request, env, run, origin) {

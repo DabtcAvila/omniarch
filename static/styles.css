@@ -482,3 +482,9 @@ table.phases td { width: 25%; vertical-align: top; }
 /* Search: what SIMBAD says, under the results */
 .card.simbad { margin-top: 1.2rem; display: grid; gap: .45rem; }
 .card.simbad .strong { font-size: 1.05rem; }
+
+/* The planets tonight: on a phone, name, when and naked eye */
+@media (max-width: 639px) {
+  table.planets-now th:nth-child(4), table.planets-now td:nth-child(4), table.planets-now th:nth-child(5), table.planets-now td:nth-child(5) { display: none; }
+  table.planets-now td { white-space: normal; padding-right: .6rem; }
+}
