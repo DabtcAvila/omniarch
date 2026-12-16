@@ -13,6 +13,7 @@ import { COMETS_PATH, nextReturn } from './comets.mjs';
 import { MESSIER_PATH, messierKind, messierName, messierAlso, distanceDigits } from './messier.mjs';
 import { CONS } from './bright.mjs';
 import { DWARFS_PATH, dwarfName, dwarfAlso, moonKg, digitsOf } from './dwarfs.mjs';
+import { NGC_PATH, NGC_LICENCE, ngcType, commonEs } from './ngc.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -887,6 +888,63 @@ export function dwarfJson(o, d, info, history) {
     id, class: 'OBJ', kind: 'dwarf', name: d ? dwarfName(d, 'en') : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
     dwarf_planet: d ? { ...d, mass_in_moons: d.mass ? Number((d.mass.kg / moonKg(info)).toPrecision(4)) : null } : null,
     sources: { record: info.source, list: info.list },
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- the NGC and IC catalogues ----------
+// Where OpenNGC took a value: a link to that source's record of the object when there is one.
+const ngcSrc = (d, field, info) => {
+  const code = d.src && d.src[field], q = encodeURIComponent(d.name.replace(' ', ''));
+  const link = { 1: ['NED', `https://ned.ipac.caltech.edu/byname?objname=${q}`], 2: ['SIMBAD', `https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=${encodeURIComponent(d.name)}`], 3: ['HyperLeda', `http://leda.univ-lyon1.fr/ledacat.cgi?o=${q}`] }[code];
+  const [label, url] = link || [code === 99 ? 'OpenNGC' : (info.value_sources && info.value_sources[code]) || 'OpenNGC', info.source.url];
+  return `<a href="${esc(url)}" rel="noopener" title="${esc(T('en', 'Through OpenNGC', 'A través de OpenNGC'))}">${esc(label.replace(/^HEASARC /, 'HEASARC ').replace(/^Harold Corwin.*$/, 'Corwin'))}</a>`;
+};
+const HUBBLE_WORDS = (h, l) => { const s = String(h || ''); const w = /^E/.test(s) ? T(l, 'elliptical', 'elíptica') : /^S0/.test(s) ? T(l, 'lens-shaped', 'lenticular') : /^SB/.test(s) ? T(l, 'barred spiral', 'espiral con barra') : /^SAB/.test(s) ? T(l, 'spiral with a weak bar', 'espiral con barra débil') : /^S/.test(s) ? T(l, 'spiral', 'espiral') : /^I/.test(s) ? T(l, 'irregular', 'irregular') : ''; return w; };
+
+export function ngcPage(l, o, d, info, history) {
+  const id = objId(o.n), k = d ? ngcType(d) : null;
+  const common = d && d.common && d.common[0] ? (l === 'es' ? commonEs(d.common[0]) : d.common[0]) : null;
+  const name = d ? (common ? `${common}` : d.name) : o.name;
+  const con = d && d.con && CONS[d.con] ? CONS[d.con][l === 'es' ? 'es' : 'en'] : null;
+  const cat = d && d.name.startsWith('NGC') ? T(l, 'the New General Catalogue (1888)', 'el Nuevo Catálogo General (1888)') : T(l, 'the Index Catalogue (1895, 1908)', 'el Catálogo Índice (1895, 1908)');
+  const lead = d ? T(l, `${k.en}${con ? `, in ${con}` : ''}. ${d.name} in ${cat}.`, `${k.es}${con ? `, en ${con}` : ''}. ${d.name} en ${cat}.`) : T(l, 'An object of the NGC or IC catalogue.', 'Un objeto del catálogo NGC o IC.');
+  const row = (k_, v, sub, s) => `<tr><td class="k">${esc(k_)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  const rows = [];
+  if (d) {
+    const mag = d.v ?? d.b, band = d.v != null ? 'V-Mag' : 'B-Mag';
+    if (mag != null) rows.push(row(T(l, 'Brightness in our sky', 'Brillo en nuestro cielo'), esc(String(mag).replace('-', '−')), T(l, `Magnitude${d.v == null ? ' in blue light' : ''}: the smaller, the brighter; the naked eye reaches about 6.`, `Magnitud${d.v == null ? ' en luz azul' : ''}: cuanto menor, más brillante; a simple vista se llega a unos 6.`), ngcSrc(d, band, info)));
+    if (d.size && d.size[0] != null) rows.push(row(T(l, 'Apparent size', 'Tamaño aparente'), `${esc([d.size[0], d.size[1]].filter((x) => x != null).map((x) => round(x, l, 4)).join(' × '))} <small>${T(l, 'arcminutes', 'minutos de arco')}</small>`, T(l, 'The full Moon is about 31.', 'La Luna llena mide unos 31.'), ngcSrc(d, 'MajAx', info)));
+    if (d.rv != null && d.kind === 'galaxy') rows.push(row(d.rv >= 0 ? T(l, 'Moving away from us at', 'Se aleja de nosotros a') : T(l, 'Coming towards us at', 'Se acerca a nosotros a'), `${esc(new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(Math.abs(d.rv)))} <small>km/s</small>`, T(l, 'Measured from the shift of its light. Seen from the Sun.', 'Medido por el corrimiento de su luz. Visto desde el Sol.'), ngcSrc(d, 'RadVel', info)));
+    if (d.hubble && d.kind === 'galaxy') { const w = HUBBLE_WORDS(d.hubble, l); rows.push(row(T(l, 'Shape class', 'Clase de forma'), `<span class="mono">${esc(d.hubble)}</span>`, w ? T(l, `Its shape: ${w}.`, `Su forma: ${w}.`) : '', ngcSrc(d, 'Hubble', info))); }
+    if (con) rows.push(row(T(l, 'Constellation', 'Constelación'), esc(con), '', `<a href="${esc(info.source.url)}" rel="noopener">OpenNGC</a>`));
+    rows.push(row(T(l, 'Position in the sky', 'Posición en el cielo'), `<span class="mono">${round(d.ra, l, 6)}°, ${round(d.dec, l, 6).replace('-', '−')}°</span>`, T(l, 'Right ascension and declination, J2000.', 'Ascensión recta y declinación, J2000.'), ngcSrc(d, 'RA', info)));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const also = d ? [...(common && common !== d.name ? [d.name] : []), ...(d.also || []), ...(d.common || []).filter((x) => x !== common), ...(d.ids || [])].filter((x, i, all) => x && x !== name && all.indexOf(x) === i) : [];
+  const info2 = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), esc(k ? k[l === 'es' ? 'es' : 'en'] : o.kind)],
+    also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, NGC_PATH)}">${T(l, 'NGC and IC', 'NGC e IC')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Licence of these data', 'Licencia de estos datos'), `<a href="${NGC_LICENCE.url}" rel="noopener">${NGC_LICENCE.name}</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], ['NGC · IC', NGC_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${facts}<p class="src">${T(l, 'Values from', 'Valores de')} <a href="${esc(info.source.url)}" rel="noopener">OpenNGC</a> (Mattia Verga), ${T(l, 'release', 'versión')} ${esc(info.source.release)}, ${T(l, 'which takes each one from the source named beside it. Shared under', 'que toma cada uno de la fuente que se nombra a su lado. Se comparten con licencia')} <a href="${NGC_LICENCE.url}" rel="noopener">${NGC_LICENCE.name}</a>.</p></div>${info2}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: <a href="${esc(info.source.url)}" rel="noopener">${esc(info.source.name)}</a></p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function ngcJson(o, d, info, history) {
+  const id = objId(o.n);
+  return {
+    id, class: 'OBJ', kind: o.kind, name: d ? (d.common && d.common[0]) || d.name : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    ngc: d ? { ...d, kind_words: ngcType(d).en, value_source_codes: info.value_sources } : null,
+    source: info.source, licence: NGC_LICENCE,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };

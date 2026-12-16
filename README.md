@@ -18,6 +18,7 @@ Site, open data, live observatory feeds, the catalogue of other worlds, the map 
 | Comets | Every numbered periodic comet (610): how often it comes back, how close it goes to the Sun, its last pass and, within 20 years, an estimate of the next | `content/comets.json` (dated copy of JPL's list), `src/comets.mjs`, `static/comets.js` |
 | Messier catalogue | The 110 objects (clusters, nebulae, galaxies): kind, constellation, brightness, size and the most recent measured distance with a margin, each with its study. Galaxies already in the Atlas keep their numbers | `content/messier.json` (dated copy from SIMBAD), `src/messier.mjs`, `static/messier.js` |
 | Dwarf planets | The five the IAU has named: orbit, rotation, moons and discovery from JPL; size and mass from JPL or the study that measured them, each checked against its text and DOI. Eris's rotation from a later study (JPL still gives 25.9 h) | `content/dwarfs.json` (dated copy), `src/dwarfs.mjs`, `static/dwarfs.js` |
+| NGC and IC | Every NGC and IC entry that is a galaxy, a star cluster or a nebula (12,097), from OpenNGC, each value with the source OpenNGC took it from. Duplicate entries become other names; stars, novae and entries that name nothing are left out and counted. Messier objects and nearby galaxies keep their numbers. **Licence: CC BY-SA 4.0**, as OpenNGC; the rest of Omniarch stays CC BY 4.0 | `content/ngc.json` (dated copy of a fixed release), `src/ngc.mjs`, `static/ngc.js` |
 | Asteroids | Every asteroid NASA calls potentially hazardous (2,557), its size, how close its orbit comes, its passes near Earth in the next 100 years and whether it is on NASA's impact watch list | `content/asteroids.json` (dated copy of the sources), `src/asteroids.mjs`, `static/asteroids.js` |
 | Moons | Every moon of the planets and of Pluto with an orbit computed by JPL (460), its distance, turn, tilt, and size and mass where measured | `content/moons.json` (dated copy of the sources), `src/moons.mjs`, `static/moons.js` |
 | Calendar of the sky | Solar and lunar eclipses 2021–2040 (where each can be seen) and the phases of the Moon 2026–2040, shown in the visitor's time zone | `content/sky.json` (dated copy of NASA's eclipse tables), `src/sky.mjs`, `static/sky.js` |
@@ -66,6 +67,8 @@ npm run messier           # download a fresh dated copy of the Messier catalogue
 npm run sync-messier      # load that copy into the database now
 npm run dwarfs            # download a fresh dated copy of the five dwarf planets (then build and deploy)
 npm run sync-dwarfs       # load that copy into the database now
+npm run ngc               # download a fresh dated copy of OpenNGC's NGC and IC (then build and deploy)
+npm run sync-ngc          # load that copy into the database now
 npm run meteors           # download a fresh dated copy of the IAU's established meteor showers (then build and deploy)
 npm run asteroids         # download a fresh dated copy of JPL's three asteroid services (then build and deploy)
 npm run sync-asteroids    # load that copy into the database now

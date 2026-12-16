@@ -5,6 +5,7 @@ import { asteroidAlso } from './asteroids.mjs';
 import { starName, starAlso } from './bright.mjs';
 import { messierName, messierAlso } from './messier.mjs';
 import { dwarfName, dwarfAlso } from './dwarfs.mjs';
+import { ngcAlso, commonEs } from './ngc.mjs';
 
 // Compared without capitals, accents, spaces or punctuation, word by word.
 // "Próxima b" finds "Proxima Cen b"; "trappist 1" finds "TRAPPIST-1"; "Gliese 581" finds "GJ 581";
@@ -50,13 +51,14 @@ const ORDER = { reg: 0, spacecraft: 1, moon: 1, asteroid: 1, comet: 1, cluster: 
 // A black hole without a name of its own is named by its galaxy, in both languages: { en, es }.
 export async function searchRows(db, nearRows) {
   const near = new Map(nearRows.map((r) => [r.n, JSON.parse(r.data)]));
-  const r = await db.prepare(`SELECT o.n, o.kind, o.name, o.host_n, CASE WHEN o.kind = 'star' THEN json_extract(o.data, '$.ids') END AS ids, b.data AS bh, s.data AS sc, a.data AS ast, br.data AS br, cm.data AS cm, mx.data AS mx, dw.data AS dw
-    FROM objects o LEFT JOIN black_holes b ON b.n = o.n AND o.kind = 'blackhole' LEFT JOIN spacecraft s ON s.n = o.n AND o.kind = 'spacecraft' LEFT JOIN asteroids a ON a.n = o.n AND o.kind = 'asteroid' LEFT JOIN bright br ON br.n = o.n AND o.kind = 'star' LEFT JOIN comets cm ON cm.n = o.n AND o.kind = 'comet' LEFT JOIN messier mx ON mx.n = o.n LEFT JOIN dwarfs dw ON dw.n = o.n AND o.kind = 'dwarf' WHERE o.status = 'listed' ORDER BY o.n`).all();
+  const r = await db.prepare(`SELECT o.n, o.kind, o.name, o.host_n, CASE WHEN o.kind = 'star' THEN json_extract(o.data, '$.ids') END AS ids, b.data AS bh, s.data AS sc, a.data AS ast, br.data AS br, cm.data AS cm, mx.data AS mx, dw.data AS dw, ng.data AS ng
+    FROM objects o LEFT JOIN black_holes b ON b.n = o.n AND o.kind = 'blackhole' LEFT JOIN spacecraft s ON s.n = o.n AND o.kind = 'spacecraft' LEFT JOIN asteroids a ON a.n = o.n AND o.kind = 'asteroid' LEFT JOIN bright br ON br.n = o.n AND o.kind = 'star' LEFT JOIN comets cm ON cm.n = o.n AND o.kind = 'comet' LEFT JOIN messier mx ON mx.n = o.n LEFT JOIN dwarfs dw ON dw.n = o.n AND o.kind = 'dwarf' LEFT JOIN ngc ng ON ng.n = o.n WHERE o.status = 'listed' ORDER BY o.n`).all();
   return r.results.map((o) => {
-    const d = near.get(o.n), b = o.bh ? JSON.parse(o.bh) : null, sc = o.sc ? JSON.parse(o.sc) : null, ast = o.ast ? JSON.parse(o.ast) : null, br = o.br ? JSON.parse(o.br) : null, cm = o.cm ? JSON.parse(o.cm) : null, mx = o.mx ? JSON.parse(o.mx) : null, dw = o.dw ? JSON.parse(o.dw) : null;
+    const d = near.get(o.n), b = o.bh ? JSON.parse(o.bh) : null, sc = o.sc ? JSON.parse(o.sc) : null, ast = o.ast ? JSON.parse(o.ast) : null, br = o.br ? JSON.parse(o.br) : null, cm = o.cm ? JSON.parse(o.cm) : null, mx = o.mx ? JSON.parse(o.mx) : null, dw = o.dw ? JSON.parse(o.dw) : null, ng = o.ng ? JSON.parse(o.ng) : null;
     const kind = ['planet', 'galaxy', 'blackhole', 'spacecraft', 'moon', 'asteroid', 'comet', 'cluster', 'nebula', 'asterism', 'dwarf'].includes(o.kind) ? o.kind : d ? d.type.replace('?', '').replace('*', 'star') : 'star';
-    const also = [...(o.ids ? JSON.parse(o.ids) : []), ...(d ? [d.name, d.key, ...(d.also || [])] : []), ...(b ? [b.host, ...(b.also || [])] : []), ...(sc ? [sc.horizons_name, sc.dsn_name, sc.cospar] : []), ...(ast ? asteroidAlso(ast) : []), ...(br ? [starName(br), ...starAlso(br)] : []), ...(cm ? [cm.name, cm.des] : []), ...(mx ? [messierName(mx, 'en'), messierName(mx, 'es'), ...messierAlso(mx)] : []), ...(dw ? dwarfAlso(dw) : [])].filter((x, i, all) => x && x !== o.name && all.indexOf(x) === i);
+    const also = [...(o.ids ? JSON.parse(o.ids) : []), ...(d ? [d.name, d.key, ...(d.also || [])] : []), ...(b ? [b.host, ...(b.also || [])] : []), ...(sc ? [sc.horizons_name, sc.dsn_name, sc.cospar] : []), ...(ast ? asteroidAlso(ast) : []), ...(br ? [starName(br), ...starAlso(br)] : []), ...(cm ? [cm.name, cm.des] : []), ...(mx ? [messierName(mx, 'en'), messierName(mx, 'es'), ...messierAlso(mx)] : []), ...(dw ? dwarfAlso(dw) : []), ...(ng ? ngcAlso(ng) : [])].filter((x, i, all) => x && x !== o.name && all.indexOf(x) === i);
     if (dw) return [o.n, kind, { en: dwarfName(dw, 'en'), es: dwarfName(dw, 'es') }, also];
+    if (ng && !mx && ng.common && ng.common[0]) return [o.n, kind, { en: `${ng.common[0]} (${ng.name})`, es: `${commonEs(ng.common[0])} (${ng.name})` }, also];
     if (mx && messierName(mx, 'en') !== `Messier ${mx.messier}`) return [o.n, kind, { en: messierName(mx, 'en'), es: messierName(mx, 'es') }, [o.name, ...also]];
     if (br && br.iau && br.iau.name !== o.name) return [o.n, kind, br.iau.name, [o.name, ...also.filter((x) => x !== br.iau.name)]];
     if (b && !b.own) return [o.n, kind, { en: `Black hole in ${b.host}`, es: `Agujero negro de ${b.host}` }, [o.name, ...also]];
@@ -70,7 +72,13 @@ async function load(env, origin) {
   if (INDEX && Date.now() - INDEX.at < 3600e3) return INDEX.entries;
   const asset = (path) => env.ASSETS.fetch(new Request(origin + path)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [cat, names, reg] = await Promise.all([
-    env.DB.prepare("SELECT body FROM blobs WHERE key = 'search'").first(),
+    // The search rows are stored in parts ('search', 'search-2', …); 'search' says how many.
+    env.DB.prepare("SELECT body FROM blobs WHERE key = 'search'").first().then(async (first) => {
+      if (!first) return null;
+      const head = JSON.parse(first.body), more = head.parts > 1 ? (await env.DB.prepare("SELECT key, body FROM blobs WHERE key LIKE 'search-%'").all()).results : [];
+      const tail = more.map((r) => [Number(r.key.slice(7)), JSON.parse(r.body)]).filter(([k, b]) => k <= head.parts && b.built === head.built).sort((a, b) => a[0] - b[0]).flatMap(([, b]) => b.rows);
+      return { body: null, rows: [...head.rows, ...tail] };
+    }),
     env.DB.prepare("SELECT body FROM blobs WHERE key = 'names'").first(),
     asset('/api/v1/registry.json'),
   ]);
@@ -80,7 +88,7 @@ async function load(env, origin) {
     const u = new URL(x.url), m = /^OMN-OBJ-(\d{8})$/.exec(x.id);
     add({ id: x.id, n: m ? Number(m[1]) : null, name: x.name, kind: x.kind, order: ORDER.reg, path: u.pathname + u.hash }, [x.name.en, x.id, x.name.es, ...(x.other_names || [])]);
   }
-  for (const [n, kind, name, also, host] of cat ? JSON.parse(cat.body).rows : []) {
+  for (const [n, kind, name, also, host] of cat ? cat.rows : []) {
     const own = typeof name === 'string' ? [name] : [name.en, name.es];
     const e = add({ id: objId(n), n, name, kind: KINDS[kind], order: ORDER[kind] ?? 2, path: `/atlas/${objId(n)}/`, both: own.length > 1 }, [...own, ...also, objId(n)]);
     if (host) planets.push([e, host]);

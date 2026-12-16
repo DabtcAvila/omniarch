@@ -400,6 +400,15 @@ export async function rebuild(db, now = new Date()) {
   const cometsBlob = { ...(cinfo ? JSON.parse(cinfo.body) : {}), built: stamp, fields: ['number', 'name', 'period_years', 'perihelion_au', 'diameter_km', 'last_perihelion', 'next_return_year', 'gone', 'tilt_deg'],
     notes: { perihelion_au: 'Closest distance to the Sun, in au (Earth–Sun distance).', next_return_year: 'Omniarch\'s estimate from the last pass and the period, as if no planet pulled it.', gone: 'Lost or broken up.' }, rows: cometRows };
   stats.comets = cometRows.length;
+  // The NGC and IC catalogues: one file for the sky map and the list.
+  const ngcKind = { galaxy: 'g', cluster: 'c', nebula: 'n' };
+  const ngcRows = (await db.prepare('SELECT n, data FROM ngc').all()).results.map(({ n, data }) => {
+    const d = JSON.parse(data), mag = d.v ?? d.b;
+    return [n, d.name, ngcKind[d.kind] || 'g', d.type, d.con, mag != null ? Math.round(mag * 10) / 10 : null, d.size && d.size[0] != null ? Math.round(d.size[0] * 10) / 10 : null, Math.round(d.ra * 1000) / 1000, Math.round(d.dec * 1000) / 1000, d.m || null, d.common && d.common[0] ? d.common[0] : null];
+  }).sort((a, b) => (a[1].startsWith('NGC') === b[1].startsWith('NGC') ? Number(/\d+/.exec(a[1])[0]) - Number(/\d+/.exec(b[1])[0]) || a[1].localeCompare(b[1]) : a[1].startsWith('NGC') ? -1 : 1));
+  const ngcInfo = await db.prepare("SELECT body FROM blobs WHERE key = 'ngc-info'").first();
+  const ngcBlob = { ...(ngcInfo ? JSON.parse(ngcInfo.body) : {}), built: stamp, licence: 'CC BY-SA 4.0, as OpenNGC', fields: ['number', 'name', 'kind', 'openngc_type', 'constellation', 'magnitude', 'size_arcmin', 'ra_deg', 'dec_deg', 'messier', 'common_name'], rows: ngcRows };
+  stats.ngc = ngcRows.length;
   // The dwarf planets: their numbers, for the list's links.
   const dwarfRows = (await db.prepare('SELECT n, key FROM dwarfs ORDER BY CAST(key AS INTEGER)').all()).results.map(({ n, key }) => [n, Number(key)]);
   const dwarfsBlob = { built: stamp, fields: ['number', 'minor_planet_number'], rows: dwarfRows };
@@ -413,8 +422,15 @@ export async function rebuild(db, now = new Date()) {
   const messierBlob = { ...(minfo2 ? JSON.parse(minfo2.body) : {}), built: stamp, fields: ['number', 'messier', 'kind', 'simbad_kind', 'constellation', 'magnitude_v', 'size_arcmin', 'distance_ly', 'ra_deg', 'dec_deg'], rows: messierRows };
   stats.messier = messierRows.length;
   // Every name of every object, for the search.
-  const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
+  // The search rows, in parts: a stored value can hold at most 2 MB. 'search' carries the first part and the count.
+  const allRows = await searchRows(db, near.results), parts = [];
+  for (let i = 0, cur = [], size = 0; i <= allRows.length; i++) {
+    const r = allRows[i], len = r ? JSON.stringify(r).length + 1 : 0;
+    if (!r || size + len > 1.5e6) { parts.push(cur); cur = []; size = 0; if (!r) break; }
+    cur.push(r); size += len;
+  }
+  const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], parts: parts.length, rows: parts[0] };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob), put('messier', messierBlob), put('dwarfs', dwarfsBlob)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), ...parts.slice(1).map((rows, i) => put(`search-${i + 2}`, { built: stamp, rows })), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob), put('messier', messierBlob), put('dwarfs', dwarfsBlob), put('ngc', ngcBlob)]);
   return stats;
 }

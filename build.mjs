@@ -29,6 +29,7 @@ import { BRIGHT_PATH, CONS } from './src/bright.mjs';
 import { COMETS_PATH, nextReturn } from './src/comets.mjs';
 import { MESSIER_PATH, COMMON as MESSIER_NAMES, KINDS as MESSIER_KINDS } from './src/messier.mjs';
 import { DWARFS_PATH, DWARF_NAMES, digitsOf } from './src/dwarfs.mjs';
+import { NGC_PATH, NGC_TYPES, commonEs } from './src/ngc.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -90,6 +91,9 @@ const cometSnap = JSON.parse(cometsRaw);
 // Meteor showers: the dated copy of the IAU Meteor Data Center's established showers.
 const meteorsRaw = await readFile(join(ROOT, 'content/meteors.json'), 'utf8');
 const meteorSnap = JSON.parse(meteorsRaw);
+// The NGC and IC catalogues: the dated copy from OpenNGC.
+const ngcRaw = await readFile(join(ROOT, 'content/ngc.json'), 'utf8');
+const ngcSnap = JSON.parse(ngcRaw);
 // The dwarf planets: the dated copy from JPL and the studies.
 const dwarfsRaw = await readFile(join(ROOT, 'content/dwarfs.json'), 'utf8');
 const dwarfSnap = JSON.parse(dwarfsRaw);
@@ -136,6 +140,7 @@ const counts = {
   meteors: meteorSnap.showers.length,
   messier: messierSnap.objects.length,
   dwarfs: dwarfSnap.dwarfs.length,
+  ngc: ngcSnap.objects.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -335,8 +340,8 @@ function atlas(l) {
 <p class="note">${es ? 'El cielo entero en un mapa: cada estrella con su constelación, su brillo, su distancia y su número.' : 'The whole sky on one map: each star with its constellation, brightness, distance and number.'}</p>`, { aside: `<a class="btn solid" href="${href(l, BRIGHT_PATH)}">${es ? 'Ver el cielo' : 'See the sky'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'Cometas' : 'Comets', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Cometas que vuelven' : 'Comets that come back'}</p><p class="big">${big(cometSnap.comets.length, l)}</p></div><div class="card plain"><p class="eyebrow">${es ? 'Vuelven en los próximos 5 años' : 'Back in the next 5 years'}</p><p class="big">${big(cometSnap.comets.filter((c) => (nextReturn(c) || 1e9) <= new Date().getUTCFullYear() + 5).length, l)}</p></div></div>
 <p class="note">${es ? 'Cada uno con cada cuánto vuelve, cuánto se acerca al Sol, su número y sus fuentes.' : 'Each with how often it comes back, how close it goes to the Sun, its number and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, COMETS_PATH)}">${es ? 'Ver los cometas' : 'See the comets'}</a>` })
-    + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'El catálogo Messier' : 'The Messier catalogue', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Nebulosas, cúmulos y galaxias' : 'Nebulae, clusters and galaxies'}</p><p class="big">110</p></div><div class="card plain"><p class="eyebrow">${es ? 'Con distancia medida' : 'With a measured distance'}</p><p class="big">${big(messierSnap.objects.filter((o) => o.distance).length, l)}</p></div></div>
-<p class="note">${es ? 'La lista que Charles Messier publicó en 1781, la más famosa del cielo profundo. Cada objeto con su número, su página y sus fuentes.' : 'The list Charles Messier published in 1781, the most famous of the deep sky. Each object with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MESSIER_PATH)}">${es ? 'Ver el catálogo' : 'See the catalogue'}</a>` })
+    + section(l, es ? 'Cielo profundo' : 'Deep sky', es ? 'Catálogos de nebulosas, cúmulos y galaxias' : 'Catalogues of nebulae, clusters and galaxies', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Catálogo Messier (1781)' : 'Messier catalogue (1781)'}</p><p class="big">110</p></div><div class="card plain"><p class="eyebrow">${es ? 'NGC e IC (1888–1908)' : 'NGC and IC (1888–1908)'}</p><p class="big">${big(ngcSnap.objects.length, l)}</p></div></div>
+<p class="note">${es ? 'La lista de Messier, la más famosa, y los dos grandes catálogos que la siguieron. Cada objeto con su número, su página y sus fuentes.' : 'Messier\'s list, the most famous, and the two great catalogues that followed it. Each object with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MESSIER_PATH)}">Messier</a> <a class="btn" href="${href(l, NGC_PATH)}">NGC · IC</a>` })
     + section(l, es ? 'Sistema Solar' : 'Solar System', es ? 'Planetas enanos' : 'Dwarf planets', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Nombrados por la IAU' : 'Named by the IAU'}</p><p class="big">${dwarfSnap.dwarfs.length}</p></div><div class="card plain"><p class="eyebrow">${es ? 'El más grande' : 'The largest'}</p><p class="big">${es ? 'Plutón' : 'Pluto'}</p></div></div>
 <p class="note">${es ? 'Ceres, Plutón, Haumea, Eris y Makemake: tamaño, masa, órbita y descubrimiento, con la fuente de cada dato.' : 'Ceres, Pluto, Haumea, Eris and Makemake: size, mass, orbit and discovery, with the source of each value.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, DWARFS_PATH)}">${es ? 'Ver los planetas enanos' : 'See the dwarf planets'}</a>` })
     + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
@@ -845,6 +850,47 @@ function meteorsPage(l) {
   page(l, METEORS_PATH, { title: es ? 'Lluvias de estrellas' : 'Meteor showers', desc: lead, body, scripts: ['/meteors.js'], current: 'observatory' });
 }
 
+// The NGC and IC catalogues: a map of the whole sky and the list, from OpenNGC (CC BY-SA 4.0).
+function ngcPage(l) {
+  const es = l === 'es', all = ngcSnap.objects, count = (k) => all.filter((o) => o.kind === k).length;
+  const left = ngcSnap.left_out, skipped = Object.entries(left).filter(([k]) => k !== 'addendum').reduce((x, [, v]) => x + v, 0);
+  const lead = es ? 'El Nuevo Catálogo General (1888) y su Catálogo Índice (1895 y 1908): miles de galaxias, cúmulos de estrellas y nebulosas. Cada uno con su número.' : 'The New General Catalogue (1888) and its Index Catalogue (1895 and 1908): thousands of galaxies, star clusters and nebulae. Each with its number.';
+  const i18n = {
+    fail: es ? 'La lista no responde ahora. Intenta más tarde.' : 'The list is not answering now. Try later.', ready: es ? 'Azul: galaxias. Dorado: cúmulos. Rosa: nebulosas.' : 'Blue: galaxies. Gold: clusters. Pink: nebulae.',
+    hint: es ? 'Toca un punto para ver el objeto.' : 'Touch a dot to see the object.', none: es ? 'Nada coincide.' : 'Nothing matches.',
+    types: Object.fromEntries(Object.entries(NGC_TYPES).map(([k, v]) => [k, v[es ? 'es' : 'en']])),
+    cons: Object.fromEntries(Object.entries(CONS).map(([k, c]) => [k, c[es ? 'es' : 'en']])),
+    // Spanish names: the Messier list's for Messier objects, otherwise the few in common use.
+    common: es ? Object.fromEntries([...all.filter((o) => o.m && o.common[0] && MESSIER_NAMES[o.m]).map((o) => [o.common[0], MESSIER_NAMES[o.m].es]), ...[...new Set(all.map((o) => o.common[0]).filter(Boolean))].map((c) => [c, commonEs(c)]).filter(([a, b]) => a !== b)]) : {},
+    cols: es ? { name: 'Objeto', kind: 'Tipo', con: 'Constelación', mag: 'Brillo' } : { name: 'Object', kind: 'Kind', con: 'Constellation', mag: 'Brightness' },
+    north: es ? 'Norte' : 'North', south: es ? 'Sur' : 'South', prev: es ? 'Anteriores' : 'Previous', next: es ? 'Siguientes' : 'Next',
+    label: es ? 'Mapa del cielo con los objetos NGC e IC. La misma información está en la lista de abajo.' : 'Map of the sky with the NGC and IC objects. The same information is in the list below.',
+  };
+  const chips = [['all', L('All', 'Todos')], ['g', L('Galaxies', 'Galaxias')], ['c', L('Clusters', 'Cúmulos')], ['n', L('Nebulae', 'Nebulosas')], ['named', L('With a name', 'Con nombre')], ['eye', L('Brighter than 9', 'Más brillantes que 9')]];
+  const tile = (label, value) => `<div class="card plain"><p class="eyebrow">${label}</p><p class="big">${value}</p></div>`;
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], ['NGC · IC']], title: es ? 'NGC e IC' : 'NGC and IC', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}<span class="muted small" data-status>${es ? 'Cargando la lista' : 'Loading the list'}</span>` })
+    .replace('<header class="page-head">', '<div data-ngc><header class="page-head">')
+    + `<section class="section"><div class="wrap"><div class="tiles">${tile(es ? 'Galaxias' : 'Galaxies', big(count('galaxy'), l))}${tile(es ? 'Cúmulos de estrellas' : 'Star clusters', big(count('cluster'), l))}${tile(es ? 'Nebulosas' : 'Nebulae', big(count('nebula'), l))}${tile(es ? 'También en Messier' : 'Also in Messier', big(all.filter((o) => o.m).length, l))}</div></div></section>`
+    + `<div data-ready hidden>`
+    + section(l, es ? 'Mapa' : 'Map', es ? 'Dónde está cada uno' : 'Where each one is', `<div class="plot sky"><canvas tabindex="0" role="img" aria-label="${esc(i18n.label)}"></canvas>
+<div class="plot-info" data-picked><span>${i18n.hint}</span></div></div>
+<p class="src">${es ? 'Todo el cielo, el del norte arriba y el del sur abajo. La franja sin galaxias es la Vía Láctea: su polvo tapa lo que hay detrás.' : 'The whole sky, north above and south below. The band without galaxies is the Milky Way: its dust hides what lies behind.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'En el orden del catálogo' : 'In catalogue order', `<div class="filter"><input type="search" aria-label="${es ? 'Buscar' : 'Search'}" placeholder="${es ? 'NGC 7293, Hélice, Orión…' : 'NGC 7293, Helix, Orion…'}"><span class="src" data-count></span></div>
+<div class="chips" role="group" aria-label="${es ? 'Mostrar' : 'Show'}">${chips.map(([k, t]) => `<button type="button" class="chip" data-preset="${k}" aria-pressed="${k === 'all'}">${esc(tr(t, l))}</button>`).join('')}</div>
+<div class="table-wrap"><table class="ngc"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="pager"><span data-range></span><div><button type="button" data-prev>${es ? 'Anterior' : 'Previous'}</button><button type="button" data-next>${es ? 'Siguiente' : 'Next'}</button></div></div>`)
+    + `</div></div>`
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Fuente:' : 'Source:'} <a href="${ngcSnap.source.url}" rel="noopener">OpenNGC</a> (Mattia Verga), ${es ? 'versión' : 'release'} ${esc(ngcSnap.source.release)}, ${es ? 'que revisa cada entrada del NGC y el IC contra NED, SIMBAD, HyperLeda y otras fuentes, y anota de dónde tomó cada dato. Copia tomada el' : 'which checks every NGC and IC entry against NED, SIMBAD, HyperLeda and other sources, and notes where it took each value. Copy taken on'} ${date(ngcSnap.retrieved, l)}: <a href="/api/v1/ngc/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'Licencia: OpenNGC se comparte con' : 'Licence: OpenNGC is shared under'} <a href="${ngcSnap.source.licence.url}" rel="noopener">${ngcSnap.source.licence.name}</a>${es ? '; esta lista y sus páginas también. El resto de Omniarch sigue con CC BY 4.0.' : '; so are this list and its pages. The rest of Omniarch stays CC BY 4.0.'}</li>
+<li>${es ? `Quedan fuera, y no reciben número, ${big(skipped, l)} entradas que no son galaxias, cúmulos ni nebulosas: estrellas sueltas (${left['*'] || 0}), estrellas dobles (${left['**'] || 0}), novas (${left.Nova || 0}), entradas que no corresponden a nada (${left.NonEx || 0}) y otras (${left.Other || 0}). Las ${big(ngcSnap.duplicates_joined, l)} entradas que repiten a otra quedan como otro nombre de esa.` : `Left out, with no number, are ${big(skipped, l)} entries that are not galaxies, clusters or nebulae: single stars (${left['*'] || 0}), double stars (${left['**'] || 0}), novae (${left.Nova || 0}), entries that name nothing (${left.NonEx || 0}) and others (${left.Other || 0}). The ${big(ngcSnap.duplicates_joined, l)} entries that repeat another are kept as another name of it.`}</li>
+<li>${es ? 'Lo que el Atlas ya tenía conserva su número: los objetos Messier y las galaxias cercanas.' : 'What the Atlas already held keeps its number: the Messier objects and the nearby galaxies.'}</li>
+<li>${es ? 'No se dan distancias: OpenNGC no las trae, y el paralaje que trae para galaxias no sirve para medirlas.' : 'No distances are given: OpenNGC has none, and the parallax it gives for galaxies cannot measure them.'}</li>
+</ol>`, { alt: true })
+    + data('ngc-i18n', i18n);
+  page(l, NGC_PATH, { title: es ? 'NGC e IC' : 'NGC and IC', desc: lead, body, scripts: ['/ngc.js'], current: 'atlas' });
+}
+
 // The International Space Station: where it is now and when it passes over the reader, computed in the browser
 // from the trajectory NASA's flight controllers publish. The reader's location never leaves the browser.
 function issPage(l) {
@@ -1240,6 +1286,8 @@ function apiPage(l) {
     ['/api/v1/comets/index.json', L('Comets: every numbered periodic comet, how often it comes back, how close it goes to the Sun, its last and next pass, one file.', 'Cometas: cada cometa periódico numerado, cada cuánto vuelve, cuánto se acerca al Sol, su último y próximo paso, un archivo.')],
     ['/api/v1/comets/source.json', L('Comets: the copy of JPL\'s list, as taken.', 'Cometas: la copia de la lista de JPL, tal como se tomó.')],
     ['/api/v1/meteors/source.json', L('Meteor showers: the copy of the IAU Meteor Data Center\'s established showers, with the constellation of each radiant.', 'Lluvias de estrellas: la copia de las lluvias establecidas del Centro de Datos de Meteoros de la IAU, con la constelación de cada radiante.')],
+    ['/api/v1/ngc/index.json', L('The NGC and IC catalogues: every galaxy, star cluster and nebula, with its kind, constellation, brightness, size and position, one file. Licence CC BY-SA 4.0, as OpenNGC.', 'Los catálogos NGC e IC: cada galaxia, cúmulo y nebulosa, con su tipo, constelación, brillo, tamaño y posición, un archivo. Licencia CC BY-SA 4.0, como OpenNGC.')],
+    ['/api/v1/ngc/source.json', L('NGC and IC: the copy from OpenNGC, as taken. Licence CC BY-SA 4.0.', 'NGC e IC: la copia de OpenNGC, tal como se tomó. Licencia CC BY-SA 4.0.')],
     ['/api/v1/dwarfs/source.json', L('The five dwarf planets: orbit, size, mass, rotation, moons and discovery, each value with its source, as taken.', 'Los cinco planetas enanos: órbita, tamaño, masa, rotación, lunas y descubrimiento, cada valor con su fuente, tal como se tomó.')],
     ['/api/v1/messier/index.json', L('The Messier catalogue: the 110 objects, their kind, constellation, brightness, size, distance and position, one file.', 'El catálogo Messier: los 110 objetos, su tipo, constelación, brillo, tamaño, distancia y posición, un archivo.')],
     ['/api/v1/messier/source.json', L('Messier: the copy from SIMBAD, as taken.', 'Messier: la copia de SIMBAD, tal como se tomó.')],
@@ -1269,7 +1317,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); issPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); issPage(l); ngcPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1319,6 +1367,7 @@ put('api/v1/comets/source.json', cometsRaw);
 put('api/v1/meteors/source.json', meteorsRaw);
 put('api/v1/messier/source.json', messierRaw);
 put('api/v1/dwarfs/source.json', dwarfsRaw);
+put('api/v1/ngc/source.json', ngcRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------
