@@ -302,7 +302,7 @@ export async function rebuild(db, now = new Date()) {
   const round = (v, d) => (v == null ? null : Number(v.toPrecision(d)));
   // Nearby stars: one file for the map and the list. Rebuilt here because it counts each star's planets.
   const near = await db.prepare(`SELECT nb.n, nb.sys, nb.dist_ly, nb.data, o.name,
-    (SELECT count(*) FROM objects p WHERE p.host_n = nb.n AND p.kind = 'planet' AND p.status = 'listed') AS planets
+    (SELECT count(*) FROM objects p WHERE p.host_n = nb.n AND +p.kind = 'planet' AND p.status = 'listed') AS planets
     FROM neighbours nb LEFT JOIN objects o ON o.n = nb.n ORDER BY nb.dist_ly, nb.n`).all();
   const nearLy = new Map(near.results.map((x) => [x.n, x.dist_ly]));
   const rows = r.results.map((p) => {

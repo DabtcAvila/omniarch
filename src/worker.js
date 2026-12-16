@@ -131,7 +131,8 @@ const blob = (key, ttl) => async (db) => {
 };
 const get = (db, n) => db.prepare('SELECT * FROM objects WHERE n = ?').bind(n).first();
 const historyOf = async (db, n) => (await db.prepare('SELECT version, date, change FROM history WHERE n = ? ORDER BY id DESC LIMIT 50').bind(n).all()).results;
-const planetsOf = async (db, n) => (await db.prepare("SELECT n, name, method, disc_year, disc_pubdate, radius, radius_calc, status FROM objects WHERE host_n = ? AND kind = 'planet' ORDER BY disc_pubdate, name").bind(n).all()).results;
+// "+kind" keeps the planner on the star's index: with plain "kind" it walked every planet (6,000+ rows) for each page.
+const planetsOf = async (db, n) => (await db.prepare("SELECT n, name, method, disc_year, disc_pubdate, radius, radius_calc, status FROM objects WHERE host_n = ? AND +kind = 'planet' ORDER BY disc_pubdate, name").bind(n).all()).results;
 const starOf = async (db, o) => (CURATED[o.host_n] ? { n: o.host_n, name: CURATED[o.host_n].name } : get(db, o.host_n));
 // A nearby star: its record in that list, and the other objects of its system.
 const nearOf = async (db, n) => {
