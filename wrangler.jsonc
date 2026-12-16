@@ -32,6 +32,8 @@
       "/api/v1/comets/sync",
       "/api/v1/messier/index.json",
       "/api/v1/messier/sync",
+      "/api/v1/dwarfs/index.json",
+      "/api/v1/dwarfs/sync",
       "/api/v1/missions/sync",
       "/api/v1/names/*",
       "/api/v1/search",

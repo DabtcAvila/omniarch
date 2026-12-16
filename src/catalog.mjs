@@ -400,6 +400,10 @@ export async function rebuild(db, now = new Date()) {
   const cometsBlob = { ...(cinfo ? JSON.parse(cinfo.body) : {}), built: stamp, fields: ['number', 'name', 'period_years', 'perihelion_au', 'diameter_km', 'last_perihelion', 'next_return_year', 'gone', 'tilt_deg'],
     notes: { perihelion_au: 'Closest distance to the Sun, in au (Earth–Sun distance).', next_return_year: 'Omniarch\'s estimate from the last pass and the period, as if no planet pulled it.', gone: 'Lost or broken up.' }, rows: cometRows };
   stats.comets = cometRows.length;
+  // The dwarf planets: their numbers, for the list's links.
+  const dwarfRows = (await db.prepare('SELECT n, key FROM dwarfs ORDER BY CAST(key AS INTEGER)').all()).results.map(({ n, key }) => [n, Number(key)]);
+  const dwarfsBlob = { built: stamp, fields: ['number', 'minor_planet_number'], rows: dwarfRows };
+  stats.dwarfs = dwarfRows.length;
   // The Messier catalogue: one file for the sky map and the list.
   const messierRows = (await db.prepare('SELECT n, data FROM messier').all()).results.map(({ n, data }) => {
     const o = JSON.parse(data), k = messierKind(o);
@@ -411,6 +415,6 @@ export async function rebuild(db, now = new Date()) {
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);
-  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob), put('messier', messierBlob)]);
+  await db.batch([put('index', index), put('stats', stats), put('neighbours', neighbours), put('search', search), put('galaxies', galaxies), put('black-holes', blackHoles), put('moons', moonsBlob), put('asteroids', asteroidsBlob), put('bright', brightBlob), put('comets', cometsBlob), put('messier', messierBlob), put('dwarfs', dwarfsBlob)]);
   return stats;
 }

@@ -12,6 +12,7 @@ import { BRIGHT_PATH, starName, starAlso, constellation, lightYears as plxLy } f
 import { COMETS_PATH, nextReturn } from './comets.mjs';
 import { MESSIER_PATH, messierKind, messierName, messierAlso, distanceDigits } from './messier.mjs';
 import { CONS } from './bright.mjs';
+import { DWARFS_PATH, dwarfName, dwarfAlso, moonKg, digitsOf } from './dwarfs.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -801,6 +802,91 @@ export function messierJson(o, m, source, history) {
   return {
     id, class: 'OBJ', kind: o.kind, name: m ? messierName(m, 'en') : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
     messier: m ? { number: m.messier, simbad_name: m.simbad, simbad_kind: m.otype, kind: messierKind(m).en, names: messierAlso(m), constellation: m.con, ra_deg: m.ra, dec_deg: m.dec, magnitude_v: m.v, size_arcmin: m.size_arcmin, shape_class: m.morph, distance: m.distance ? { parsecs: m.distance.pc, plus: m.distance.plus, minus: m.distance.minus, light_years: Number((m.distance.pc * PC_LY).toPrecision(4)), method: m.distance.method, source: { name: citation(m.distance.bib), url: refUrl(m.distance.bib) }, measurements_in_simbad: m.distance.measurements } : null, source } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- the dwarf planets ----------
+// "Tombaugh, C. W." → "C. W. Tombaugh"; several names joined.
+const people = (who, l) => {
+  const names = [...String(who || '').matchAll(/([^,]+),\s*((?:[A-Z][a-z]?\.\s?(?:-?[A-Z]\.\s?)*)+)/g)].map((m) => `${m[2].trim()} ${m[1].trim()}`);
+  if (!names.length) return who || '';
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} ${T(l, 'and', 'y')} ${names[names.length - 1]}`;
+};
+const sci = (v, l, sig = 4) => { const e = Math.floor(Math.log10(Math.abs(v))), m = v / 10 ** e; return `${round(m, l, sig)} × 10<sup>${e}</sup>`; };
+// "(4.006 ± 0.040) × 10²¹": the margin with as many decimals as the published value.
+const sciPm = (v, pm, l) => { const e = Math.floor(Math.log10(Math.abs(v))), m = Number((v / 10 ** e).toPrecision(6)), d = (String(m).split('.')[1] || '').length, f = nf(l, d); return `(${f.format(m)} ± ${f.format(pm / 10 ** e)}) × 10<sup>${e}</sup>`; };
+
+export function dwarfPage(l, o, d, info, history, moons = []) {
+  const id = objId(o.n), name = d ? dwarfName(d, l) : o.name;
+  const sbdb = d ? `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${d.number}` : info.source.url;
+  const S = `<a href="${esc(sbdb)}" rel="noopener">JPL</a>`;
+  const cite = (s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.name.replace(/, .*$/, '').replace(/^JPL Small-Body Database$/, 'JPL').replace(/^JPL Horizons$/, 'JPL Horizons'))}</a>`;
+  const row = (k, v, sub, s = S) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${sub}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  const rows = [];
+  let lead = T(l, 'A dwarf planet.', 'Un planeta enano.');
+  if (d) {
+    const years = d.orbit.period_days / 365.25, ysig = digitsOf(d.orbit.period_days);
+    const where = d.number === 1 ? T(l, 'in the asteroid belt, between Mars and Jupiter', 'en el cinturón de asteroides, entre Marte y Júpiter') : T(l, 'beyond Neptune', 'más allá de Neptuno');
+    const found = d.discovery.date ? Number(d.discovery.date.slice(0, 4)) : null;
+    lead = T(l, `A dwarf planet ${where}. It goes around the Sun every ${round(years, l, ysig)} years.${found ? ` Found in ${found}.` : ''}`, `Un planeta enano ${where}. Da la vuelta al Sol cada ${round(years, l, ysig)} años.${found ? ` Descubierto en ${found}.` : ''}`);
+    const z = d.size, moonKm = 2 * info.moon.radius_km;
+    // As published: as many decimals as the value or its margin was given with (939.4 ± 0.2, not 939.40 ± 0.20).
+    const dec = Math.max(...[z.km, z.pm].map((x) => (String(x).split('.')[1] || '').length)), f = nf(l, dec);
+    const sz = { value: f.format(z.km), margin: `± ${f.format(z.pm)}` };
+    const label = z.what === 'longest' ? T(l, 'Longest side', 'Lado más largo') : z.what === 'equator' ? T(l, 'Width at its equator', 'Ancho en su ecuador') : T(l, 'Width', 'Ancho');
+    const half = z.what === 'diameter' && d.number !== 1 ? T(l, ` Twice its published radius, ${round(z.km / 2, l, 5)} ± ${round(z.pm / 2, l, 2)} km.`, ` El doble de su radio publicado, ${round(z.km / 2, l, 5)} ± ${round(z.pm / 2, l, 2)} km.`) : '';
+    const shape = z.what === 'longest' ? T(l, ' It is shaped like a flattened egg.', ' Tiene forma de huevo aplastado.') : '';
+    rows.push(row(label, `${z.at_least ? T(l, 'at least ', 'al menos ') : ''}${esc(sz.value)} <small>${esc(sz.margin)}</small> <small>km</small>`, esc(T(l, `The Moon measures ${round(moonKm, l, 4)} km.`, `La Luna mide ${round(moonKm, l, 4)} km.`) + half + shape), cite(z.source)));
+    if (d.mass) {
+      const mk = moonKg(info), pct = (d.mass.kg / mk) * 100;
+      const pub = d.mass.from_gm ? T(l, `${sci(d.mass.kg, l, 4)} kg, calculated by Omniarch from the gravity JPL publishes.`, `${sci(d.mass.kg, l, 4)} kg, calculado por Omniarch con la gravedad que publica JPL.`) : T(l, `Published as ${sciPm(d.mass.kg, d.mass.pm, l)} kg.`, `Publicada como ${sciPm(d.mass.kg, d.mass.pm, l)} kg.`);
+      const both = d.mass.with_moon ? T(l, ' Eris and its moon Dysnomia together.', ' Eris y su luna Disnomia juntas.') : '';
+      rows.push(row(T(l, 'Mass', 'Masa'), `${esc(round(pct, l, 3))} % <small>${T(l, 'of the Moon\'s mass', 'de la masa de la Luna')}</small>`, pub + esc(both), cite(d.mass.source)));
+    }
+    rows.push(row(T(l, 'Goes around the Sun every', 'Da la vuelta al Sol cada'), `${esc(round(years, l, ysig))} <small>${T(l, 'years', 'años')}</small>`, esc(T(l, `${new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(d.orbit.period_days)} days, as JPL publishes it.`, `${new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(d.orbit.period_days)} días, como lo publica JPL.`))));
+    rows.push(row(T(l, 'Closest to the Sun', 'Lo más cerca del Sol'), esc(kmWords(d.orbit.q_au * AU_KM, l)), esc(T(l, `${round(d.orbit.q_au, l, 3)} times the Earth–Sun distance.`, `${round(d.orbit.q_au, l, 3)} veces la distancia Tierra–Sol.`))));
+    rows.push(row(T(l, 'Farthest from the Sun', 'Lo más lejos del Sol'), esc(kmWords(d.orbit.ad_au * AU_KM, l)), esc(T(l, `${round(d.orbit.ad_au, l, 3)} times the Earth–Sun distance.`, `${round(d.orbit.ad_au, l, 3)} veces la distancia Tierra–Sol.`))));
+    rows.push(row(T(l, 'Tilt of its orbit', 'Inclinación de su órbita'), `${esc(round(d.orbit.i_deg, l, 3))}°`, esc(T(l, 'Against the plane of Earth\'s orbit.', 'Contra el plano de la órbita de la Tierra.'))));
+    if (d.rotation_hours) {
+      const r = d.rotation_hours, h = r.v;
+      const v = r.days ? `${esc(round(r.days, l, 3))} <small>${T(l, 'days', 'días')}</small>` : h > 48 ? `${esc(round(h / 24, l, 3))} <small>${T(l, 'days', 'días')}</small>` : `${esc(round(h, l, 4))} <small>${T(l, 'hours', 'horas')}</small>`;
+      const sub = r.locked ? T(l, 'It turns once each time its moon goes around it, so it always shows the moon the same face. JPL\'s record still says 25.9 hours.', 'Gira una vez por cada vuelta de su luna, así que siempre le muestra la misma cara. El registro de JPL aún dice 25.9 horas.') : h > 48 ? T(l, `${round(h, l, 5)} hours.`, `${round(h, l, 5)} horas.`) : '';
+      rows.push(row(T(l, 'It turns once every', 'Gira una vez cada'), v, esc(sub), cite(r.source)));
+    }
+    const moonList = moons.length ? moons.map((m) => `<a href="${href(l, `/atlas/${objId(m.n)}/`)}">${esc(m.name)}</a>`).join(', ') : '';
+    rows.push(row(T(l, 'Moons', 'Lunas'), esc(String(d.moons)), moonList ? T(l, 'In the Atlas: ', 'En el Atlas: ') + moonList + '.' : ''));
+    if (d.discovery.date) {
+      const [y, mo, dd] = d.discovery.date.split('-'), when = date(`${y}-${String(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(mo) + 1).padStart(2, '0')}-${dd}`, l);
+      rows.push(row(T(l, 'Discovered', 'Descubierto'), esc(when), esc(`${people(d.discovery.who, l)}${d.discovery.where ? T(l, `, at ${d.discovery.where}`, `, en ${d.discovery.where}`) : ''}.`)));
+    }
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const also = d ? dwarfAlso(d).filter((x) => x !== name && x !== d.name) : [];
+  const info2 = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Dwarf planet', 'Planeta enano')],
+    [T(l, 'Goes around', 'Gira alrededor de'), `<a href="${href(l, `/atlas/${objId(10)}/`)}">${T(l, 'the Sun', 'el Sol')}</a>`],
+    d ? [T(l, 'Minor planet number', 'Número de planeta menor'), `<a class="mono" href="${esc(sbdb)}" rel="noopener">${d.number}</a>`] : null,
+    also.length ? [T(l, 'Other names', 'Otros nombres'), also.map(esc).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, DWARFS_PATH)}">${T(l, 'Dwarf planets', 'Planetas enanos')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [T(l, 'Dwarf planets', 'Planetas enanos'), DWARFS_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${facts}</div>${info2}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Source', 'Fuente')}: <a href="${esc(info.source.url)}" rel="noopener">${esc(info.source.name)}</a></p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'atlas' });
+}
+
+export function dwarfJson(o, d, info, history) {
+  const id = objId(o.n);
+  return {
+    id, class: 'OBJ', kind: 'dwarf', name: d ? dwarfName(d, 'en') : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    dwarf_planet: d ? { ...d, mass_in_moons: d.mass ? Number((d.mass.kg / moonKg(info)).toPrecision(4)) : null } : null,
+    sources: { record: info.source, list: info.list },
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };

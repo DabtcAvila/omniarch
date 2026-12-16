@@ -27,6 +27,7 @@ import { SKY_PATH, METEORS_PATH, SHOWER_ES, whereEs, whereEn } from './src/sky.m
 import { BRIGHT_PATH, CONS } from './src/bright.mjs';
 import { COMETS_PATH, nextReturn } from './src/comets.mjs';
 import { MESSIER_PATH, COMMON as MESSIER_NAMES, KINDS as MESSIER_KINDS } from './src/messier.mjs';
+import { DWARFS_PATH, DWARF_NAMES, digitsOf } from './src/dwarfs.mjs';
 import { missions as missionTexts } from './content/missions.mjs';
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -88,6 +89,9 @@ const cometSnap = JSON.parse(cometsRaw);
 // Meteor showers: the dated copy of the IAU Meteor Data Center's established showers.
 const meteorsRaw = await readFile(join(ROOT, 'content/meteors.json'), 'utf8');
 const meteorSnap = JSON.parse(meteorsRaw);
+// The dwarf planets: the dated copy from JPL and the studies.
+const dwarfsRaw = await readFile(join(ROOT, 'content/dwarfs.json'), 'utf8');
+const dwarfSnap = JSON.parse(dwarfsRaw);
 // The Messier catalogue: the dated copy from SIMBAD.
 const messierRaw = await readFile(join(ROOT, 'content/messier.json'), 'utf8');
 const messierSnap = JSON.parse(messierRaw);
@@ -130,6 +134,7 @@ const counts = {
   comets: cometSnap.comets.length,
   meteors: meteorSnap.showers.length,
   messier: messierSnap.objects.length,
+  dwarfs: dwarfSnap.dwarfs.length,
   tlds: namesStats ? namesStats.names : 1435,
 };
 const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => (counts[k] > 999 ? big(counts[k], 'en') : counts[k]));
@@ -330,11 +335,13 @@ function atlas(l) {
 <p class="note">${es ? 'Cada uno con cada cuánto vuelve, cuánto se acerca al Sol, su número y sus fuentes.' : 'Each with how often it comes back, how close it goes to the Sun, its number and its sources.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, COMETS_PATH)}">${es ? 'Ver los cometas' : 'See the comets'}</a>` })
     + section(l, es ? 'Catálogo' : 'Catalogue', es ? 'El catálogo Messier' : 'The Messier catalogue', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Nebulosas, cúmulos y galaxias' : 'Nebulae, clusters and galaxies'}</p><p class="big">110</p></div><div class="card plain"><p class="eyebrow">${es ? 'Con distancia medida' : 'With a measured distance'}</p><p class="big">${big(messierSnap.objects.filter((o) => o.distance).length, l)}</p></div></div>
 <p class="note">${es ? 'La lista que Charles Messier publicó en 1781, la más famosa del cielo profundo. Cada objeto con su número, su página y sus fuentes.' : 'The list Charles Messier published in 1781, the most famous of the deep sky. Each object with its number, its page and its sources.'}</p>`, { aside: `<a class="btn solid" href="${href(l, MESSIER_PATH)}">${es ? 'Ver el catálogo' : 'See the catalogue'}</a>` })
-    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`, { alt: true }) : '')
+    + section(l, es ? 'Sistema Solar' : 'Solar System', es ? 'Planetas enanos' : 'Dwarf planets', `<div class="tiles two"><div class="card plain"><p class="eyebrow">${es ? 'Nombrados por la IAU' : 'Named by the IAU'}</p><p class="big">${dwarfSnap.dwarfs.length}</p></div><div class="card plain"><p class="eyebrow">${es ? 'El más grande' : 'The largest'}</p><p class="big">${es ? 'Plutón' : 'Pluto'}</p></div></div>
+<p class="note">${es ? 'Ceres, Plutón, Haumea, Eris y Makemake: tamaño, masa, órbita y descubrimiento, con la fuente de cada dato.' : 'Ceres, Pluto, Haumea, Eris and Makemake: size, mass, orbit and discovery, with the source of each value.'}</p>`, { alt: true, aside: `<a class="btn solid" href="${href(l, DWARFS_PATH)}">${es ? 'Ver los planetas enanos' : 'See the dwarf planets'}</a>` })
+    + (withImg.length ? section(l, es ? 'Imágenes reales' : 'Real images', es ? 'Objetos observados' : 'Observed objects', `<div class="thumbs">${withImg.map((o) => `<a href="${href(l, `/atlas/${o.id}/`)}"><img src="${imageOf(o.image).file}" alt="" loading="lazy" decoding="async" width="300" height="300"><span>${esc(tr(o.name, l))}</span></a>`).join('')}</div>`) : '')
     + section(l, es ? 'Orden' : 'Order', es ? 'Qué contiene a qué' : 'What holds what', `<ul class="tree">${objects.filter((o) => !o.parent).map(node).join('')}</ul>
-<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`)
-    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`, { alt: true })
-    + nextSection(d, l, { alt: false });
+<p class="note">${es ? 'El número 1 es lo más grande que se puede observar, no la Tierra.' : 'Number 1 is the largest thing that can be observed, not Earth.'} <a href="${href(l, '/documents/OMN-PRO-000001/')}">${es ? 'Cómo funcionan los números' : 'How the numbers work'}</a>.</p>`, { alt: true })
+    + section(l, 'SPECULATIVE', es ? 'Objetos hipotéticos' : 'Hypothetical objects', `<p class="prose">${es ? 'Ninguno todavía. Cuando existan, estarán en una lista aparte y nunca mezclados con los observados.' : 'None yet. When they exist, they will be kept in a separate list and never mixed with observed ones.'}</p>`)
+    + nextSection(d, l);
   page(l, '/atlas/', { title: tr(d.name, l), desc: tr(d.line, l), body, current: d.slug });
 
   for (const o of objects) {
@@ -836,6 +843,38 @@ function meteorsPage(l) {
   page(l, METEORS_PATH, { title: es ? 'Lluvias de estrellas' : 'Meteor showers', desc: lead, body, scripts: ['/meteors.js'], current: 'observatory' });
 }
 
+// Drawn to one scale: the size of the drawing's text sets it (CSS), so phones get a smaller copy of the same picture.
+const EM_PER_KM = 0.0028;
+function dwarfsPage(l) {
+  const es = l === 'es', loc = es ? 'es-MX' : 'en-US';
+  const n0 = (v) => new Intl.NumberFormat(loc).format(Math.round(v));
+  const sig = (v, d) => new Intl.NumberFormat(loc, { maximumSignificantDigits: d }).format(v);
+  const all = dwarfSnap.dwarfs, moonKm = 2 * dwarfSnap.moon.radius_km;
+  const nm = (d) => DWARF_NAMES[d.number][es ? 'es' : 'en'];
+  const largest = [...all].sort((a, b) => b.size.km - a.size.km)[0];
+  const lead = es ? 'Mundos redondos que giran alrededor del Sol pero comparten su camino con otros cuerpos. La Unión Astronómica Internacional ha nombrado cinco.' : 'Round worlds that go around the Sun but share their path with other bodies. The International Astronomical Union has named five.';
+  // To scale: the Moon and the five, side by side. Haumea as it was seen against a star on 21 January 2017.
+  const figs = [{ name: es ? 'La Luna' : 'The Moon', w: moonKm, h: moonKm, moon: true, cap: `${n0(moonKm)} km` }, ...[...all].sort((a, b) => b.size.km - a.size.km).map((d) => d.limb
+    ? { name: nm(d), w: d.limb.km[0], h: d.limb.km[1], cap: es ? `${n0(d.limb.km[0])} × ${n0(d.limb.km[1])} km, visto el 21 ene 2017` : `${n0(d.limb.km[0])} × ${n0(d.limb.km[1])} km, seen 21 Jan 2017` }
+    : { name: nm(d), w: d.size.km, h: d.size.km, cap: `${n0(d.size.km)} km` })];
+  const scale = `<div class="to-scale" role="img" aria-label="${es ? 'La Luna y los cinco planetas enanos dibujados a la misma escala.' : 'The Moon and the five dwarf planets drawn to the same scale.'}">${figs.map((f) => `<figure><svg viewBox="0 0 ${f.w} ${f.h}" width="${(f.w * EM_PER_KM).toFixed(3)}em" height="${(f.h * EM_PER_KM).toFixed(3)}em" aria-hidden="true"><ellipse cx="${f.w / 2}" cy="${f.h / 2}" rx="${f.w / 2}" ry="${f.h / 2}" class="${f.moon ? 'moon' : 'dwarf'}" vector-effect="non-scaling-stroke"/></svg><figcaption><strong>${esc(f.name)}</strong><span>${esc(f.cap)}</span></figcaption></figure>`).join('')}</div>`;
+  const yrs = (d) => sig(d.orbit.period_days / 365.25, digitsOf(d.orbit.period_days));
+  const width = (d) => `${d.size.at_least ? (es ? 'al menos ' : 'at least ') : ''}${n0(d.size.km)}`;
+  const rows = all.map((d) => `<tr><td><a class="strong" data-mpn="${d.number}">${esc(nm(d))}</a><span class="sub mono">${d.number} · ${esc(d.designation || '')}</span></td><td class="n">${width(d)}</td><td class="n">${yrs(d)}</td><td class="n">${d.moons}</td><td class="n">${d.discovery.date ? d.discovery.date.slice(0, 4) : '—'}</td></tr>`).join('');
+  const papers = [...new Map(all.flatMap((d) => [d.size, d.mass, d.rotation_hours].filter((x) => x && x.source && x.source.url.startsWith('https://doi.org/')).map((x) => [x.source.url, x.source]))).values()];
+  const body = head({ l, crumbs: [['Atlas', '/atlas/'], [es ? 'Planetas enanos' : 'Dwarf planets']], title: es ? 'Planetas enanos' : 'Dwarf planets', lead, extra: `${stateBadge('working', l)}${layerBadges(['OBSERVED'])}` })
+    + `<section class="section"><div class="wrap"><div class="tiles">${[[es ? 'Planetas enanos' : 'Dwarf planets', all.length], [es ? 'El más grande' : 'The largest', esc(nm(largest))], [es ? 'Con lunas' : 'With moons', all.filter((d) => d.moons).length], [es ? 'Lunas en total' : 'Moons in all', all.reduce((x, d) => x + d.moons, 0)]].map(([k, v]) => `<div class="card plain"><p class="eyebrow">${k}</p><p class="big">${v}</p></div>`).join('')}</div></div></section>`
+    + section(l, es ? 'A escala' : 'To scale', es ? 'Junto a la Luna' : 'Next to the Moon', `${scale}<p class="src">${es ? 'Ancho de la Luna: radio medio de' : 'Width of the Moon: mean radius from'} <a href="${dwarfSnap.moon.source.url}" rel="noopener">JPL Horizons</a>, ${es ? 'por dos. Haumea gira tan rápido que se estiró: se dibuja con la silueta medida cuando pasó frente a una estrella.' : 'times two. Haumea spins so fast it has stretched: it is drawn with the outline measured when it passed in front of a star.'}</p>`, { alt: true })
+    + section(l, es ? 'Lista' : 'List', es ? 'Los cinco' : 'The five', `<div class="table-wrap" data-dwarfs><table class="dwarfs"><thead><tr><th>${es ? 'Nombre' : 'Name'}</th><th class="n">${es ? 'Ancho (km)' : 'Width (km)'}</th><th class="n">${es ? 'Vuelta al Sol (años)' : 'Around the Sun (years)'}</th><th class="n">${es ? 'Lunas' : 'Moons'}</th><th class="n">${es ? 'Hallado' : 'Found'}</th></tr></thead><tbody>${rows}</tbody></table></div>`)
+    + section(l, es ? 'Cómo leerlo' : 'How to read it', es ? 'Reglas de la lista' : 'Rules of the list', `<ol class="list prose">
+<li>${es ? 'Cuáles son:' : 'Which ones:'} <a href="${dwarfSnap.list.url}" rel="noopener">${es ? 'los cinco que la IAU ha nombrado planetas enanos; Haumea fue el quinto, en 2008' : 'the five the IAU has named dwarf planets; Haumea was the fifth, in 2008'}</a>.</li>
+<li>${es ? 'Órbita, rotación, lunas y descubrimiento:' : 'Orbit, rotation, moons and discovery:'} <a href="${dwarfSnap.source.url}" rel="noopener">${es ? 'base de datos de cuerpos pequeños de JPL' : 'JPL\'s Small-Body Database'}</a>. ${es ? 'Copia tomada el' : 'Copy taken on'} ${date(dwarfSnap.retrieved, l)}: <a href="/api/v1/dwarfs/source.json">${es ? 'ver la copia' : 'see the copy'}</a>.</li>
+<li>${es ? 'Tamaño y masa: de JPL para Ceres y Plutón; para los demás, del estudio que los midió, cada uno revisado en su texto y su DOI:' : 'Size and mass: from JPL for Ceres and Pluto; for the rest, from the study that measured them, each checked against its text and its DOI:'} ${papers.map((p) => `<a href="${p.url}" rel="noopener">${esc(p.name)}</a>`).join('; ')}.</li>
+<li>${es ? 'La masa de Makemake no se ha publicado con margen de error: no se da. La de Eris incluye a su luna Disnomia.' : 'Makemake\'s mass has not been published with a margin of error: none is given. Eris\'s includes its moon Dysnomia.'}</li>
+</ol>`, { alt: true });
+  page(l, DWARFS_PATH, { title: es ? 'Planetas enanos' : 'Dwarf planets', desc: lead, body, scripts: ['/dwarfs.js'], current: 'atlas' });
+}
+
 function messierPage(l) {
   const es = l === 'es';
   const all = messierSnap.objects, kindOf = (o) => (MESSIER_KINDS[o.otype] || { kind: 'galaxy' }).kind;
@@ -1153,6 +1192,7 @@ function apiPage(l) {
     ['/api/v1/comets/index.json', L('Comets: every numbered periodic comet, how often it comes back, how close it goes to the Sun, its last and next pass, one file.', 'Cometas: cada cometa periódico numerado, cada cuánto vuelve, cuánto se acerca al Sol, su último y próximo paso, un archivo.')],
     ['/api/v1/comets/source.json', L('Comets: the copy of JPL\'s list, as taken.', 'Cometas: la copia de la lista de JPL, tal como se tomó.')],
     ['/api/v1/meteors/source.json', L('Meteor showers: the copy of the IAU Meteor Data Center\'s established showers, with the constellation of each radiant.', 'Lluvias de estrellas: la copia de las lluvias establecidas del Centro de Datos de Meteoros de la IAU, con la constelación de cada radiante.')],
+    ['/api/v1/dwarfs/source.json', L('The five dwarf planets: orbit, size, mass, rotation, moons and discovery, each value with its source, as taken.', 'Los cinco planetas enanos: órbita, tamaño, masa, rotación, lunas y descubrimiento, cada valor con su fuente, tal como se tomó.')],
     ['/api/v1/messier/index.json', L('The Messier catalogue: the 110 objects, their kind, constellation, brightness, size, distance and position, one file.', 'El catálogo Messier: los 110 objetos, su tipo, constelación, brillo, tamaño, distancia y posición, un archivo.')],
     ['/api/v1/messier/source.json', L('Messier: the copy from SIMBAD, as taken.', 'Messier: la copia de SIMBAD, tal como se tomó.')],
     ['/api/v1/neighbours/source.json', L('Nearby stars: the copy of the source table, as taken.', 'Estrellas vecinas: la copia de la tabla fuente, tal como se tomó.')],
@@ -1180,7 +1220,7 @@ function notFound(l) {
 }
 
 for (const l of LANGS) {
-  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
+  home(l); council(l); observatory(l); missionsPage(l); skyPage(l); meteorsPage(l); atlas(l); moonsPage(l); asteroidsPage(l); starsPage(l); cometsPage(l); messierPage(l); dwarfsPage(l); worlds(l); neighbours(l); galaxiesPage(l); blackHolesPage(l); intelligence(l); network(l); registryPage(l); namesPage(l); cloud(l); protocols(l); archives(l); futures(l); earthPage(l); documentPages(l); apiPage(l); notFound(l);
 }
 
 // ---------- fixed addresses: /id/<identifier>/ ----------
@@ -1229,6 +1269,7 @@ put('api/v1/stars/source.json', brightRaw);
 put('api/v1/comets/source.json', cometsRaw);
 put('api/v1/meteors/source.json', meteorsRaw);
 put('api/v1/messier/source.json', messierRaw);
+put('api/v1/dwarfs/source.json', dwarfsRaw);
 put('api/v1/export.json', json({ ...meta, documents: documents.map(docJson), objects: objects.map(objJson), institutions: institutions.map(instJson), simulations: simulations.map((s) => ({ id: s.id, title: both(s.title), summary: both(s.summary), knowledge: s.layers, version: s.version, issued: s.issued, url: `${site.url}/futures/#${s.anchor}` })), registry: regJson, sources }));
 
 // ---------- site files ----------

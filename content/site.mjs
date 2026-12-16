@@ -6,7 +6,7 @@ export const site = {
   // Texts and Omniarch's own data: CC BY 4.0. Code: MIT. Others' images and data keep their own licence.
   licence: { texts: 'CC BY 4.0', texts_url: 'https://creativecommons.org/licenses/by/4.0/', code: 'MIT', code_url: 'https://github.com/DabtcAvila/omniarch/blob/main/LICENSE' },
   founded: '2026-12-14',
-  version: '1.19.0',
+  version: '1.20.0',
   classification: { en: 'Universal Experimental Institution', es: 'Institución Experimental Universal' },
   motto: { en: 'Beyond space. Beyond time. Beyond jurisdiction.', es: 'Más allá del espacio. Más allá del tiempo. Más allá de la jurisdicción.' },
   motto2: { en: 'The universe is not defined by its current observers.', es: 'El universo no lo definen quienes hoy lo observan.' },
@@ -56,10 +56,9 @@ export const divisions = [
   {
     slug: 'atlas', name: { en: 'Atlas', es: 'Atlas' }, state: 'working',
     line: { en: 'Every object has a page and a number.', es: 'Cada objeto tiene página y número.' },
-    now: { en: '{planets} planets, their {stars} stars, {neighbours} neighbours of the Sun, {galaxies} nearby galaxies, {black_holes} black holes with measured masses, {moons} moons, {asteroids} asteroids that could be dangerous, {bright} naked-eye stars, {comets} comets, the {messier} objects of the Messier catalogue and {missions} spacecraft catalogued. {objects} objects registered by hand.', es: '{planets} planetas, sus {stars} estrellas, {neighbours} vecinas del Sol, {galaxies} galaxias cercanas, {black_holes} agujeros negros con masa medida, {moons} lunas, {asteroids} asteroides que podrían ser peligrosos, {bright} estrellas a simple vista, {comets} cometas, los {messier} objetos del catálogo Messier y {missions} naves espaciales catalogados. {objects} objetos registrados a mano.' },
+    now: { en: '{planets} planets, their {stars} stars, {neighbours} neighbours of the Sun, {galaxies} nearby galaxies, {black_holes} black holes with measured masses, {moons} moons, {asteroids} asteroids that could be dangerous, {bright} naked-eye stars, {comets} comets, {dwarfs} dwarf planets, the {messier} objects of the Messier catalogue and {missions} spacecraft catalogued. {objects} objects registered by hand.', es: '{planets} planetas, sus {stars} estrellas, {neighbours} vecinas del Sol, {galaxies} galaxias cercanas, {black_holes} agujeros negros con masa medida, {moons} lunas, {asteroids} asteroides que podrían ser peligrosos, {bright} estrellas a simple vista, {comets} cometas, {dwarfs} planetas enanos, los {messier} objetos del catálogo Messier y {missions} naves espaciales catalogados. {objects} objetos registrados a mano.' },
     next: [
       { en: 'The New General Catalogue: thousands more clusters, nebulae and galaxies.', es: 'El Nuevo Catálogo General: miles de cúmulos, nebulosas y galaxias más.' },
-      { en: 'The dwarf planets: Pluto, Ceres, Eris, Haumea and Makemake.', es: 'Los planetas enanos: Plutón, Ceres, Eris, Haumea y Makemake.' },
     ],
   },
   {
@@ -168,6 +167,7 @@ export const stages = [
       { en: 'Done: the planets tonight, from JPL Horizons', es: 'Hecho: los planetas esta noche, desde JPL Horizons' },
       { en: 'Done: space weather, live from NOAA', es: 'Hecho: clima espacial, en vivo desde NOAA' },
       { en: 'Done: the Messier catalogue, from SIMBAD', es: 'Hecho: el catálogo Messier, desde SIMBAD' },
+      { en: 'Done: the five dwarf planets, from JPL and the studies that measured them', es: 'Hecho: los cinco planetas enanos, desde JPL y los estudios que los midieron' },
       { en: 'AI laboratory with own tests', es: 'Laboratorio de IA con pruebas propias' },
       { en: 'Name reservations', es: 'Reserva de nombres' },
       { en: 'More protocols', es: 'Más protocolos' },

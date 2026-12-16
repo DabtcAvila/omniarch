@@ -500,3 +500,19 @@ table.phases td { width: 25%; vertical-align: top; }
   table.messier th:nth-child(3), table.messier td:nth-child(3), table.messier th:nth-child(4), table.messier td:nth-child(4) { display: none; }
 }
 @media (max-width: 639px) { table.messier td { white-space: normal; } table.messier td.n { white-space: nowrap; } }
+
+/* Dwarf planets: the Moon and the five, drawn to one scale (the drawings' font size sets it) */
+.to-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem 2rem; margin: .4rem 0 1rem; }
+.to-scale figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.to-scale svg { display: block; font-size: 16px; overflow: visible; }
+.to-scale .moon { fill: none; stroke: var(--titanium); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .8; }
+.to-scale .dwarf { fill: #8fa6c8; opacity: .85; }
+.to-scale figcaption { text-align: center; font-size: .8rem; line-height: 1.35; max-width: 11rem; }
+.to-scale figcaption strong { display: block; font-weight: 500; }
+.to-scale figcaption span { color: var(--muted, #7d8490); font-family: var(--mono, ui-monospace, monospace); font-size: .72rem; }
+@media (max-width: 639px) {
+  .to-scale { gap: 1.2rem 1.1rem; }
+  .to-scale svg { font-size: 10px; }
+  table.dwarfs th:nth-child(4), table.dwarfs td:nth-child(4), table.dwarfs th:nth-child(5), table.dwarfs td:nth-child(5) { display: none; }
+  table.dwarfs th, table.dwarfs td { white-space: normal; }
+}

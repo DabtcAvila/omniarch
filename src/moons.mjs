@@ -6,11 +6,11 @@ import { REVIEW, fingerprint, pieces, rebuild } from './catalog.mjs';
 export const MOONS_SNAPSHOT = '/api/v1/moons/source.json';
 export const MOONS_PATH = '/atlas/moons/';
 export const MOON_HAND = { 301: 20 };
-// The planets registered by hand, and their names. Pluto is a dwarf planet with no page yet.
+// The planets registered by hand, and their names. Pluto is a dwarf planet: its number was issued with the dwarf planets list.
 export const PLANETS = {
   Earth: { n: 14, en: 'Earth', es: 'Tierra', esIn: 'la Tierra', key: 'earth' }, Mars: { n: 15, en: 'Mars', es: 'Marte', key: 'mars' }, Jupiter: { n: 16, en: 'Jupiter', es: 'Júpiter', key: 'jupiter' },
   Saturn: { n: 17, en: 'Saturn', es: 'Saturno', key: 'saturn' }, Uranus: { n: 18, en: 'Uranus', es: 'Urano', key: 'uranus' }, Neptune: { n: 19, en: 'Neptune', es: 'Neptuno', key: 'neptune' },
-  Pluto: { n: null, en: 'Pluto', es: 'Plutón', key: 'pluto' },
+  Pluto: { n: 22057, en: 'Pluto', es: 'Plutón', key: 'pluto' },
 };
 // The planet's name, alone or in a sentence ("a moon of Earth", "una luna de la Tierra").
 export const planetName = (p, l, inSentence = false) => { const x = PLANETS[p]; if (!x) return p; return l === 'es' ? (inSentence && x.esIn) || x.es : x.en; };
