@@ -32,7 +32,7 @@ for (const m of missions) {
     // 3. The Deep Space Network's list.
     const dsnName = dsnNames.get(m.dsn) || null;
 
-    out.push({ key: m.key, name: m.name, cospar: m.cospar, launched: Number(m.cospar.slice(0, 4)), naif: m.naif, dsn: m.dsn, horizons_name: hit.name.replace(/ \(spacecraft\)$/, ''), dsn_name: dsnName });
+    out.push({ key: m.key, name: m.name, what: m.what, cospar: m.cospar, launched: Number(m.cospar.slice(0, 4)), naif: m.naif, dsn: m.dsn, horizons_name: hit.name.replace(/ \(spacecraft\)$/, ''), dsn_name: dsnName });
     console.log(`ok  ${m.name.padEnd(30)} ${m.cospar}  Horizons: ${hit.name} · DSN: ${dsnName || '—'}`);
   } catch (e) {
     problems.push(`${m.name}: ${e.message}`);

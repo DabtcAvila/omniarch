@@ -9,10 +9,10 @@
 //   6. the daily update of all of them.
 import { SECURITY, objId } from './render.mjs';
 import { sync, FIRST_NUMBER, CURATED } from './catalog.mjs';
-import { planetPage, starPage, objectJson, galaxyPage, galaxyJson, blackHolePage, blackHoleJson } from './pages.mjs';
+import { planetPage, starPage, objectJson, galaxyPage, galaxyJson, blackHolePage, blackHoleJson, missionPage, missionJson } from './pages.mjs';
 import { loadGalaxies, GALAXY_SNAPSHOT, groupOf, HAND } from './galaxies.mjs';
 import { loadBlackHoles, BH_SNAPSHOT } from './blackholes.mjs';
-import { dsnNow, logDsn, refreshMissions, missionsIndex, MISSIONS_SNAPSHOT } from './missions.mjs';
+import { dsnNow, logDsn, refreshMissions, missionsIndex, loadMissions, spacecraftOf, MISSIONS_SNAPSHOT } from './missions.mjs';
 import { loadNeighbours, SNAPSHOT_PATH } from './neighbours.mjs';
 import { syncNames } from './names.mjs';
 import { search } from './search.mjs';
@@ -43,7 +43,7 @@ export default {
     if (path === '/api/v1/names/sync') return admin(request, env, () => syncNames(env.DB), url.origin);
     if (path === '/api/v1/neighbours/sync') return admin(request, env, async () => loadNeighbours(env.DB, await snapshot(env), { force: url.searchParams.has('force') }), url.origin);
     if (path === '/api/v1/galaxies/sync') return admin(request, env, async () => loadGalaxies(env.DB, await snapshot(env, GALAXY_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
-    if (path === '/api/v1/missions/sync') return admin(request, env, async () => ({ network: await logDsn(env.DB), positions: await refreshMissions(env.DB, await snapshot(env, MISSIONS_SNAPSHOT), { force: url.searchParams.has('force') }) }), url.origin);
+    if (path === '/api/v1/missions/sync') return admin(request, env, async () => { const s = await snapshot(env, MISSIONS_SNAPSHOT), force = url.searchParams.has('force'); return { numbers: await loadMissions(env.DB, s, { force }), network: await logDsn(env.DB), positions: await refreshMissions(env.DB, s, { force }) }; }, url.origin);
     if (path === '/api/v1/black-holes/sync') return admin(request, env, async () => loadBlackHoles(env.DB, await snapshot(env, BH_SNAPSHOT), { force: url.searchParams.has('force') }), url.origin);
 
     if (path === '/api/v1/search') return find(request, env, url, ctx);
@@ -83,13 +83,14 @@ export default {
       await snapshot(env).then((s) => loadNeighbours(env.DB, s)).then((r) => console.log('nearby stars', JSON.stringify(r)), (e) => console.error('nearby stars failed', e));
       await snapshot(env, GALAXY_SNAPSHOT).then((s) => loadGalaxies(env.DB, s)).then((r) => console.log('galaxies', JSON.stringify(r)), (e) => console.error('galaxies failed', e));
       await snapshot(env, BH_SNAPSHOT).then((s) => loadBlackHoles(env.DB, s)).then((r) => console.log('black holes', JSON.stringify(r)), (e) => console.error('black holes failed', e));
+      await snapshot(env, MISSIONS_SNAPSHOT).then((s) => loadMissions(env.DB, s)).then((r) => console.log('missions', JSON.stringify(r)), (e) => console.error('missions failed', e));
       await syncNames(env.DB).then((r) => console.log('names', JSON.stringify(r)), (e) => console.error('names failed', e));
     })());
   },
 };
 
 // ---------- catalogue ----------
-const page = (html) => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, s-maxage=3600', ...SECURITY } });
+const page = (html, edge = 3600) => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': `public, max-age=${Math.min(300, edge)}, s-maxage=${edge}`, ...SECURITY } });
 const blob = (key, ttl) => async (db) => {
   const r = await db.prepare('SELECT body FROM blobs WHERE key = ?').bind(key).first();
   return r ? new Response(r.body, { headers: { ...HEADERS, 'cache-control': `public, max-age=300, s-maxage=${ttl}` } }) : json({ error: 'catalogue_empty' }, 503, 'no-store');
@@ -151,6 +152,7 @@ async function object(db, n, lang, asJson) {
   if (!o) return null;
   if (o.kind === 'galaxy') return galaxy(db, o, lang, asJson);
   if (o.kind === 'blackhole') return blackHole(db, o, lang, asJson);
+  if (o.kind === 'spacecraft') { const [ctx, history] = await Promise.all([spacecraftOf(db, o.n), historyOf(db, o.n)]); return asJson ? json(missionJson(o, ctx, history), 200, 'public, max-age=120, s-maxage=300') : page(missionPage(lang, o, ctx, history), 300); }
   const rec = JSON.parse(o.data);
   const [history, related, near] = await Promise.all([historyOf(db, n), o.kind === 'planet' ? starOf(db, o) : planetsOf(db, n), o.kind === 'star' ? nearOf(db, n) : null]);
   if (asJson) return json(objectJson(o, rec, related, history, near), 200, 'public, max-age=300, s-maxage=3600');

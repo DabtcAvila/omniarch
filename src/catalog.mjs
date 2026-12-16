@@ -355,6 +355,7 @@ export async function rebuild(db, now = new Date()) {
   stats.black_holes = bhRows.length;
   stats.black_holes_centre = bhRows.filter((r) => r[2] === 'centre').length;
   stats.black_holes_star = bhRows.filter((r) => r[2] === 'star').length;
+  stats.spacecraft = (await db.prepare("SELECT count(*) AS c FROM objects WHERE kind = 'spacecraft' AND status = 'listed'").first()).c;
   // Every name of every object, for the search.
   const search = { built: stamp, fields: ['number', 'kind', 'name', 'other_names'], rows: await searchRows(db, near.results) };
   const put = (key, body) => db.prepare('INSERT INTO blobs (key, body, updated) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET body = ?2, updated = ?3').bind(key, JSON.stringify(body), stamp);

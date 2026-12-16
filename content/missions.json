@@ -1,5 +1,5 @@
 {
- "retrieved": "2026-12-14",
+ "retrieved": "2026-12-16",
  "sources": {
   "positions": "https://ssd.jpl.nasa.gov/horizons/",
   "network": "https://eyes.nasa.gov/dsn/dsn.html"
@@ -8,6 +8,10 @@
   {
    "key": "voyager-1",
    "name": "Voyager 1",
+   "what": {
+    "en": "Beyond the Sun's wind, among the stars",
+    "es": "Fuera del viento del Sol, entre las estrellas"
+   },
    "cospar": "1977-084A",
    "launched": 1977,
    "naif": -31,
@@ -18,6 +22,10 @@
   {
    "key": "voyager-2",
    "name": "Voyager 2",
+   "what": {
+    "en": "Beyond the Sun's wind, among the stars",
+    "es": "Fuera del viento del Sol, entre las estrellas"
+   },
    "cospar": "1977-076A",
    "launched": 1977,
    "naif": -32,
@@ -28,6 +36,10 @@
   {
    "key": "soho",
    "name": "SOHO",
+   "what": {
+    "en": "Watches the Sun",
+    "es": "Observa el Sol"
+   },
    "cospar": "1995-065A",
    "launched": 1995,
    "naif": -21,
@@ -38,6 +50,10 @@
   {
    "key": "mars-odyssey",
    "name": "Mars Odyssey",
+   "what": {
+    "en": "Orbits Mars",
+    "es": "En órbita de Marte"
+   },
    "cospar": "2001-013A",
    "launched": 2001,
    "naif": -53,
@@ -48,6 +64,10 @@
   {
    "key": "mars-express",
    "name": "Mars Express",
+   "what": {
+    "en": "Orbits Mars",
+    "es": "En órbita de Marte"
+   },
    "cospar": "2003-022A",
    "launched": 2003,
    "naif": -41,
@@ -58,6 +78,10 @@
   {
    "key": "mro",
    "name": "Mars Reconnaissance Orbiter",
+   "what": {
+    "en": "Orbits Mars",
+    "es": "En órbita de Marte"
+   },
    "cospar": "2005-029A",
    "launched": 2005,
    "naif": -74,
@@ -68,6 +92,10 @@
   {
    "key": "new-horizons",
    "name": "New Horizons",
+   "what": {
+    "en": "Past Pluto, in the Kuiper Belt",
+    "es": "Más allá de Plutón, en el cinturón de Kuiper"
+   },
    "cospar": "2006-001A",
    "launched": 2006,
    "naif": -98,
@@ -78,6 +106,10 @@
   {
    "key": "stereo-a",
    "name": "STEREO-A",
+   "what": {
+    "en": "Watches the Sun",
+    "es": "Observa el Sol"
+   },
    "cospar": "2006-047A",
    "launched": 2006,
    "naif": -234,
@@ -88,6 +120,10 @@
   {
    "key": "lro",
    "name": "Lunar Reconnaissance Orbiter",
+   "what": {
+    "en": "Orbits the Moon",
+    "es": "En órbita de la Luna"
+   },
    "cospar": "2009-031A",
    "launched": 2009,
    "naif": -85,
@@ -98,6 +134,10 @@
   {
    "key": "juno",
    "name": "Juno",
+   "what": {
+    "en": "Orbits Jupiter",
+    "es": "En órbita de Júpiter"
+   },
    "cospar": "2011-040A",
    "launched": 2011,
    "naif": -61,
@@ -108,6 +148,10 @@
   {
    "key": "curiosity",
    "name": "Curiosity",
+   "what": {
+    "en": "Rover on Mars",
+    "es": "Vehículo sobre Marte"
+   },
    "cospar": "2011-070A",
    "launched": 2011,
    "naif": -76,
@@ -118,6 +162,10 @@
   {
    "key": "hayabusa2",
    "name": "Hayabusa2",
+   "what": {
+    "en": "Mission to asteroids",
+    "es": "Misión a asteroides"
+   },
    "cospar": "2014-076K",
    "launched": 2014,
    "naif": -37,
@@ -128,6 +176,10 @@
   {
    "key": "tgo",
    "name": "ExoMars Trace Gas Orbiter",
+   "what": {
+    "en": "Orbits Mars",
+    "es": "En órbita de Marte"
+   },
    "cospar": "2016-017A",
    "launched": 2016,
    "naif": -143,
@@ -138,6 +190,10 @@
   {
    "key": "osiris-apex",
    "name": "OSIRIS-APEX",
+   "what": {
+    "en": "On its way to the asteroid Apophis",
+    "es": "En camino al asteroide Apofis"
+   },
    "cospar": "2016-055A",
    "launched": 2016,
    "naif": -64,
@@ -148,6 +204,10 @@
   {
    "key": "tess",
    "name": "TESS",
+   "what": {
+    "en": "Looks for planets around other stars",
+    "es": "Busca planetas en otras estrellas"
+   },
    "cospar": "2018-038A",
    "launched": 2018,
    "naif": -95,
@@ -158,6 +218,10 @@
   {
    "key": "parker",
    "name": "Parker Solar Probe",
+   "what": {
+    "en": "Flies through the Sun's outer air",
+    "es": "Vuela dentro de la atmósfera exterior del Sol"
+   },
    "cospar": "2018-065A",
    "launched": 2018,
    "naif": -96,
@@ -168,6 +232,10 @@
   {
    "key": "bepicolombo",
    "name": "BepiColombo",
+   "what": {
+    "en": "Mission to Mercury",
+    "es": "Misión a Mercurio"
+   },
    "cospar": "2018-080A",
    "launched": 2018,
    "naif": -121,
@@ -178,6 +246,10 @@
   {
    "key": "solar-orbiter",
    "name": "Solar Orbiter",
+   "what": {
+    "en": "Watches the Sun",
+    "es": "Observa el Sol"
+   },
    "cospar": "2020-010A",
    "launched": 2020,
    "naif": -144,
@@ -188,6 +260,10 @@
   {
    "key": "hope",
    "name": "Hope",
+   "what": {
+    "en": "Orbits Mars",
+    "es": "En órbita de Marte"
+   },
    "cospar": "2020-047A",
    "launched": 2020,
    "naif": -62,
@@ -198,6 +274,10 @@
   {
    "key": "lucy",
    "name": "Lucy",
+   "what": {
+    "en": "Visits asteroids that share Jupiter's orbit",
+    "es": "Visita asteroides que comparten la órbita de Júpiter"
+   },
    "cospar": "2021-093A",
    "launched": 2021,
    "naif": -49,
@@ -208,6 +288,10 @@
   {
    "key": "jwst",
    "name": "James Webb Space Telescope",
+   "what": {
+    "en": "Space telescope",
+    "es": "Telescopio espacial"
+   },
    "cospar": "2021-130A",
    "launched": 2021,
    "naif": -170,
@@ -218,6 +302,10 @@
   {
    "key": "danuri",
    "name": "Danuri",
+   "what": {
+    "en": "Orbits the Moon",
+    "es": "En órbita de la Luna"
+   },
    "cospar": "2022-094A",
    "launched": 2022,
    "naif": -155,
@@ -228,6 +316,10 @@
   {
    "key": "juice",
    "name": "JUICE",
+   "what": {
+    "en": "On its way to Jupiter's moons",
+    "es": "En camino a las lunas de Júpiter"
+   },
    "cospar": "2023-053A",
    "launched": 2023,
    "naif": -28,
@@ -238,6 +330,10 @@
   {
    "key": "euclid",
    "name": "Euclid",
+   "what": {
+    "en": "Space telescope",
+    "es": "Telescopio espacial"
+   },
    "cospar": "2023-092A",
    "launched": 2023,
    "naif": -680,
@@ -248,6 +344,10 @@
   {
    "key": "psyche",
    "name": "Psyche",
+   "what": {
+    "en": "On its way to the metal asteroid Psyche",
+    "es": "En camino al asteroide metálico Psique"
+   },
    "cospar": "2023-157A",
    "launched": 2023,
    "naif": -255,
@@ -258,6 +358,10 @@
   {
    "key": "hera",
    "name": "Hera",
+   "what": {
+    "en": "Mission to the asteroid Didymos",
+    "es": "Misión al asteroide Dídimo"
+   },
    "cospar": "2024-180A",
    "launched": 2024,
    "naif": -91,
@@ -268,6 +372,10 @@
   {
    "key": "europa-clipper",
    "name": "Europa Clipper",
+   "what": {
+    "en": "On its way to Europa, a moon of Jupiter",
+    "es": "En camino a Europa, luna de Júpiter"
+   },
    "cospar": "2024-182A",
    "launched": 2024,
    "naif": -159,

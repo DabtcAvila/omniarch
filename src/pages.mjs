@@ -1,10 +1,11 @@
 // Catalogue pages and data, made from the database on request.
 import { site } from '../content/site.mjs';
-import { esc, href, objId, layout, head, section, layerBadges, date } from './render.mjs';
+import { esc, tr, href, objId, layout, head, section, layerBadges, date } from './render.mjs';
 import { SOURCE, CURATED, PC_LY, FIRST_NUMBER } from './catalog.mjs';
 import { METHODS, FIELDS, method, nearKind, NEAR_KINDS, NEAR_SOURCE, colourOf, citation, refUrl } from './words.mjs';
 import { KPC_LY, GALAXY_SOURCE, suns, galaxyName } from './galaxies.mjs';
 import { BH_PATH, BH_SOURCES, EDGE_KM_PER_SUN, bhName, bhMethod, middle, distLy } from './blackholes.mjs';
+import { MISSIONS_PATH, DSN_SOURCE, HORIZONS_SOURCE } from './missions.mjs';
 
 const MILKY_WAY = 'OMN-OBJ-00000003';
 const EARTH_KM = 12756, AU_MKM = 149.6;
@@ -69,11 +70,14 @@ function sizePicture(rec, l) {
 </svg><figcaption>${x.calc ? T(l, 'Drawn to scale. The size is an estimate by NASA, not a measurement.', 'A escala. El tamaño es una estimación de NASA, no una medición.') : T(l, 'Drawn to scale, from the measured size.', 'A escala, con el tamaño medido.')} ${T(l, 'No photograph of this planet exists.', 'No existe fotografía de este planeta.')}</figcaption></figure>`;
 }
 
+const SC_FIELDS = { cospar: ['Launch code', 'Código de lanzamiento'], naif: ['Number at JPL', 'Número en JPL'], dsn: ['Code in NASA\'s network', 'Código en la red de NASA'], dsn_name: ['Name in NASA\'s network', 'Nombre en la red de NASA'], horizons_name: ['Name at JPL', 'Nombre en JPL'] };
 const BH_FIELDS = { companion: ['Companion star (Suns)', 'Estrella compañera (Soles)'], period: ['One orbit', 'Una vuelta'], inside: ['Inside', 'Dentro de'], method: ['Measured by', 'Medida por'] };
 function changeText(c, l) {
   const name = (FIELDS[c.f] || { en: c.f, es: c.f })[l];
   if (c.f === 'registered') return T(l, 'Number issued.', 'Número emitido.');
   if (c.f === 'neighbour') return c.b === 'listed' ? T(l, 'Added to the list of nearby stars.', 'Añadida a la lista de estrellas vecinas.') : c.b === 'unlisted' ? T(l, 'The source of nearby stars no longer lists it.', 'La fuente de estrellas vecinas ya no la lista.') : T(l, 'Nearby-star data updated.', 'Datos de estrella vecina actualizados.');
+  if (c.f === 'spacecraft') return c.b === 'unlisted' ? T(l, 'The list of missions no longer lists it.', 'La lista de misiones ya no la incluye.') : T(l, 'Spacecraft data updated.', 'Datos de la nave actualizados.');
+  if (SC_FIELDS[c.f]) return `${SC_FIELDS[c.f][l === 'es' ? 1 : 0]}: ${c.a ?? '—'} → ${c.b ?? '—'}.`;
   if (c.f === 'blackhole') return c.b === 'unlisted' ? T(l, 'The list of black holes no longer lists it.', 'La lista de agujeros negros ya no lo incluye.') : T(l, 'Black hole data updated.', 'Datos del agujero negro actualizados.');
   if (BH_FIELDS[c.f]) { const g = BH_FIELDS[c.f][l === 'es' ? 1 : 0]; return c.note ? T(l, `${g}: margin of error or source changed.`, `${g}: cambió el margen de error o la fuente.`) : `${g}: ${c.a ?? '—'} → ${c.b ?? '—'}.`; }
   if (c.f === 'galaxy') return c.b === 'unlisted' ? T(l, 'The list of nearby galaxies no longer lists it.', 'La lista de galaxias cercanas ya no la incluye.') : T(l, 'Galaxy data updated.', 'Datos de la galaxia actualizados.');
@@ -402,6 +406,75 @@ export function blackHoleJson(o, b, ctx, history) {
     } : null,
     history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
     list: { name: 'Black holes with measured masses', url: `${site.url}${BH_PATH}`, sources: BH_SOURCES },
+    url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
+  };
+}
+
+// ---------- space missions ----------
+const kmWords = (v, l) => (v >= 1e9 ? `${round(v / 1e9, l)} ${T(l, 'billion km', 'mil millones de km')}` : v >= 1e6 ? `${round(v / 1e6, l)} ${T(l, 'million km', 'millones de km')}` : `${new Intl.NumberFormat(l === 'es' ? 'es-MX' : 'en-US').format(Math.round(v))} km`);
+const lightWords = (min, l) => {
+  const s = min * 60;
+  if (s < 60) return `${round(s, l, 2)} ${T(l, 'seconds', 'segundos')}`;
+  if (s < 3600) return `${Math.round(s / 60)} ${T(l, 'minutes', 'minutos')}`;
+  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  return `${h} ${T(l, h === 1 ? 'hour' : 'hours', h === 1 ? 'hora' : 'horas')}${m ? ` ${m} ${T(l, 'min', 'min')}` : ''}`;
+};
+const utc = (iso, l) => new Date(iso).toLocaleString(l === 'es' ? 'es-MX' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false }) + ' UTC';
+
+// ctx: { m, pos, heard, since } from spacecraftOf().
+export function missionPage(l, o, ctx, history) {
+  const id = objId(o.n), m = ctx.m, name = m ? m.name : o.name;
+  const lead = m ? `${tr(m.what, l)}. ${T(l, `Launched in ${m.launched}.`, `Lanzada en ${m.launched}.`)}${ctx.pos && ctx.pos.earth_km ? T(l, ` Now ${kmWords(ctx.pos.earth_km, l)} from Earth.`, ` Ahora a ${kmWords(ctx.pos.earth_km, l)} de la Tierra.`) : ''}` : T(l, 'A spacecraft.', 'Una nave espacial.');
+  const src = (s) => `<a href="${s.url}" rel="noopener">${esc(s.name)}</a>`;
+  const row = (k, v, sub, s) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</td><td class="src">${s}</td></tr>`;
+  const rows = [];
+  if (ctx.pos && ctx.pos.earth_km != null) {
+    const at = T(l, `Computed for ${utc(ctx.pos.at, l)}.`, `Calculada para el ${utc(ctx.pos.at, l)}.`);
+    rows.push(row(T(l, 'Distance from Earth', 'Distancia a la Tierra'), esc(kmWords(ctx.pos.earth_km, l)), at, src(HORIZONS_SOURCE)));
+    if (ctx.pos.light_minutes != null) rows.push(row(T(l, 'A signal from Earth takes', 'Una señal de la Tierra tarda'), esc(lightWords(ctx.pos.light_minutes, l)), T(l, 'One way, at the speed of light.', 'De ida, a la velocidad de la luz.'), src(HORIZONS_SOURCE)));
+    if (ctx.pos.sun_km != null) rows.push(row(T(l, 'Distance from the Sun', 'Distancia al Sol'), esc(kmWords(ctx.pos.sun_km, l)), '', src(HORIZONS_SOURCE)));
+  }
+  if (m && m.dsn_name) {
+    const h = ctx.heard;
+    const v = h ? esc(utc(h.last_heard, l)) : esc(T(l, 'Not yet', 'Aún no'));
+    const sub = h ? T(l, `At ${h.last_site}${h.last_dish ? ` (${h.last_dish.replace('DSS', 'DSS ')})` : ''}. Seen ${h.times} ${h.times === 1 ? 'time' : 'times'} in Omniarch's looks every ten minutes, since ${utc(h.first_heard, l)}.`, `En ${h.last_site}${h.last_dish ? ` (${h.last_dish.replace('DSS', 'DSS ')})` : ''}. Vista ${h.times} ${h.times === 1 ? 'vez' : 'veces'} en las miradas de Omniarch cada diez minutos, desde el ${utc(h.first_heard, l)}.`)
+      : ctx.since ? T(l, `Omniarch has looked every ten minutes since ${utc(ctx.since, l)}.`, `Omniarch mira cada diez minutos desde el ${utc(ctx.since, l)}.`) : '';
+    rows.push(row(T(l, 'Last signal received on Earth', 'Última señal recibida en la Tierra'), v, sub, src(DSN_SOURCE)));
+  }
+  const facts = rows.length ? `<div class="table-wrap"><table class="facts"><thead><tr><th>${T(l, 'Fact', 'Dato')}</th><th>${T(l, 'Value', 'Valor')}</th><th>${T(l, 'Source', 'Fuente')}</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>` : '';
+  const gone = !m || o.status === 'unlisted' ? `<p class="note warn">${esc(T(l, `The list of missions no longer holds this spacecraft (since ${o.updated}). The record and its number are kept.`, `La lista de misiones ya no incluye esta nave (desde ${o.updated}). El registro y su número se conservan.`))}</p>` : '';
+  const others = m ? [m.horizons_name, m.dsn_name].filter((x, i, a) => x && x !== m.name && a.indexOf(x) === i) : [];
+  const info = meta([
+    [T(l, 'Identifier', 'Identificador'), `<span class="id">${id}</span>`],
+    [T(l, 'Kind', 'Tipo'), T(l, 'Spacecraft', 'Nave espacial')],
+    m ? [T(l, 'What it does', 'Qué hace'), esc(tr(m.what, l))] : null,
+    m ? [T(l, 'Launch code', 'Código de lanzamiento'), `<span class="mono">${esc(m.cospar)}</span> <span class="muted small">${T(l, 'international; the first four digits are the year', 'internacional; las cuatro primeras cifras son el año')}</span>`] : null,
+    m ? [T(l, 'Number at JPL', 'Número en JPL'), `<span class="mono">${m.naif}</span>`] : null,
+    m && m.dsn_name ? [T(l, 'Code in NASA\'s network', 'Código en la red de NASA'), `<span class="mono">${esc(m.dsn)}</span>`] : null,
+    others.length ? [T(l, 'Other names', 'Otros nombres'), others.map(esc).join(' · ')] : null,
+    [T(l, 'List', 'Lista'), `<a href="${href(l, MISSIONS_PATH)}">${T(l, 'Space missions', 'Misiones espaciales')}</a>`],
+    [T(l, 'Number issued', 'Número emitido'), `${date(o.registered, l)} · v${o.version}`],
+    [T(l, 'Data', 'Datos'), `<a href="/api/v1/objects/${id}.json">JSON</a>`],
+    [T(l, 'Fixed address', 'Dirección fija'), `<span class="mono small">omniarch.space/id/${id}</span>`],
+  ]);
+  const body = head({ l, crumbs: [[T(l, 'Observatory', 'Observatorio'), '/observatory/'], [T(l, 'Missions', 'Misiones'), MISSIONS_PATH], [id]], title: name, lead, extra: layerBadges(['OBSERVED']) })
+    + `<section class="section"><div class="wrap cols even"><div class="stack">${gone}${facts}</div>${info}</div></section>`
+    + section(l, T(l, 'Record', 'Registro'), T(l, 'History of this record', 'Historial de este registro'), historyList(history, l) + `<p class="src">${T(l, 'Checked with', 'Comprobada con')}: ${src(HORIZONS_SOURCE)} · ${src(DSN_SOURCE)}</p>`, { alt: true });
+  return layout({ l, path: `/atlas/${id}/`, title: `${name} · ${id}`, desc: lead, body, current: 'observatory' });
+}
+
+export function missionJson(o, ctx, history) {
+  const id = objId(o.n), m = ctx.m;
+  return {
+    id, class: 'OBJ', kind: 'spacecraft', name: m ? m.name : o.name, knowledge: ['OBSERVED'], status: o.status, registered: o.registered, updated: o.updated, version: o.version,
+    spacecraft: m ? {
+      what: m.what, launch_code: m.cospar, launched: m.launched, jpl_number: m.naif, network_code: m.dsn_name ? m.dsn : null, names: { jpl: m.horizons_name, network: m.dsn_name },
+      position: ctx.pos ? { distance_earth_km: ctx.pos.earth_km, distance_sun_km: ctx.pos.sun_km, light_minutes_one_way: ctx.pos.light_minutes, computed_for: ctx.pos.at, source: HORIZONS_SOURCE } : null,
+      last_signal_received: ctx.heard ? { at: ctx.heard.last_heard, site: ctx.heard.last_site, dish: ctx.heard.last_dish, distance_km: ctx.heard.last_km, seen_times: ctx.heard.times, first_seen: ctx.heard.first_heard, source: DSN_SOURCE, note: 'Omniarch looks at DSN Now every ten minutes.' } : null,
+      watching_since: ctx.since,
+    } : null,
+    history: history.map((h) => ({ version: h.version, date: h.date, change: JSON.parse(h.change) })),
+    list: { name: 'Space missions', url: `${site.url}${MISSIONS_PATH}` },
     url: `${site.url}/atlas/${id}/`, fixed_address: `${site.url}/id/${id}/`,
   };
 }

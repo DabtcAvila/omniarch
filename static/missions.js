@@ -62,7 +62,9 @@
       const rows = d.rows.slice().sort((a, b) => (a[K.distance_earth_km] ?? Infinity) - (b[K.distance_earth_km] ?? Infinity)).map((r) => {
         const tr = el('tr'), name = el('td');
         tr.id = r[K.key];
-        name.append(el('span', 'strong', r[K.name]), el('span', 'sub', `${T.what[r[K.key]] || ''} · ${T.launched} ${r[K.launched]}`));
+        const n = r[K.number], title = n ? el('a', 'strong', r[K.name]) : el('span', 'strong', r[K.name]);
+        if (n) title.href = `${es ? '/es' : ''}/atlas/OMN-OBJ-${String(n).padStart(8, '0')}/`;
+        name.append(title, el('span', 'sub', `${T.what[r[K.key]] || ''} · ${T.launched} ${r[K.launched]}`));
         const dist = el('td', 'd', r[K.distance_earth_km] != null ? km(r[K.distance_earth_km]) : '—');
         if (r[K.distance_earth_km]) dist.append(bar(r[K.distance_earth_km]));
         if (r[K.light_minutes] != null) dist.append(el('span', 'sub ph', `${T.cols.light}: ${span(r[K.light_minutes] * 60)}`));
